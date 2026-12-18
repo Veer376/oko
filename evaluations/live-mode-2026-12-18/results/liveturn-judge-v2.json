@@ -1,0 +1,646 @@
+[
+  {
+    "file" : "utterances\/weather-samantha.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 1.8133062500000001,
+        "askedAt" : 1.436609375,
+        "stale" : true,
+        "text" : "what's the weather like in"
+      },
+      {
+        "answer" : "SEND",
+        "answeredAt" : 2.884018958,
+        "askedAt" : 2.487024333,
+        "stale" : false,
+        "text" : "what's the weather like in bangalore today"
+      }
+    ],
+    "lastWordAt" : 2.161803667,
+    "sentAt" : 2.884018958,
+    "sentBy" : "judge",
+    "sentText" : "what's the weather like in bangalore today",
+    "speechEnd" : 2.1423125,
+    "text" : "What's the weather like in Bangalore today?"
+  },
+  {
+    "file" : "utterances\/weather-daniel.wav",
+    "judgements" : [
+      {
+        "answer" : "SEND",
+        "answeredAt" : 3.270353584,
+        "askedAt" : 2.325757,
+        "stale" : false,
+        "text" : "what's the weather lie in bangalore today"
+      }
+    ],
+    "lastWordAt" : 2.012518209,
+    "sentAt" : 3.270353584,
+    "sentBy" : "judge",
+    "sentText" : "what's the weather lie in bangalore today",
+    "speechEnd" : 2.20675,
+    "text" : "What's the weather like in Bangalore today?"
+  },
+  {
+    "file" : "utterances\/weather-rishi.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.570582166,
+        "askedAt" : 1.681452291,
+        "stale" : true,
+        "text" : "what's the weather like in"
+      },
+      {
+        "answer" : "SEND",
+        "answeredAt" : 3.009600833,
+        "askedAt" : 2.582604375,
+        "stale" : false,
+        "text" : "what's the weather like in bangalore today"
+      }
+    ],
+    "lastWordAt" : 2.238421666,
+    "sentAt" : 3.009600833,
+    "sentBy" : "judge",
+    "sentText" : "what's the weather like in bangalore today",
+    "speechEnd" : 2.252375,
+    "text" : "What's the weather like in Bangalore today?"
+  },
+  {
+    "file" : "utterances\/email-pause-samantha.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 1.8113652500000001,
+        "askedAt" : 0.647933625,
+        "stale" : true,
+        "text" : "can you"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.268910084,
+        "askedAt" : 1.860422417,
+        "stale" : true,
+        "text" : "can you write an email to my"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 3.296041167,
+        "askedAt" : 2.88694775,
+        "stale" : false,
+        "text" : "can you write an email to my manager saying that"
+      },
+      {
+        "answer" : "SEND",
+        "answeredAt" : 5.831533792,
+        "askedAt" : 5.440086959,
+        "stale" : true,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow"
+      },
+      {
+        "answer" : "SEND",
+        "answeredAt" : 7.864139417,
+        "askedAt" : 7.122637,
+        "stale" : false,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because of a doctor's appointment"
+      }
+    ],
+    "lastWordAt" : 6.794741709,
+    "midPause" : 1.5,
+    "sentAt" : 7.864139417,
+    "sentBy" : "judge",
+    "sentText" : "can you write an email to my manager saying that i will be late tomorrow because of a doctor's appointment",
+    "speechEnd" : 6.873875,
+    "text" : "Can you write an email to my manager saying that I will be late tomorrow because of a doctor's appointment."
+  },
+  {
+    "file" : "utterances\/email-pause-daniel.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 1.662087583,
+        "askedAt" : 0.883354458,
+        "stale" : true,
+        "text" : "can you run"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 3.116425042,
+        "askedAt" : 2.721571292,
+        "stale" : false,
+        "text" : "can you run an email to my manager saying that"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 5.4778160830000004,
+        "askedAt" : 4.92457975,
+        "stale" : true,
+        "text" : "can you run an email to my manager saying that i will be"
+      },
+      {
+        "answer" : "SEND",
+        "answeredAt" : 5.948858292,
+        "askedAt" : 5.519560167,
+        "stale" : true,
+        "text" : "can you run an email to my manager saying that i will be late tomorrow"
+      },
+      {
+        "answer" : "SEND",
+        "answeredAt" : 7.630675333,
+        "askedAt" : 7.2048190420000005,
+        "stale" : false,
+        "text" : "can you run an email to my manager saying that i will be late tomorrow because of a doctor's appointment"
+      }
+    ],
+    "lastWordAt" : 6.8970145,
+    "midPause" : 1.5,
+    "sentAt" : 7.630675333,
+    "sentBy" : "judge",
+    "sentText" : "can you run an email to my manager saying that i will be late tomorrow because of a doctor's appointment",
+    "speechEnd" : 7.0785625,
+    "text" : "Can you write an email to my manager saying that I will be late tomorrow because of a doctor's appointment."
+  },
+  {
+    "file" : "utterances\/email-pause-rishi.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 3.162811583,
+        "askedAt" : 2.244485083,
+        "stale" : true,
+        "text" : "can you write an email to my"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 3.758719458,
+        "askedAt" : 3.361150917,
+        "stale" : false,
+        "text" : "can you write an email to my manager saying that"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 5.977404292,
+        "askedAt" : 5.517569542,
+        "stale" : true,
+        "text" : "can you write an email to my manager saying that i will be"
+      },
+      {
+        "answer" : "SEND",
+        "answeredAt" : 6.949490375,
+        "askedAt" : 6.161587333,
+        "stale" : true,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow"
+      },
+      {
+        "answer" : "SEND",
+        "answeredAt" : 7.419501833,
+        "askedAt" : 6.9685936250000005,
+        "stale" : true,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because of"
+      },
+      {
+        "answer" : "SEND",
+        "answeredAt" : 8.599238125,
+        "askedAt" : 8.161169708,
+        "stale" : false,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because of a doctor's appointment"
+      }
+    ],
+    "lastWordAt" : 7.837179542,
+    "midPause" : 1.5,
+    "sentAt" : 8.599238125,
+    "sentBy" : "judge",
+    "sentText" : "can you write an email to my manager saying that i will be late tomorrow because of a doctor's appointment",
+    "speechEnd" : 7.881375,
+    "text" : "Can you write an email to my manager saying that I will be late tomorrow because of a doctor's appointment."
+  },
+  {
+    "file" : "utterances\/search-pause-samantha.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.998033875,
+        "askedAt" : 2.012315541,
+        "stale" : false,
+        "text" : "open safari and search for"
+      }
+    ],
+    "lastWordAt" : 5.4341951250000005,
+    "midPause" : 2,
+    "sentAt" : 3.7030295,
+    "sentBy" : "fallback",
+    "sentText" : "open safari and search for",
+    "speechEnd" : 5.5151875,
+    "text" : "Open Safari and search for the best ramen places near me."
+  },
+  {
+    "file" : "utterances\/search-pause-daniel.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.091746375,
+        "askedAt" : 0.727651708,
+        "stale" : true,
+        "text" : "open"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.7607835,
+        "askedAt" : 2.397105416,
+        "stale" : false,
+        "text" : "open safari and search for"
+      }
+    ],
+    "lastWordAt" : 5.760192291,
+    "midPause" : 2,
+    "sentAt" : 4.080844708,
+    "sentBy" : "fallback",
+    "sentText" : "open safari and search for",
+    "speechEnd" : 5.883875,
+    "text" : "Open Safari and search for the best ramen places near me."
+  },
+  {
+    "file" : "utterances\/search-pause-rishi.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 1.629193958,
+        "askedAt" : 0.717937375,
+        "stale" : true,
+        "text" : "open"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.486349375,
+        "askedAt" : 2.086098917,
+        "stale" : false,
+        "text" : "open safari and search for"
+      }
+    ],
+    "lastWordAt" : 5.850633083,
+    "midPause" : 2,
+    "sentAt" : 3.766677917,
+    "sentBy" : "fallback",
+    "sentText" : "open safari and search for",
+    "speechEnd" : 5.802375,
+    "text" : "Open Safari and search for the best ramen places near me."
+  },
+  {
+    "file" : "utterances\/timer-pause-samantha.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.386563375,
+        "askedAt" : 1.350886042,
+        "stale" : false,
+        "text" : "set a timer for"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 3.719660292,
+        "askedAt" : 3.363126667,
+        "stale" : false,
+        "text" : "set a timer for ten minutes"
+      }
+    ],
+    "lastWordAt" : 3.037188417,
+    "midPause" : 1.2,
+    "sentAt" : 5.041541292,
+    "sentBy" : "fallback",
+    "sentText" : "set a timer for ten minutes",
+    "speechEnd" : 2.9818125,
+    "text" : "Set a timer for ten minutes."
+  },
+  {
+    "file" : "utterances\/timer-pause-daniel.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.744610042,
+        "askedAt" : 1.8359150419999999,
+        "stale" : false,
+        "text" : "set a timer for ten"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 3.8071606669999998,
+        "askedAt" : 3.446874167,
+        "stale" : false,
+        "text" : "set a timer for ten minutes"
+      }
+    ],
+    "lastWordAt" : 3.115957792,
+    "midPause" : 1.2,
+    "sentAt" : 5.120554459,
+    "sentBy" : "fallback",
+    "sentText" : "set a timer for ten minutes",
+    "speechEnd" : 3.1524375,
+    "text" : "Set a timer for ten minutes."
+  },
+  {
+    "file" : "utterances\/timer-pause-rishi.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.367593041,
+        "askedAt" : 1.5249301659999999,
+        "stale" : true,
+        "text" : "set a timer for"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.723745166,
+        "askedAt" : 2.394374458,
+        "stale" : false,
+        "text" : "set a timer for ten"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 3.879114666,
+        "askedAt" : 3.523682666,
+        "stale" : false,
+        "text" : "set a timer for ten minutes"
+      }
+    ],
+    "lastWordAt" : 3.206429916,
+    "midPause" : 1.2,
+    "sentAt" : 5.220504166,
+    "sentBy" : "fallback",
+    "sentText" : "set a timer for ten minutes",
+    "speechEnd" : 3.2071875,
+    "text" : "Set a timer for ten minutes."
+  },
+  {
+    "file" : "utterances\/two-questions-samantha.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 1.625931917,
+        "askedAt" : 0.713938334,
+        "stale" : true,
+        "text" : "i have"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.133497084,
+        "askedAt" : 1.642198292,
+        "stale" : false,
+        "text" : "i have two questions"
+      }
+    ],
+    "lastWordAt" : 8.074478792,
+    "midPause" : 1.5,
+    "sentAt" : 3.1181569590000002,
+    "sentBy" : "fallback",
+    "sentText" : "i have two questions",
+    "speechEnd" : 7.986,
+    "text" : "I have two questions. First, what time is it in Tokyo? Second, what's the exchange rate for the yen?"
+  },
+  {
+    "file" : "utterances\/two-questions-daniel.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.4322975,
+        "askedAt" : 0.7237045,
+        "stale" : true,
+        "text" : "i have"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.933568458,
+        "askedAt" : 2.443325541,
+        "stale" : false,
+        "text" : "i have two questions"
+      }
+    ],
+    "lastWordAt" : 8.808172,
+    "midPause" : 1.5,
+    "sentAt" : 3.225087166,
+    "sentBy" : "fallback",
+    "sentText" : "i have two questions",
+    "speechEnd" : 8.5739375,
+    "text" : "I have two questions. First, what time is it in Tokyo? Second, what's the exchange rate for the yen?"
+  },
+  {
+    "file" : "utterances\/two-questions-rishi.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 1.984249375,
+        "askedAt" : 0.801967167,
+        "stale" : true,
+        "text" : "i have"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.467020833,
+        "askedAt" : 2.002860833,
+        "stale" : false,
+        "text" : "i have two questions"
+      }
+    ],
+    "lastWordAt" : 8.718336958,
+    "midPause" : 1.5,
+    "sentAt" : 3.199261,
+    "sentBy" : "fallback",
+    "sentText" : "i have two questions",
+    "speechEnd" : 8.551375,
+    "text" : "I have two questions. First, what time is it in Tokyo? Second, what's the exchange rate for the yen?"
+  },
+  {
+    "file" : "utterances\/spreadsheet-samantha.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 1.45669775,
+        "askedAt" : 0.645739917,
+        "stale" : true,
+        "text" : "so"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 4.156118958,
+        "askedAt" : 3.760647208,
+        "stale" : true,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 6.0209815,
+        "askedAt" : 5.603593792,
+        "stale" : true,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the"
+      },
+      {
+        "answer" : "SEND",
+        "answeredAt" : 6.376837125,
+        "askedAt" : 6.022918167,
+        "stale" : true,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the rows"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 7.212708167,
+        "askedAt" : 6.80333175,
+        "stale" : true,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the rows can you find"
+      },
+      {
+        "answer" : "SEND",
+        "answeredAt" : 8.236909542,
+        "askedAt" : 7.8447017500000005,
+        "stale" : false,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the rows can you find which rows are wrong"
+      }
+    ],
+    "lastWordAt" : 7.518505083,
+    "sentAt" : 8.236909542,
+    "sentBy" : "judge",
+    "sentText" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the rows can you find which rows are wrong",
+    "speechEnd" : 7.5353125,
+    "text" : "So I opened the spreadsheet my colleague sent, and the totals in column F don't match the sum of the rows. Can you find which rows are wrong?"
+  },
+  {
+    "file" : "utterances\/spreadsheet-daniel.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 1.3214588329999999,
+        "askedAt" : 0.639775083,
+        "stale" : true,
+        "text" : "so"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.29030125,
+        "askedAt" : 1.923835166,
+        "stale" : true,
+        "text" : "so i opened the spread sheet"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 3.352822791,
+        "askedAt" : 2.9531973750000002,
+        "stale" : true,
+        "text" : "so i opened the spread sheet my colleagues sent"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 4.149986833,
+        "askedAt" : 3.766526458,
+        "stale" : true,
+        "text" : "so i opened the spread sheet my colleagues sent and the total"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 6.173147375,
+        "askedAt" : 5.761494208,
+        "stale" : true,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the"
+      },
+      {
+        "answer" : "SEND",
+        "answeredAt" : 6.638796291,
+        "askedAt" : 6.238954583,
+        "stale" : true,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the rows"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 7.262072833,
+        "askedAt" : 6.876184458,
+        "stale" : true,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the rows can you"
+      },
+      {
+        "answer" : "SEND",
+        "answeredAt" : 8.803953458,
+        "askedAt" : 8.401907041,
+        "stale" : false,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the rows can you find which roses are wrong"
+      }
+    ],
+    "lastWordAt" : 8.079793875,
+    "sentAt" : 8.803953458,
+    "sentBy" : "judge",
+    "sentText" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the rows can you find which roses are wrong",
+    "speechEnd" : 8.131,
+    "text" : "So I opened the spreadsheet my colleague sent, and the totals in column F don't match the sum of the rows. Can you find which rows are wrong?"
+  },
+  {
+    "file" : "utterances\/spreadsheet-rishi.wav",
+    "judgements" : [
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 1.308083125,
+        "askedAt" : 0.646199708,
+        "stale" : true,
+        "text" : "so"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 1.716307208,
+        "askedAt" : 1.32335675,
+        "stale" : true,
+        "text" : "so i opened"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 2.460398291,
+        "askedAt" : 2.083448208,
+        "stale" : true,
+        "text" : "so i opened the spread sheet"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 3.485519,
+        "askedAt" : 3.118538875,
+        "stale" : true,
+        "text" : "so i opened the spread sheet my colleague sent"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 4.656988875,
+        "askedAt" : 4.237837458,
+        "stale" : true,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 6.701311458,
+        "askedAt" : 6.314009458,
+        "stale" : true,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 7.084487458,
+        "askedAt" : 6.724970166,
+        "stale" : true,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 8.011350416,
+        "askedAt" : 7.6094300409999995,
+        "stale" : true,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows can you find"
+      },
+      {
+        "answer" : "WAIT",
+        "answeredAt" : 9.20194275,
+        "askedAt" : 8.806435041,
+        "stale" : false,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows can you find which rows are wrong"
+      }
+    ],
+    "lastWordAt" : 8.484173208,
+    "sentAt" : 10.50238575,
+    "sentBy" : "fallback",
+    "sentText" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows can you find which rows are wrong",
+    "speechEnd" : 8.53925,
+    "text" : "So I opened the spreadsheet my colleague sent, and the totals in column F don't match the sum of the rows. Can you find which rows are wrong?"
+  }
+]

@@ -1,0 +1,272 @@
+[
+ {
+  "id": "weather-samantha.wav@2.44",
+  "text": "what's the weather like in bangalore today",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "parakeet",
+  "words": 7
+ },
+ {
+  "id": "weather-daniel.wav@2.51",
+  "text": "what's the weather lie in bangalore today",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "parakeet",
+  "words": 7
+ },
+ {
+  "id": "weather-rishi.wav@2.55",
+  "text": "what's the weather like in bangalore today",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "parakeet",
+  "words": 7
+ },
+ {
+  "id": "email-pause-samantha.wav@2.95",
+  "text": "can you write an email to my manager saying that",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "medium",
+  "style": "parakeet",
+  "words": 10
+ },
+ {
+  "id": "email-pause-samantha.wav@7.17",
+  "text": "can you write an email to my manager saying that i will be late tomorrow because of a doctor's appointment",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "parakeet",
+  "words": 20
+ },
+ {
+  "id": "email-pause-daniel.wav@2.88",
+  "text": "can you run an email to my manager saying that",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "medium",
+  "style": "parakeet",
+  "words": 10
+ },
+ {
+  "id": "email-pause-daniel.wav@7.38",
+  "text": "can you run an email to my manager saying that i will be late tomorrow because of a doctor's appointment",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "parakeet",
+  "words": 20
+ },
+ {
+  "id": "email-pause-rishi.wav@3.40",
+  "text": "can you write an email to my manager saying that",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "medium",
+  "style": "parakeet",
+  "words": 10
+ },
+ {
+  "id": "email-pause-rishi.wav@8.18",
+  "text": "can you write an email to my manager saying that i will be late tomorrow because of a doctor's appointment",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "parakeet",
+  "words": 20
+ },
+ {
+  "id": "search-pause-samantha.wav@1.99",
+  "text": "open safari and search for",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "parakeet",
+  "words": 5
+ },
+ {
+  "id": "search-pause-samantha.wav@5.82",
+  "text": "open safari and search for the best ramen places near me",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "parakeet",
+  "words": 11
+ },
+ {
+  "id": "search-pause-daniel.wav@2.28",
+  "text": "open safari and search for",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "parakeet",
+  "words": 5
+ },
+ {
+  "id": "search-pause-daniel.wav@6.18",
+  "text": "open safari and search for the best ramen places near me",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "parakeet",
+  "words": 11
+ },
+ {
+  "id": "search-pause-rishi.wav@2.11",
+  "text": "open safari and search for",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "parakeet",
+  "words": 5
+ },
+ {
+  "id": "search-pause-rishi.wav@6.10",
+  "text": "open safari and search for the best ramain places near me",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "parakeet",
+  "words": 11
+ },
+ {
+  "id": "timer-pause-samantha.wav@1.62",
+  "text": "set a timer for",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "parakeet",
+  "words": 4
+ },
+ {
+  "id": "timer-pause-samantha.wav@3.28",
+  "text": "set a timer for ten minutes",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "parakeet",
+  "words": 6
+ },
+ {
+  "id": "timer-pause-daniel.wav@1.70",
+  "text": "set a timer for ten",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "parakeet",
+  "words": 5
+ },
+ {
+  "id": "timer-pause-daniel.wav@3.45",
+  "text": "set a timer for ten minutes",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "parakeet",
+  "words": 6
+ },
+ {
+  "id": "timer-pause-rishi.wav@1.79",
+  "text": "set a timer for",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "parakeet",
+  "words": 4
+ },
+ {
+  "id": "timer-pause-rishi.wav@3.51",
+  "text": "set a timer for ten minutes",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "parakeet",
+  "words": 6
+ },
+ {
+  "id": "two-questions-samantha.wav@1.57",
+  "text": "i have two questions",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "parakeet",
+  "words": 4
+ },
+ {
+  "id": "two-questions-samantha.wav@8.29",
+  "text": "i have two questions first what time is it in tokyo second what's the exchange rate for the yen",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "parakeet",
+  "words": 19
+ },
+ {
+  "id": "two-questions-daniel.wav@1.71",
+  "text": "i have two questions",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "parakeet",
+  "words": 4
+ },
+ {
+  "id": "two-questions-daniel.wav@8.87",
+  "text": "i have two questions first what time is it in tokyo second what's the exchange rate for the yen",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "parakeet",
+  "words": 19
+ },
+ {
+  "id": "two-questions-rishi.wav@1.55",
+  "text": "i have two questions",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "parakeet",
+  "words": 4
+ },
+ {
+  "id": "two-questions-rishi.wav@8.85",
+  "text": "i have two questions first what time is it in tokyo second what's the exchange rate for the yane",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "parakeet",
+  "words": 19
+ },
+ {
+  "id": "spreadsheet-samantha.wav@7.84",
+  "text": "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the rows can you find which rows are wrong",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "parakeet",
+  "words": 28
+ },
+ {
+  "id": "spreadsheet-daniel.wav@8.43",
+  "text": "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the rows can you find which roses are wrong",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "parakeet",
+  "words": 29
+ },
+ {
+  "id": "spreadsheet-rishi.wav@8.84",
+  "text": "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows can you find which rows are wrong",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "parakeet",
+  "words": 29
+ }
+]

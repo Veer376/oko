@@ -1,0 +1,302 @@
+[
+  {
+    "id" : "weather-samantha.wav@2.44",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 65.16104200000001,
+    "size" : "small",
+    "style" : "ultra",
+    "text" : "What's the weather like in Bangalore today?",
+    "words" : 7
+  },
+  {
+    "id" : "weather-daniel.wav@2.51",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 65.853625,
+    "size" : "small",
+    "style" : "ultra",
+    "text" : "What's the weather like in Bangalore today?",
+    "words" : 7
+  },
+  {
+    "id" : "weather-rishi.wav@2.55",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 64.135291,
+    "size" : "small",
+    "style" : "ultra",
+    "text" : "What's the weather like in Bangalore today?",
+    "words" : 7
+  },
+  {
+    "id" : "email-pause-samantha.wav@2.95",
+    "kind" : "tough",
+    "label" : "WAIT",
+    "ms" : 64.746709,
+    "size" : "medium",
+    "style" : "ultra",
+    "text" : "Can you write an email to my manager saying that?",
+    "words" : 10
+  },
+  {
+    "id" : "email-pause-samantha.wav@7.17",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 83.437417,
+    "size" : "medium",
+    "style" : "ultra",
+    "text" : "Can you write an email to my manager saying that I will be late tomorrow because of a doctor's appointment?",
+    "words" : 20
+  },
+  {
+    "id" : "email-pause-daniel.wav@2.88",
+    "kind" : "tough",
+    "label" : "WAIT",
+    "ms" : 63.37624999999999,
+    "size" : "medium",
+    "style" : "ultra",
+    "text" : "Can you write an email to my manager saying that?",
+    "words" : 10
+  },
+  {
+    "id" : "email-pause-daniel.wav@7.38",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 81.472791,
+    "size" : "medium",
+    "style" : "ultra",
+    "text" : "Can you write an email to my manager saying that I will be late tomorrow because of a doctor's appointment?",
+    "words" : 20
+  },
+  {
+    "id" : "email-pause-rishi.wav@3.40",
+    "kind" : "tough",
+    "label" : "WAIT",
+    "ms" : 63.542165999999995,
+    "size" : "medium",
+    "style" : "ultra",
+    "text" : "Can you write an email to my manager saying that?",
+    "words" : 10
+  },
+  {
+    "id" : "email-pause-rishi.wav@8.18",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 89.499417,
+    "size" : "medium",
+    "style" : "ultra",
+    "text" : "Can you write an email to my manager saying that I will be late tomorrow because of a doctor's appointment?",
+    "words" : 20
+  },
+  {
+    "id" : "search-pause-samantha.wav@1.99",
+    "kind" : "tough",
+    "label" : "WAIT",
+    "ms" : 63.906042,
+    "size" : "small",
+    "style" : "ultra",
+    "text" : "Open Safari and search for",
+    "words" : 5
+  },
+  {
+    "id" : "search-pause-samantha.wav@5.82",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 75.645458,
+    "size" : "medium",
+    "style" : "ultra",
+    "text" : "Open safari and search for the best Ramen places near me.",
+    "words" : 11
+  },
+  {
+    "id" : "search-pause-daniel.wav@2.28",
+    "kind" : "tough",
+    "label" : "WAIT",
+    "ms" : 61.879583000000004,
+    "size" : "small",
+    "style" : "ultra",
+    "text" : "Open Safari and search for",
+    "words" : 5
+  },
+  {
+    "id" : "search-pause-daniel.wav@6.18",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 74.797792,
+    "size" : "medium",
+    "style" : "ultra",
+    "text" : "Open safari and search for the best Raman places near me.",
+    "words" : 11
+  },
+  {
+    "id" : "search-pause-rishi.wav@2.11",
+    "kind" : "tough",
+    "label" : "WAIT",
+    "ms" : 60.947624999999995,
+    "size" : "small",
+    "style" : "ultra",
+    "text" : "Open Safari and search for",
+    "words" : 5
+  },
+  {
+    "id" : "search-pause-rishi.wav@6.10",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 78.86,
+    "size" : "medium",
+    "style" : "ultra",
+    "text" : "Open safari and search for the best Ramein places near me.",
+    "words" : 11
+  },
+  {
+    "id" : "timer-pause-samantha.wav@1.62",
+    "kind" : "tough",
+    "label" : "WAIT",
+    "ms" : 59.837917,
+    "size" : "small",
+    "style" : "ultra",
+    "text" : "Set a timer for 10.",
+    "words" : 5
+  },
+  {
+    "id" : "timer-pause-samantha.wav@3.28",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 63.864000000000004,
+    "size" : "small",
+    "style" : "ultra",
+    "text" : "Set a timer for 10 minutes.",
+    "words" : 6
+  },
+  {
+    "id" : "timer-pause-daniel.wav@1.70",
+    "kind" : "tough",
+    "label" : "WAIT",
+    "ms" : 62.183792000000004,
+    "size" : "small",
+    "style" : "ultra",
+    "text" : "Set a timer for 10.",
+    "words" : 5
+  },
+  {
+    "id" : "timer-pause-daniel.wav@3.45",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 61.414375,
+    "size" : "small",
+    "style" : "ultra",
+    "text" : "Set a timer for 10 minutes.",
+    "words" : 6
+  },
+  {
+    "id" : "timer-pause-rishi.wav@1.79",
+    "kind" : "tough",
+    "label" : "WAIT",
+    "ms" : 59.710709,
+    "size" : "small",
+    "style" : "ultra",
+    "text" : "Set a timer for 10.",
+    "words" : 5
+  },
+  {
+    "id" : "timer-pause-rishi.wav@3.51",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 64.541875,
+    "size" : "small",
+    "style" : "ultra",
+    "text" : "Set a timer for 10 minutes.",
+    "words" : 6
+  },
+  {
+    "id" : "two-questions-samantha.wav@1.57",
+    "kind" : "tough",
+    "label" : "WAIT",
+    "ms" : 57.538792,
+    "size" : "small",
+    "style" : "ultra",
+    "text" : "I have two questions.",
+    "words" : 4
+  },
+  {
+    "id" : "two-questions-samantha.wav@8.29",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 126.28566699999999,
+    "size" : "medium",
+    "style" : "ultra",
+    "text" : "I have two questions. First, what time is it in Tokyo? Second, what's the exchange rate for the yen?",
+    "words" : 19
+  },
+  {
+    "id" : "two-questions-daniel.wav@1.71",
+    "kind" : "tough",
+    "label" : "WAIT",
+    "ms" : 89.529959,
+    "size" : "small",
+    "style" : "ultra",
+    "text" : "I have two questions.",
+    "words" : 4
+  },
+  {
+    "id" : "two-questions-daniel.wav@8.87",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 128.13250000000002,
+    "size" : "medium",
+    "style" : "ultra",
+    "text" : "I have two questions. First, what time is it in Tokyo? Second, what's the exchange rate for the yen?",
+    "words" : 19
+  },
+  {
+    "id" : "two-questions-rishi.wav@1.55",
+    "kind" : "tough",
+    "label" : "WAIT",
+    "ms" : 56.271375,
+    "size" : "small",
+    "style" : "ultra",
+    "text" : "I have two questions.",
+    "words" : 4
+  },
+  {
+    "id" : "two-questions-rishi.wav@8.85",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 91.253792,
+    "size" : "medium",
+    "style" : "ultra",
+    "text" : "I have two questions. First, what time is it in Tokyo? Second, what's the exchange rate for the yen?",
+    "words" : 19
+  },
+  {
+    "id" : "spreadsheet-samantha.wav@7.84",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 103.373833,
+    "size" : "medium",
+    "style" : "ultra",
+    "text" : "So I opened the spreadsheet my colleague sent, and the totals in column F don't match the sum of the rows. Can you find which rows are wrong?",
+    "words" : 28
+  },
+  {
+    "id" : "spreadsheet-daniel.wav@8.43",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 99.32495800000001,
+    "size" : "medium",
+    "style" : "ultra",
+    "text" : "So I opened the spreadsheet my colleague sent, and the totals in column F don't match the sum of the rows. Can you find which rows are wrong?",
+    "words" : 28
+  },
+  {
+    "id" : "spreadsheet-rishi.wav@8.84",
+    "kind" : "tough",
+    "label" : "SEND",
+    "ms" : 99.530625,
+    "size" : "medium",
+    "style" : "ultra",
+    "text" : "So I opened the spreadsheet my colleague sent, and the totals in column F don't match the sum of the rows. Can you find which rows are wrong?",
+    "words" : 28
+  }
+]

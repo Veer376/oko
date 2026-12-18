@@ -1,0 +1,2498 @@
+[
+  {
+    "clip" : {
+      "duration" : 3.8450625,
+      "file" : "utterances\/weather-samantha.wav",
+      "set" : "utterance",
+      "speech_end" : 2.1423125,
+      "speech_start" : 0.0085,
+      "text" : "What's the weather like in Bangalore today?",
+      "voice" : "Samantha"
+    },
+    "events" : [
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : 0.425195625,
+        "text" : "what's"
+      },
+      {
+        "audio" : 0.5,
+        "kind" : "partial",
+        "t" : 0.544573583,
+        "text" : "what's the"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : 0.723710083,
+        "text" : "what's the weather"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : 1.0264345,
+        "text" : "what's the weather like"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : 1.143157333,
+        "text" : "what's the weather like in"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : 1.624944625,
+        "text" : "what's the weather like in bang"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : 1.827301541,
+        "text" : "what's the weather like in bangal"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : 1.940386583,
+        "text" : "what's the weather like in bangalore"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "partial",
+        "t" : 2.125770541,
+        "text" : "what's the weather like in bangalore to"
+      },
+      {
+        "audio" : 2.2,
+        "kind" : "partial",
+        "t" : 2.234053333,
+        "text" : "what's the weather like in bangalore today"
+      },
+      {
+        "audio" : 3.3,
+        "kind" : "eou",
+        "t" : 3.322919291,
+        "text" : "what's the weather like in bangalore today"
+      }
+    ],
+    "finishSeconds" : 0.01311779099999999,
+    "setupSeconds" : 0.000209,
+    "transcript" : "what's the weather like in bangalore today"
+  },
+  {
+    "clip" : {
+      "duration" : 3.891625,
+      "file" : "utterances\/weather-daniel.wav",
+      "set" : "utterance",
+      "speech_end" : 2.20675,
+      "speech_start" : 0.0073125,
+      "text" : "What's the weather like in Bangalore today?",
+      "voice" : "Daniel"
+    },
+    "events" : [
+      {
+        "audio" : 0.6000000000000001,
+        "kind" : "partial",
+        "t" : 0.630558583,
+        "text" : "what's"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : 0.726826416,
+        "text" : "what's the"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : 0.746563,
+        "text" : "what's the weat"
+      },
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : 0.8266455,
+        "text" : "what's the weather"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : 1.028203833,
+        "text" : "what's the weather lie"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : 1.326531166,
+        "text" : "what's the weather lie in"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : 1.5398696250000001,
+        "text" : "what's the weather lie in bang"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : 1.6301131660000001,
+        "text" : "what's the weather lie in bangal"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : 1.7278603750000001,
+        "text" : "what's the weather lie in bangalore"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : 1.939102791,
+        "text" : "what's the weather lie in bangalore to"
+      },
+      {
+        "audio" : 2,
+        "kind" : "partial",
+        "t" : 2.025266791,
+        "text" : "what's the weather lie in bangalore today"
+      },
+      {
+        "audio" : 2.4,
+        "kind" : "eou",
+        "t" : 2.418439791,
+        "text" : "what's the weather lie in bangalore today"
+      }
+    ],
+    "finishSeconds" : 0.021942416999999992,
+    "setupSeconds" : 9.5583e-05,
+    "transcript" : "what's the weather lie in bangalore today"
+  },
+  {
+    "clip" : {
+      "duration" : 3.9561875,
+      "file" : "utterances\/weather-rishi.wav",
+      "set" : "utterance",
+      "speech_end" : 2.252375,
+      "speech_start" : 0.0046875,
+      "text" : "What's the weather like in Bangalore today?",
+      "voice" : "Rishi"
+    },
+    "events" : [
+      {
+        "audio" : 0.6000000000000001,
+        "kind" : "partial",
+        "t" : 0.626970458,
+        "text" : "what's"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : 0.728380292,
+        "text" : "what's the"
+      },
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : 0.824761292,
+        "text" : "what's the weather"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : 1.143294542,
+        "text" : "what's the weather like"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : 1.428851417,
+        "text" : "what's the weather like in"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : 1.829073417,
+        "text" : "what's the weather like in bang"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : 1.9311647079999998,
+        "text" : "what's the weather like in bangal"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : 1.9499977080000002,
+        "text" : "what's the weather like in bangalore"
+      },
+      {
+        "audio" : 2.2,
+        "kind" : "partial",
+        "t" : 2.230624125,
+        "text" : "what's the weather like in bangalore to"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : 2.325367208,
+        "text" : "what's the weather like in bangalore today"
+      },
+      {
+        "audio" : 2.6,
+        "kind" : "eou",
+        "t" : 2.630896833,
+        "text" : "what's the weather like in bangalore today"
+      }
+    ],
+    "finishSeconds" : 0.020482458999999675,
+    "setupSeconds" : 6.9709e-05,
+    "transcript" : "what's the weather like in bangalore today"
+  },
+  {
+    "clip" : {
+      "duration" : 8.567875,
+      "file" : "utterances\/email-pause-samantha.wav",
+      "mid_pause" : 1.5,
+      "set" : "utterance",
+      "speech_end" : 6.873875,
+      "speech_start" : 0.0053125,
+      "text" : "Can you write an email to my manager saying that I will be late tomorrow because of a doctor's appointment.",
+      "voice" : "Samantha"
+    },
+    "events" : [
+      {
+        "audio" : 0.30000000000000004,
+        "kind" : "partial",
+        "t" : 0.339563125,
+        "text" : "can you"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : 0.748010041,
+        "text" : "can you write"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : 0.9295215,
+        "text" : "can you write an"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : 1.148173916,
+        "text" : "can you write an email"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : 1.431052375,
+        "text" : "can you write an email to"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : 1.5548371250000002,
+        "text" : "can you write an email to my"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : 1.926876,
+        "text" : "can you write an email to my man"
+      },
+      {
+        "audio" : 2,
+        "kind" : "partial",
+        "t" : 2.036615541,
+        "text" : "can you write an email to my manager"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : 2.328357041,
+        "text" : "can you write an email to my manager say"
+      },
+      {
+        "audio" : 2.4,
+        "kind" : "partial",
+        "t" : 2.43189825,
+        "text" : "can you write an email to my manager saying"
+      },
+      {
+        "audio" : 2.6,
+        "kind" : "partial",
+        "t" : 2.6364247499999998,
+        "text" : "can you write an email to my manager saying that"
+      },
+      {
+        "audio" : 2.7,
+        "kind" : "eou",
+        "t" : 2.74930475,
+        "text" : "can you write an email to my manager saying that"
+      },
+      {
+        "audio" : 4.5,
+        "kind" : "partial",
+        "t" : 4.518344291,
+        "text" : "can you write an email to my manager saying that i will"
+      },
+      {
+        "audio" : 4.6,
+        "kind" : "partial",
+        "t" : 4.622230625,
+        "text" : "can you write an email to my manager saying that i will be"
+      },
+      {
+        "audio" : 4.9,
+        "kind" : "partial",
+        "t" : 4.923393875,
+        "text" : "can you write an email to my manager saying that i will be late"
+      },
+      {
+        "audio" : 5,
+        "kind" : "partial",
+        "t" : 5.021696458,
+        "text" : "can you write an email to my manager saying that i will be late to"
+      },
+      {
+        "audio" : 5.1,
+        "kind" : "partial",
+        "t" : 5.140514083,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow"
+      },
+      {
+        "audio" : 5.6,
+        "kind" : "partial",
+        "t" : 5.633935708,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow bec"
+      },
+      {
+        "audio" : 5.7,
+        "kind" : "partial",
+        "t" : 5.74703375,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because"
+      },
+      {
+        "audio" : 5.8,
+        "kind" : "partial",
+        "t" : 5.837694375,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because of"
+      },
+      {
+        "audio" : 6.1,
+        "kind" : "partial",
+        "t" : 6.134865791,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because of a"
+      },
+      {
+        "audio" : 6.3,
+        "kind" : "partial",
+        "t" : 6.313370666,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because of a doctor"
+      },
+      {
+        "audio" : 6.5,
+        "kind" : "partial",
+        "t" : 6.520972291,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because of a doctor's"
+      },
+      {
+        "audio" : 6.7,
+        "kind" : "partial",
+        "t" : 6.723259666,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because of a doctor's appoint"
+      },
+      {
+        "audio" : 6.8,
+        "kind" : "partial",
+        "t" : 6.8327712080000005,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because of a doctor's appointment"
+      }
+    ],
+    "finishSeconds" : 0.014205959000001656,
+    "setupSeconds" : 0.00010675,
+    "transcript" : "can you write an email to my manager saying that i will be late tomorrow because of a doctor's appointment"
+  },
+  {
+    "clip" : {
+      "duration" : 8.767375,
+      "file" : "utterances\/email-pause-daniel.wav",
+      "mid_pause" : 1.5,
+      "set" : "utterance",
+      "speech_end" : 7.0785625,
+      "speech_start" : 0.0075625,
+      "text" : "Can you write an email to my manager saying that I will be late tomorrow because of a doctor's appointment.",
+      "voice" : "Daniel"
+    },
+    "events" : [
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : 0.426002666,
+        "text" : "can you"
+      },
+      {
+        "audio" : 0.6000000000000001,
+        "kind" : "partial",
+        "t" : 0.634396375,
+        "text" : "can you run"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : 1.02725025,
+        "text" : "can you run an"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : 1.123539791,
+        "text" : "can you run an email"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : 1.221709041,
+        "text" : "can you run an email to"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : 1.5188549999999998,
+        "text" : "can you run an email to my"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : 1.727404041,
+        "text" : "can you run an email to my man"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : 1.927647333,
+        "text" : "can you run an email to my manag"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "partial",
+        "t" : 2.127346458,
+        "text" : "can you run an email to my manager"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : 2.326419,
+        "text" : "can you run an email to my manager say"
+      },
+      {
+        "audio" : 2.4,
+        "kind" : "partial",
+        "t" : 2.4427645829999998,
+        "text" : "can you run an email to my manager saying that"
+      },
+      {
+        "audio" : 2.7,
+        "kind" : "eou",
+        "t" : 2.734697041,
+        "text" : "can you run an email to my manager saying that"
+      },
+      {
+        "audio" : 4.4,
+        "kind" : "partial",
+        "t" : 4.4219922910000005,
+        "text" : "can you run an email to my manager saying that i"
+      },
+      {
+        "audio" : 4.5,
+        "kind" : "partial",
+        "t" : 4.528005833,
+        "text" : "can you run an email to my manager saying that i will"
+      },
+      {
+        "audio" : 4.6,
+        "kind" : "partial",
+        "t" : 4.6185089999999995,
+        "text" : "can you run an email to my manager saying that i will be"
+      },
+      {
+        "audio" : 5,
+        "kind" : "partial",
+        "t" : 5.020093291,
+        "text" : "can you run an email to my manager saying that i will be late"
+      },
+      {
+        "audio" : 5.1,
+        "kind" : "partial",
+        "t" : 5.130113791,
+        "text" : "can you run an email to my manager saying that i will be late to"
+      },
+      {
+        "audio" : 5.1,
+        "kind" : "partial",
+        "t" : 5.143983583,
+        "text" : "can you run an email to my manager saying that i will be late tomor"
+      },
+      {
+        "audio" : 5.2,
+        "kind" : "partial",
+        "t" : 5.228942541,
+        "text" : "can you run an email to my manager saying that i will be late tomorrow"
+      },
+      {
+        "audio" : 5.6,
+        "kind" : "partial",
+        "t" : 5.6295023749999995,
+        "text" : "can you run an email to my manager saying that i will be late tomorrow because"
+      },
+      {
+        "audio" : 5.9,
+        "kind" : "partial",
+        "t" : 5.918181166,
+        "text" : "can you run an email to my manager saying that i will be late tomorrow because of"
+      },
+      {
+        "audio" : 6.2,
+        "kind" : "partial",
+        "t" : 6.224328791,
+        "text" : "can you run an email to my manager saying that i will be late tomorrow because of a"
+      },
+      {
+        "audio" : 6.3,
+        "kind" : "partial",
+        "t" : 6.339993,
+        "text" : "can you run an email to my manager saying that i will be late tomorrow because of a doctor"
+      },
+      {
+        "audio" : 6.5,
+        "kind" : "partial",
+        "t" : 6.521983333,
+        "text" : "can you run an email to my manager saying that i will be late tomorrow because of a doctor's"
+      },
+      {
+        "audio" : 6.7,
+        "kind" : "partial",
+        "t" : 6.76808325,
+        "text" : "can you run an email to my manager saying that i will be late tomorrow because of a doctor's appoint"
+      },
+      {
+        "audio" : 6.9,
+        "kind" : "partial",
+        "t" : 6.935539333,
+        "text" : "can you run an email to my manager saying that i will be late tomorrow because of a doctor's appointment"
+      }
+    ],
+    "finishSeconds" : 0.019040750000000273,
+    "setupSeconds" : 4.9208e-05,
+    "transcript" : "can you run an email to my manager saying that i will be late tomorrow because of a doctor's appointment"
+  },
+  {
+    "clip" : {
+      "duration" : 9.6089375,
+      "file" : "utterances\/email-pause-rishi.wav",
+      "mid_pause" : 1.5,
+      "set" : "utterance",
+      "speech_end" : 7.881375,
+      "speech_start" : 0.0015625,
+      "text" : "Can you write an email to my manager saying that I will be late tomorrow because of a doctor's appointment.",
+      "voice" : "Rishi"
+    },
+    "events" : [
+      {
+        "audio" : 0.5,
+        "kind" : "partial",
+        "t" : 0.52545725,
+        "text" : "can you"
+      },
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : 0.827340125,
+        "text" : "can you write"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : 1.128645292,
+        "text" : "can you write an"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : 1.330516958,
+        "text" : "can you write an em"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : 1.516340042,
+        "text" : "can you write an email"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : 1.714235,
+        "text" : "can you write an email to"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : 1.929028333,
+        "text" : "can you write an email to my"
+      },
+      {
+        "audio" : 2.4,
+        "kind" : "partial",
+        "t" : 2.41487,
+        "text" : "can you write an email to my man"
+      },
+      {
+        "audio" : 2.5,
+        "kind" : "partial",
+        "t" : 2.527996625,
+        "text" : "can you write an email to my manag"
+      },
+      {
+        "audio" : 2.7,
+        "kind" : "partial",
+        "t" : 2.7219916250000002,
+        "text" : "can you write an email to my manager"
+      },
+      {
+        "audio" : 2.8,
+        "kind" : "partial",
+        "t" : 2.81860725,
+        "text" : "can you write an email to my manager say"
+      },
+      {
+        "audio" : 2.9,
+        "kind" : "partial",
+        "t" : 2.926881417,
+        "text" : "can you write an email to my manager saying"
+      },
+      {
+        "audio" : 3.1,
+        "kind" : "partial",
+        "t" : 3.126648208,
+        "text" : "can you write an email to my manager saying that"
+      },
+      {
+        "audio" : 3.5999999999999996,
+        "kind" : "eou",
+        "t" : 3.634778083,
+        "text" : "can you write an email to my manager saying that"
+      },
+      {
+        "audio" : 5.1,
+        "kind" : "partial",
+        "t" : 5.129709583,
+        "text" : "can you write an email to my manager saying that i"
+      },
+      {
+        "audio" : 5.1,
+        "kind" : "partial",
+        "t" : 5.148187792,
+        "text" : "can you write an email to my manager saying that i will"
+      },
+      {
+        "audio" : 5.2,
+        "kind" : "partial",
+        "t" : 5.222242333,
+        "text" : "can you write an email to my manager saying that i will be"
+      },
+      {
+        "audio" : 5.6,
+        "kind" : "partial",
+        "t" : 5.622175625,
+        "text" : "can you write an email to my manager saying that i will be late"
+      },
+      {
+        "audio" : 5.7,
+        "kind" : "partial",
+        "t" : 5.722125708,
+        "text" : "can you write an email to my manager saying that i will be late to"
+      },
+      {
+        "audio" : 5.9,
+        "kind" : "partial",
+        "t" : 5.930645417,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow"
+      },
+      {
+        "audio" : 6.3,
+        "kind" : "partial",
+        "t" : 6.340109708,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because"
+      },
+      {
+        "audio" : 6.5,
+        "kind" : "partial",
+        "t" : 6.5287869579999995,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because of"
+      },
+      {
+        "audio" : 7.1,
+        "kind" : "partial",
+        "t" : 7.128623,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because of a"
+      },
+      {
+        "audio" : 7.1,
+        "kind" : "partial",
+        "t" : 7.14100375,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because of a doctor"
+      },
+      {
+        "audio" : 7.5,
+        "kind" : "partial",
+        "t" : 7.530279875,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because of a doctor's"
+      },
+      {
+        "audio" : 7.6,
+        "kind" : "partial",
+        "t" : 7.617247667,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because of a doctor's appoint"
+      },
+      {
+        "audio" : 7.9,
+        "kind" : "partial",
+        "t" : 7.924572292,
+        "text" : "can you write an email to my manager saying that i will be late tomorrow because of a doctor's appointment"
+      }
+    ],
+    "finishSeconds" : 0.015753375000000958,
+    "setupSeconds" : 0.000148625,
+    "transcript" : "can you write an email to my manager saying that i will be late tomorrow because of a doctor's appointment"
+  },
+  {
+    "clip" : {
+      "duration" : 7.2146875,
+      "file" : "utterances\/search-pause-samantha.wav",
+      "mid_pause" : 2,
+      "set" : "utterance",
+      "speech_end" : 5.5151875,
+      "speech_start" : 0.005625,
+      "text" : "Open Safari and search for the best ramen places near me.",
+      "voice" : "Samantha"
+    },
+    "events" : [
+      {
+        "audio" : 0.6000000000000001,
+        "kind" : "partial",
+        "t" : 0.626665625,
+        "text" : "op"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : 0.724663083,
+        "text" : "open"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : 0.926238041,
+        "text" : "open sa"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : 1.030500916,
+        "text" : "open saf"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : 1.1263115,
+        "text" : "open safar"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : 1.215044958,
+        "text" : "open safari"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : 1.5105378329999999,
+        "text" : "open safari and"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : 1.614716666,
+        "text" : "open safari and search"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : 1.720456666,
+        "text" : "open safari and search for"
+      },
+      {
+        "audio" : 3.9000000000000004,
+        "kind" : "partial",
+        "t" : 3.9240225,
+        "text" : "open safari and search for the"
+      },
+      {
+        "audio" : 4.2,
+        "kind" : "partial",
+        "t" : 4.215869666,
+        "text" : "open safari and search for the best"
+      },
+      {
+        "audio" : 4.6,
+        "kind" : "partial",
+        "t" : 4.622370291,
+        "text" : "open safari and search for the best ram"
+      },
+      {
+        "audio" : 4.7,
+        "kind" : "partial",
+        "t" : 4.717041,
+        "text" : "open safari and search for the best ramen"
+      },
+      {
+        "audio" : 5,
+        "kind" : "partial",
+        "t" : 5.035172416,
+        "text" : "open safari and search for the best ramen pl"
+      },
+      {
+        "audio" : 5.1,
+        "kind" : "partial",
+        "t" : 5.130958375,
+        "text" : "open safari and search for the best ramen places"
+      },
+      {
+        "audio" : 5.2,
+        "kind" : "partial",
+        "t" : 5.212468125,
+        "text" : "open safari and search for the best ramen places near"
+      },
+      {
+        "audio" : 5.5,
+        "kind" : "partial",
+        "t" : 5.5288727909999995,
+        "text" : "open safari and search for the best ramen places near me"
+      },
+      {
+        "audio" : 6.7,
+        "kind" : "eou",
+        "t" : 6.74118725,
+        "text" : "open safari and search for the best ramen places near me"
+      }
+    ],
+    "finishSeconds" : 0.011737208999999638,
+    "setupSeconds" : 6.9291e-05,
+    "transcript" : "open safari and search for the best ramen places near me"
+  },
+  {
+    "clip" : {
+      "duration" : 7.579125,
+      "file" : "utterances\/search-pause-daniel.wav",
+      "mid_pause" : 2,
+      "set" : "utterance",
+      "speech_end" : 5.883875,
+      "speech_start" : 0.01225,
+      "text" : "Open Safari and search for the best ramen places near me.",
+      "voice" : "Daniel"
+    },
+    "events" : [
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : 0.424616291,
+        "text" : "open"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : 1.0303955,
+        "text" : "open saf"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : 1.127026541,
+        "text" : "open safar"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : 1.146381541,
+        "text" : "open safari"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : 1.547751958,
+        "text" : "open safari and"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : 1.8298373749999999,
+        "text" : "open safari and search"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "partial",
+        "t" : 2.134908083,
+        "text" : "open safari and search for"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "eou",
+        "t" : 2.341252625,
+        "text" : "open safari and search for"
+      },
+      {
+        "audio" : 4.3,
+        "kind" : "partial",
+        "t" : 4.336658416,
+        "text" : "open safari and search for the"
+      },
+      {
+        "audio" : 4.4,
+        "kind" : "partial",
+        "t" : 4.417572208,
+        "text" : "open safari and search for the best"
+      },
+      {
+        "audio" : 5,
+        "kind" : "partial",
+        "t" : 5.021332541,
+        "text" : "open safari and search for the best ram"
+      },
+      {
+        "audio" : 5.1,
+        "kind" : "partial",
+        "t" : 5.121821458,
+        "text" : "open safari and search for the best ramen"
+      },
+      {
+        "audio" : 5.2,
+        "kind" : "partial",
+        "t" : 5.214399458,
+        "text" : "open safari and search for the best ramen pl"
+      },
+      {
+        "audio" : 5.4,
+        "kind" : "partial",
+        "t" : 5.424755291,
+        "text" : "open safari and search for the best ramen places"
+      },
+      {
+        "audio" : 5.5,
+        "kind" : "partial",
+        "t" : 5.541633833,
+        "text" : "open safari and search for the best ramen places ne"
+      },
+      {
+        "audio" : 5.6,
+        "kind" : "partial",
+        "t" : 5.625161,
+        "text" : "open safari and search for the best ramen places near"
+      },
+      {
+        "audio" : 5.8,
+        "kind" : "partial",
+        "t" : 5.826361625,
+        "text" : "open safari and search for the best ramen places near me"
+      }
+    ],
+    "finishSeconds" : 0.026299500000000364,
+    "setupSeconds" : 9.7042e-05,
+    "transcript" : "open safari and search for the best ramen places near me"
+  },
+  {
+    "clip" : {
+      "duration" : 7.5015625,
+      "file" : "utterances\/search-pause-rishi.wav",
+      "mid_pause" : 2,
+      "set" : "utterance",
+      "speech_end" : 5.802375,
+      "speech_start" : 0.0035,
+      "text" : "Open Safari and search for the best ramen places near me.",
+      "voice" : "Rishi"
+    },
+    "events" : [
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : 0.421384792,
+        "text" : "open"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : 0.922713209,
+        "text" : "open saf"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : 1.029420834,
+        "text" : "open safar"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : 1.129588709,
+        "text" : "open safari"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : 1.547696542,
+        "text" : "open safari and"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : 1.7276811250000002,
+        "text" : "open safari and search"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : 1.825011834,
+        "text" : "open safari and search for"
+      },
+      {
+        "audio" : 4.2,
+        "kind" : "partial",
+        "t" : 4.22629625,
+        "text" : "open safari and search for the"
+      },
+      {
+        "audio" : 4.3,
+        "kind" : "partial",
+        "t" : 4.349314084,
+        "text" : "open safari and search for the best"
+      },
+      {
+        "audio" : 4.7,
+        "kind" : "partial",
+        "t" : 4.756736334,
+        "text" : "open safari and search for the best ram"
+      },
+      {
+        "audio" : 5,
+        "kind" : "partial",
+        "t" : 5.02619875,
+        "text" : "open safari and search for the best ramain"
+      },
+      {
+        "audio" : 5.3,
+        "kind" : "partial",
+        "t" : 5.329057542,
+        "text" : "open safari and search for the best ramain pl"
+      },
+      {
+        "audio" : 5.4,
+        "kind" : "partial",
+        "t" : 5.4268525,
+        "text" : "open safari and search for the best ramain places"
+      },
+      {
+        "audio" : 5.6,
+        "kind" : "partial",
+        "t" : 5.6231835,
+        "text" : "open safari and search for the best ramain places near"
+      },
+      {
+        "audio" : 5.9,
+        "kind" : "partial",
+        "t" : 5.930560709,
+        "text" : "open safari and search for the best ramain places near me"
+      },
+      {
+        "audio" : 5.9,
+        "kind" : "eou",
+        "t" : 5.952952875,
+        "text" : "open safari and search for the best ramain places near me"
+      }
+    ],
+    "finishSeconds" : 0.022995250000000134,
+    "setupSeconds" : 0.000110916,
+    "transcript" : "open safari and search for the best ramain places near me"
+  },
+  {
+    "clip" : {
+      "duration" : 4.6816875,
+      "file" : "utterances\/timer-pause-samantha.wav",
+      "mid_pause" : 1.2,
+      "set" : "utterance",
+      "speech_end" : 2.9818125,
+      "speech_start" : 0.011375,
+      "text" : "Set a timer for ten minutes.",
+      "voice" : "Samantha"
+    },
+    "events" : [
+      {
+        "audio" : 0.6000000000000001,
+        "kind" : "partial",
+        "t" : 0.621817958,
+        "text" : "set"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : 0.739331208,
+        "text" : "set a"
+      },
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : 0.821539291,
+        "text" : "set a tim"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : 0.926593416,
+        "text" : "set a timer"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : 1.124447833,
+        "text" : "set a timer for"
+      },
+      {
+        "audio" : 2.7,
+        "kind" : "partial",
+        "t" : 2.74158575,
+        "text" : "set a timer for ten"
+      },
+      {
+        "audio" : 2.9,
+        "kind" : "partial",
+        "t" : 2.913127083,
+        "text" : "set a timer for ten min"
+      },
+      {
+        "audio" : 3.1,
+        "kind" : "partial",
+        "t" : 3.127240708,
+        "text" : "set a timer for ten minutes"
+      }
+    ],
+    "finishSeconds" : 0.012051875000000045,
+    "setupSeconds" : 0.000119958,
+    "transcript" : "set a timer for ten minutes"
+  },
+  {
+    "clip" : {
+      "duration" : 4.853875,
+      "file" : "utterances\/timer-pause-daniel.wav",
+      "mid_pause" : 1.2,
+      "set" : "utterance",
+      "speech_end" : 3.1524375,
+      "speech_start" : 0.0140625,
+      "text" : "Set a timer for ten minutes.",
+      "voice" : "Daniel"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : 0.724696875,
+        "text" : "set"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : 0.736934292,
+        "text" : "set a"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : 0.928064583,
+        "text" : "set a tim"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : 1.02933125,
+        "text" : "set a timer"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : 1.231648625,
+        "text" : "set a timer for"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : 1.536933375,
+        "text" : "set a timer for ten"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "eou",
+        "t" : 1.727813,
+        "text" : "set a timer for ten"
+      },
+      {
+        "audio" : 3.1,
+        "kind" : "partial",
+        "t" : 3.1622975,
+        "text" : "set a timer for ten minutes"
+      }
+    ],
+    "finishSeconds" : 0.020949707999999845,
+    "setupSeconds" : 0.00010125,
+    "transcript" : "set a timer for ten minutes"
+  },
+  {
+    "clip" : {
+      "duration" : 4.9305625,
+      "file" : "utterances\/timer-pause-rishi.wav",
+      "mid_pause" : 1.2,
+      "set" : "utterance",
+      "speech_end" : 3.2071875,
+      "speech_start" : 0.007375,
+      "text" : "Set a timer for ten minutes.",
+      "voice" : "Rishi"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : 0.740121666,
+        "text" : "set"
+      },
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : 0.823371458,
+        "text" : "set a"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : 0.95154875,
+        "text" : "set a tim"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : 1.03432125,
+        "text" : "set a timer"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : 1.216376791,
+        "text" : "set a timer for"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : 1.928721833,
+        "text" : "set a timer for ten"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "eou",
+        "t" : 2.127558666,
+        "text" : "set a timer for ten"
+      },
+      {
+        "audio" : 3.1,
+        "kind" : "partial",
+        "t" : 3.131139208,
+        "text" : "set a timer for ten min"
+      },
+      {
+        "audio" : 3.2,
+        "kind" : "partial",
+        "t" : 3.214473875,
+        "text" : "set a timer for ten minutes"
+      }
+    ],
+    "finishSeconds" : 0.018855874999999855,
+    "setupSeconds" : 0.000102916,
+    "transcript" : "set a timer for ten minutes"
+  },
+  {
+    "clip" : {
+      "duration" : 9.6906875,
+      "file" : "utterances\/two-questions-samantha.wav",
+      "mid_pause" : 1.5,
+      "set" : "utterance",
+      "speech_end" : 7.986,
+      "speech_start" : 0.0058125,
+      "text" : "I have two questions. First, what time is it in Tokyo? Second, what's the exchange rate for the yen?",
+      "voice" : "Samantha"
+    },
+    "events" : [
+      {
+        "audio" : 0.30000000000000004,
+        "kind" : "partial",
+        "t" : 0.332496666,
+        "text" : "i"
+      },
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : 0.418149916,
+        "text" : "i have"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : 0.91849675,
+        "text" : "i have two"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : 1.1374715,
+        "text" : "i have two questions"
+      },
+      {
+        "audio" : 3.3,
+        "kind" : "partial",
+        "t" : 3.315146458,
+        "text" : "i have two questions first"
+      },
+      {
+        "audio" : 4.1,
+        "kind" : "partial",
+        "t" : 4.115542541,
+        "text" : "i have two questions first what"
+      },
+      {
+        "audio" : 4.3,
+        "kind" : "partial",
+        "t" : 4.339841083,
+        "text" : "i have two questions first what time"
+      },
+      {
+        "audio" : 4.3,
+        "kind" : "partial",
+        "t" : 4.365236208,
+        "text" : "i have two questions first what time is"
+      },
+      {
+        "audio" : 4.5,
+        "kind" : "partial",
+        "t" : 4.537178541,
+        "text" : "i have two questions first what time is it"
+      },
+      {
+        "audio" : 4.7,
+        "kind" : "partial",
+        "t" : 4.73974775,
+        "text" : "i have two questions first what time is it in"
+      },
+      {
+        "audio" : 5,
+        "kind" : "partial",
+        "t" : 5.02962425,
+        "text" : "i have two questions first what time is it in tok"
+      },
+      {
+        "audio" : 5.1,
+        "kind" : "partial",
+        "t" : 5.125883416,
+        "text" : "i have two questions first what time is it in tokyo"
+      },
+      {
+        "audio" : 5.8,
+        "kind" : "partial",
+        "t" : 5.8276020410000005,
+        "text" : "i have two questions first what time is it in tokyo second"
+      },
+      {
+        "audio" : 6.6,
+        "kind" : "partial",
+        "t" : 6.628892708,
+        "text" : "i have two questions first what time is it in tokyo second what's"
+      },
+      {
+        "audio" : 6.7,
+        "kind" : "partial",
+        "t" : 6.730377916,
+        "text" : "i have two questions first what time is it in tokyo second what's the"
+      },
+      {
+        "audio" : 7.1,
+        "kind" : "partial",
+        "t" : 7.145435208,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange"
+      },
+      {
+        "audio" : 7.5,
+        "kind" : "partial",
+        "t" : 7.529612333,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange rate"
+      },
+      {
+        "audio" : 7.6,
+        "kind" : "partial",
+        "t" : 7.621233458,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange rate for"
+      },
+      {
+        "audio" : 7.699999999999999,
+        "kind" : "partial",
+        "t" : 7.73437875,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange rate for the"
+      },
+      {
+        "audio" : 8,
+        "kind" : "partial",
+        "t" : 8.020168666,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange rate for the y"
+      },
+      {
+        "audio" : 8.1,
+        "kind" : "partial",
+        "t" : 8.127701625,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange rate for the yen"
+      },
+      {
+        "audio" : 8.3,
+        "kind" : "eou",
+        "t" : 8.340686875,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange rate for the yen"
+      }
+    ],
+    "finishSeconds" : 0.018502707999999757,
+    "setupSeconds" : 6.5417e-05,
+    "transcript" : "i have two questions first what time is it in tokyo second what's the exchange rate for the yen"
+  },
+  {
+    "clip" : {
+      "duration" : 10.2464375,
+      "file" : "utterances\/two-questions-daniel.wav",
+      "mid_pause" : 1.5,
+      "set" : "utterance",
+      "speech_end" : 8.5739375,
+      "speech_start" : 0.0035625,
+      "text" : "I have two questions. First, what time is it in Tokyo? Second, what's the exchange rate for the yen?",
+      "voice" : "Daniel"
+    },
+    "events" : [
+      {
+        "audio" : 0.30000000000000004,
+        "kind" : "partial",
+        "t" : 0.327496542,
+        "text" : "i"
+      },
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : 0.419420834,
+        "text" : "i have"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : 0.922667917,
+        "text" : "i have two"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : 1.139029042,
+        "text" : "i have two quest"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : 1.226172417,
+        "text" : "i have two questions"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "eou",
+        "t" : 1.9259005839999999,
+        "text" : "i have two questions"
+      },
+      {
+        "audio" : 3.7,
+        "kind" : "partial",
+        "t" : 3.732461959,
+        "text" : "i have two questions first"
+      },
+      {
+        "audio" : 4.3,
+        "kind" : "partial",
+        "t" : 4.328308084,
+        "text" : "i have two questions first what"
+      },
+      {
+        "audio" : 4.5,
+        "kind" : "partial",
+        "t" : 4.525943625,
+        "text" : "i have two questions first what time"
+      },
+      {
+        "audio" : 4.7,
+        "kind" : "partial",
+        "t" : 4.727355834,
+        "text" : "i have two questions first what time is"
+      },
+      {
+        "audio" : 4.8,
+        "kind" : "partial",
+        "t" : 4.8269896249999995,
+        "text" : "i have two questions first what time is it"
+      },
+      {
+        "audio" : 5.1,
+        "kind" : "partial",
+        "t" : 5.131619042,
+        "text" : "i have two questions first what time is it in"
+      },
+      {
+        "audio" : 5.3,
+        "kind" : "partial",
+        "t" : 5.322664417,
+        "text" : "i have two questions first what time is it in tok"
+      },
+      {
+        "audio" : 5.4,
+        "kind" : "partial",
+        "t" : 5.429570375,
+        "text" : "i have two questions first what time is it in toky"
+      },
+      {
+        "audio" : 5.5,
+        "kind" : "partial",
+        "t" : 5.53215525,
+        "text" : "i have two questions first what time is it in tokyo"
+      },
+      {
+        "audio" : 6.3,
+        "kind" : "partial",
+        "t" : 6.364215625,
+        "text" : "i have two questions first what time is it in tokyo second"
+      },
+      {
+        "audio" : 6.9,
+        "kind" : "partial",
+        "t" : 6.92787025,
+        "text" : "i have two questions first what time is it in tokyo second what"
+      },
+      {
+        "audio" : 7.1,
+        "kind" : "partial",
+        "t" : 7.12881425,
+        "text" : "i have two questions first what time is it in tokyo second what's"
+      },
+      {
+        "audio" : 7.1,
+        "kind" : "partial",
+        "t" : 7.147449459,
+        "text" : "i have two questions first what time is it in tokyo second what's the"
+      },
+      {
+        "audio" : 7.5,
+        "kind" : "partial",
+        "t" : 7.5463471250000005,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange"
+      },
+      {
+        "audio" : 8,
+        "kind" : "partial",
+        "t" : 8.01844225,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange rate"
+      },
+      {
+        "audio" : 8.1,
+        "kind" : "partial",
+        "t" : 8.128038667,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange rate for"
+      },
+      {
+        "audio" : 8.2,
+        "kind" : "partial",
+        "t" : 8.224523417,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange rate for the"
+      },
+      {
+        "audio" : 8.7,
+        "kind" : "partial",
+        "t" : 8.753810125,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange rate for the yen"
+      }
+    ],
+    "finishSeconds" : 0.010114665999999772,
+    "setupSeconds" : 9.5875e-05,
+    "transcript" : "i have two questions first what time is it in tokyo second what's the exchange rate for the yen"
+  },
+  {
+    "clip" : {
+      "duration" : 10.253375,
+      "file" : "utterances\/two-questions-rishi.wav",
+      "mid_pause" : 1.5,
+      "set" : "utterance",
+      "speech_end" : 8.551375,
+      "speech_start" : 0.003875,
+      "text" : "I have two questions. First, what time is it in Tokyo? Second, what's the exchange rate for the yen?",
+      "voice" : "Rishi"
+    },
+    "events" : [
+      {
+        "audio" : 0.30000000000000004,
+        "kind" : "partial",
+        "t" : 0.350262958,
+        "text" : "i"
+      },
+      {
+        "audio" : 0.5,
+        "kind" : "partial",
+        "t" : 0.528426791,
+        "text" : "i have"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : 1.119978041,
+        "text" : "i have two"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : 1.132512916,
+        "text" : "i have two quest"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : 1.223880083,
+        "text" : "i have two questions"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "eou",
+        "t" : 1.425403041,
+        "text" : "i have two questions"
+      },
+      {
+        "audio" : 3.5,
+        "kind" : "partial",
+        "t" : 3.5410041249999997,
+        "text" : "i have two questions first"
+      },
+      {
+        "audio" : 4,
+        "kind" : "partial",
+        "t" : 4.022291833,
+        "text" : "i have two questions first what"
+      },
+      {
+        "audio" : 4.3,
+        "kind" : "partial",
+        "t" : 4.350109625,
+        "text" : "i have two questions first what tim"
+      },
+      {
+        "audio" : 4.4,
+        "kind" : "partial",
+        "t" : 4.445700416,
+        "text" : "i have two questions first what time"
+      },
+      {
+        "audio" : 4.6,
+        "kind" : "partial",
+        "t" : 4.626009541,
+        "text" : "i have two questions first what time is"
+      },
+      {
+        "audio" : 4.7,
+        "kind" : "partial",
+        "t" : 4.729965958,
+        "text" : "i have two questions first what time is it"
+      },
+      {
+        "audio" : 4.9,
+        "kind" : "partial",
+        "t" : 4.93445775,
+        "text" : "i have two questions first what time is it in"
+      },
+      {
+        "audio" : 5.2,
+        "kind" : "partial",
+        "t" : 5.23476575,
+        "text" : "i have two questions first what time is it in to"
+      },
+      {
+        "audio" : 5.3,
+        "kind" : "partial",
+        "t" : 5.3297265,
+        "text" : "i have two questions first what time is it in tokyo"
+      },
+      {
+        "audio" : 5.9,
+        "kind" : "partial",
+        "t" : 5.942079125,
+        "text" : "i have two questions first what time is it in tokyo second"
+      },
+      {
+        "audio" : 6.7,
+        "kind" : "partial",
+        "t" : 6.7447117500000004,
+        "text" : "i have two questions first what time is it in tokyo second what"
+      },
+      {
+        "audio" : 6.9,
+        "kind" : "partial",
+        "t" : 6.929241125,
+        "text" : "i have two questions first what time is it in tokyo second what's the"
+      },
+      {
+        "audio" : 7.5,
+        "kind" : "partial",
+        "t" : 7.564967583,
+        "text" : "i have two questions first what time is it in tokyo second what's the ex"
+      },
+      {
+        "audio" : 7.6,
+        "kind" : "partial",
+        "t" : 7.623644,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange"
+      },
+      {
+        "audio" : 7.9,
+        "kind" : "partial",
+        "t" : 7.932132,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange r"
+      },
+      {
+        "audio" : 7.9,
+        "kind" : "partial",
+        "t" : 7.954015416,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange rate"
+      },
+      {
+        "audio" : 8,
+        "kind" : "partial",
+        "t" : 8.031543,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange rate for"
+      },
+      {
+        "audio" : 8.3,
+        "kind" : "partial",
+        "t" : 8.328935,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange rate for the"
+      },
+      {
+        "audio" : 8.7,
+        "kind" : "partial",
+        "t" : 8.75386775,
+        "text" : "i have two questions first what time is it in tokyo second what's the exchange rate for the yane"
+      }
+    ],
+    "finishSeconds" : 0.02297470899999965,
+    "setupSeconds" : 0.000211375,
+    "transcript" : "i have two questions first what time is it in tokyo second what's the exchange rate for the yane"
+  },
+  {
+    "clip" : {
+      "duration" : 9.2328125,
+      "file" : "utterances\/spreadsheet-samantha.wav",
+      "set" : "utterance",
+      "speech_end" : 7.5353125,
+      "speech_start" : 0.011375,
+      "text" : "So I opened the spreadsheet my colleague sent, and the totals in column F don't match the sum of the rows. Can you find which rows are wrong?",
+      "voice" : "Samantha"
+    },
+    "events" : [
+      {
+        "audio" : 0.30000000000000004,
+        "kind" : "partial",
+        "t" : 0.35573125,
+        "text" : "so"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : 0.736519667,
+        "text" : "so i"
+      },
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : 0.830804709,
+        "text" : "so i open"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : 0.927764334,
+        "text" : "so i opened"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : 1.219927209,
+        "text" : "so i opened the"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : 1.3257014169999999,
+        "text" : "so i opened the sp"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : 1.431422042,
+        "text" : "so i opened the spreads"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : 1.525343292,
+        "text" : "so i opened the spreadshe"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : 1.537379042,
+        "text" : "so i opened the spreadsheet"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : 1.926008334,
+        "text" : "so i opened the spreadsheet my"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "partial",
+        "t" : 2.127652792,
+        "text" : "so i opened the spreadsheet my collea"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : 2.3657417499999998,
+        "text" : "so i opened the spreadsheet my colleague"
+      },
+      {
+        "audio" : 2.6,
+        "kind" : "partial",
+        "t" : 2.630815084,
+        "text" : "so i opened the spreadsheet my colleague sent"
+      },
+      {
+        "audio" : 2.9,
+        "kind" : "partial",
+        "t" : 2.9286072499999998,
+        "text" : "so i opened the spreadsheet my colleague sent and"
+      },
+      {
+        "audio" : 3.1,
+        "kind" : "partial",
+        "t" : 3.130842917,
+        "text" : "so i opened the spreadsheet my colleague sent and the"
+      },
+      {
+        "audio" : 3.3,
+        "kind" : "partial",
+        "t" : 3.325760542,
+        "text" : "so i opened the spreadsheet my colleague sent and the tot"
+      },
+      {
+        "audio" : 3.5,
+        "kind" : "partial",
+        "t" : 3.53213225,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals"
+      },
+      {
+        "audio" : 3.9000000000000004,
+        "kind" : "partial",
+        "t" : 3.929471125,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in"
+      },
+      {
+        "audio" : 3.9000000000000004,
+        "kind" : "partial",
+        "t" : 3.9466975,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in colum"
+      },
+      {
+        "audio" : 4.1,
+        "kind" : "partial",
+        "t" : 4.127832875,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column"
+      },
+      {
+        "audio" : 4.3,
+        "kind" : "partial",
+        "t" : 4.328012542,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f"
+      },
+      {
+        "audio" : 4.4,
+        "kind" : "partial",
+        "t" : 4.419008167,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don'"
+      },
+      {
+        "audio" : 4.5,
+        "kind" : "partial",
+        "t" : 4.528167542,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't"
+      },
+      {
+        "audio" : 4.7,
+        "kind" : "partial",
+        "t" : 4.740757875,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match"
+      },
+      {
+        "audio" : 5,
+        "kind" : "partial",
+        "t" : 5.026024792,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the"
+      },
+      {
+        "audio" : 5.1,
+        "kind" : "partial",
+        "t" : 5.144085125,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum"
+      },
+      {
+        "audio" : 5.2,
+        "kind" : "partial",
+        "t" : 5.227616125,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of"
+      },
+      {
+        "audio" : 5.3,
+        "kind" : "partial",
+        "t" : 5.329569792,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the"
+      },
+      {
+        "audio" : 5.7,
+        "kind" : "partial",
+        "t" : 5.7293762919999995,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the rows"
+      },
+      {
+        "audio" : 6.3,
+        "kind" : "partial",
+        "t" : 6.328077417,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the rows can you"
+      },
+      {
+        "audio" : 6.5,
+        "kind" : "partial",
+        "t" : 6.526776292,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the rows can you find"
+      },
+      {
+        "audio" : 7,
+        "kind" : "partial",
+        "t" : 7.025956125,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the rows can you find which"
+      },
+      {
+        "audio" : 7.2,
+        "kind" : "partial",
+        "t" : 7.216089917,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the rows can you find which rows"
+      },
+      {
+        "audio" : 7.4,
+        "kind" : "partial",
+        "t" : 7.429104667,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the rows can you find which rows are"
+      },
+      {
+        "audio" : 7.5,
+        "kind" : "partial",
+        "t" : 7.5356433339999995,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the rows can you find which rows are wrong"
+      },
+      {
+        "audio" : 7.699999999999999,
+        "kind" : "eou",
+        "t" : 7.725994167,
+        "text" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the rows can you find which rows are wrong"
+      }
+    ],
+    "finishSeconds" : 0.012239208000000446,
+    "setupSeconds" : 9.5375e-05,
+    "transcript" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the rows can you find which rows are wrong"
+  },
+  {
+    "clip" : {
+      "duration" : 9.82225,
+      "file" : "utterances\/spreadsheet-daniel.wav",
+      "set" : "utterance",
+      "speech_end" : 8.131,
+      "speech_start" : 0.01675,
+      "text" : "So I opened the spreadsheet my colleague sent, and the totals in column F don't match the sum of the rows. Can you find which rows are wrong?",
+      "voice" : "Daniel"
+    },
+    "events" : [
+      {
+        "audio" : 0.30000000000000004,
+        "kind" : "partial",
+        "t" : 0.342542375,
+        "text" : "so"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : 0.92568775,
+        "text" : "so i"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : 1.027006791,
+        "text" : "so i open"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : 1.123365958,
+        "text" : "so i opened the"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : 1.3332214580000001,
+        "text" : "so i opened the spread"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : 1.519576625,
+        "text" : "so i opened the spread she"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : 1.614295375,
+        "text" : "so i opened the spread sheet"
+      },
+      {
+        "audio" : 2,
+        "kind" : "partial",
+        "t" : 2.026161208,
+        "text" : "so i opened the spread sheet my"
+      },
+      {
+        "audio" : 2.2,
+        "kind" : "partial",
+        "t" : 2.223740166,
+        "text" : "so i opened the spread sheet my collea"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : 2.312477,
+        "text" : "so i opened the spread sheet my colleag"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : 2.323528458,
+        "text" : "so i opened the spread sheet my colleagues"
+      },
+      {
+        "audio" : 2.7,
+        "kind" : "partial",
+        "t" : 2.722197875,
+        "text" : "so i opened the spread sheet my colleagues sent"
+      },
+      {
+        "audio" : 3.1,
+        "kind" : "partial",
+        "t" : 3.124988333,
+        "text" : "so i opened the spread sheet my colleagues sent and"
+      },
+      {
+        "audio" : 3.4,
+        "kind" : "partial",
+        "t" : 3.429621666,
+        "text" : "so i opened the spread sheet my colleagues sent and the"
+      },
+      {
+        "audio" : 3.5,
+        "kind" : "partial",
+        "t" : 3.5268405,
+        "text" : "so i opened the spread sheet my colleagues sent and the total"
+      },
+      {
+        "audio" : 3.9000000000000004,
+        "kind" : "partial",
+        "t" : 3.921245125,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's"
+      },
+      {
+        "audio" : 3.9000000000000004,
+        "kind" : "partial",
+        "t" : 3.934407,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in"
+      },
+      {
+        "audio" : 4.1,
+        "kind" : "partial",
+        "t" : 4.128054833,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in col"
+      },
+      {
+        "audio" : 4.3,
+        "kind" : "partial",
+        "t" : 4.324189458,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum"
+      },
+      {
+        "audio" : 4.6,
+        "kind" : "partial",
+        "t" : 4.627392541,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f"
+      },
+      {
+        "audio" : 4.8,
+        "kind" : "partial",
+        "t" : 4.826740333,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don"
+      },
+      {
+        "audio" : 4.9,
+        "kind" : "partial",
+        "t" : 4.928160375,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't"
+      },
+      {
+        "audio" : 5,
+        "kind" : "partial",
+        "t" : 5.029234708,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match"
+      },
+      {
+        "audio" : 5.1,
+        "kind" : "partial",
+        "t" : 5.143177625,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the"
+      },
+      {
+        "audio" : 5.3,
+        "kind" : "partial",
+        "t" : 5.331067833,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum"
+      },
+      {
+        "audio" : 5.4,
+        "kind" : "partial",
+        "t" : 5.443781875,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of"
+      },
+      {
+        "audio" : 5.5,
+        "kind" : "partial",
+        "t" : 5.533055666,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the"
+      },
+      {
+        "audio" : 5.9,
+        "kind" : "partial",
+        "t" : 5.941081791,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the rows"
+      },
+      {
+        "audio" : 6.6,
+        "kind" : "partial",
+        "t" : 6.628995541,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the rows can you"
+      },
+      {
+        "audio" : 7,
+        "kind" : "partial",
+        "t" : 7.029701916,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the rows can you find"
+      },
+      {
+        "audio" : 7.3,
+        "kind" : "partial",
+        "t" : 7.327026916,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the rows can you find which"
+      },
+      {
+        "audio" : 7.6,
+        "kind" : "partial",
+        "t" : 7.6308359580000005,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the rows can you find which ros"
+      },
+      {
+        "audio" : 7.800000000000001,
+        "kind" : "partial",
+        "t" : 7.833318125,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the rows can you find which roses are"
+      },
+      {
+        "audio" : 8.1,
+        "kind" : "partial",
+        "t" : 8.12832375,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the rows can you find which roses are wrong"
+      },
+      {
+        "audio" : 8.2,
+        "kind" : "eou",
+        "t" : 8.224713208,
+        "text" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the rows can you find which roses are wrong"
+      }
+    ],
+    "finishSeconds" : 0.010640957999999756,
+    "setupSeconds" : 0.000133208,
+    "transcript" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the rows can you find which roses are wrong"
+  },
+  {
+    "clip" : {
+      "duration" : 10.2363125,
+      "file" : "utterances\/spreadsheet-rishi.wav",
+      "set" : "utterance",
+      "speech_end" : 8.53925,
+      "speech_start" : 0.0071875,
+      "text" : "So I opened the spreadsheet my colleague sent, and the totals in column F don't match the sum of the rows. Can you find which rows are wrong?",
+      "voice" : "Rishi"
+    },
+    "events" : [
+      {
+        "audio" : 0.30000000000000004,
+        "kind" : "partial",
+        "t" : 0.375200875,
+        "text" : "so"
+      },
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : 0.825352334,
+        "text" : "so i"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : 0.926523959,
+        "text" : "so i open"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : 1.031807167,
+        "text" : "so i opened"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : 1.429807292,
+        "text" : "so i opened the"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : 1.547364084,
+        "text" : "so i opened the spread"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : 1.829816042,
+        "text" : "so i opened the spread sheet"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : 2.325222542,
+        "text" : "so i opened the spread sheet my"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : 2.34519825,
+        "text" : "so i opened the spread sheet my collea"
+      },
+      {
+        "audio" : 2.4,
+        "kind" : "partial",
+        "t" : 2.428560334,
+        "text" : "so i opened the spread sheet my colleag"
+      },
+      {
+        "audio" : 2.6,
+        "kind" : "partial",
+        "t" : 2.628563917,
+        "text" : "so i opened the spread sheet my colleague"
+      },
+      {
+        "audio" : 2.8,
+        "kind" : "partial",
+        "t" : 2.838254542,
+        "text" : "so i opened the spread sheet my colleague sent"
+      },
+      {
+        "audio" : 3.2,
+        "kind" : "partial",
+        "t" : 3.226677292,
+        "text" : "so i opened the spread sheet my colleague sent and"
+      },
+      {
+        "audio" : 3.4,
+        "kind" : "partial",
+        "t" : 3.429301084,
+        "text" : "so i opened the spread sheet my colleague sent and the"
+      },
+      {
+        "audio" : 3.7,
+        "kind" : "partial",
+        "t" : 3.719468459,
+        "text" : "so i opened the spread sheet my colleague sent and the tot"
+      },
+      {
+        "audio" : 3.8,
+        "kind" : "partial",
+        "t" : 3.80876175,
+        "text" : "so i opened the spread sheet my colleague sent and the totals"
+      },
+      {
+        "audio" : 3.9000000000000004,
+        "kind" : "partial",
+        "t" : 3.9212770839999997,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in"
+      },
+      {
+        "audio" : 4.3,
+        "kind" : "partial",
+        "t" : 4.331784667,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in col"
+      },
+      {
+        "audio" : 4.5,
+        "kind" : "partial",
+        "t" : 4.52435275,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column"
+      },
+      {
+        "audio" : 4.7,
+        "kind" : "partial",
+        "t" : 4.719222167,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f"
+      },
+      {
+        "audio" : 4.9,
+        "kind" : "partial",
+        "t" : 4.9191185,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don'"
+      },
+      {
+        "audio" : 5,
+        "kind" : "partial",
+        "t" : 5.015412584,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't"
+      },
+      {
+        "audio" : 5.1,
+        "kind" : "partial",
+        "t" : 5.145780125,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter"
+      },
+      {
+        "audio" : 5.4,
+        "kind" : "partial",
+        "t" : 5.4119805,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the"
+      },
+      {
+        "audio" : 5.6,
+        "kind" : "partial",
+        "t" : 5.615348584,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum"
+      },
+      {
+        "audio" : 5.8,
+        "kind" : "partial",
+        "t" : 5.81700725,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of"
+      },
+      {
+        "audio" : 6,
+        "kind" : "partial",
+        "t" : 6.025984167,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the"
+      },
+      {
+        "audio" : 6.4,
+        "kind" : "partial",
+        "t" : 6.409596709,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows"
+      },
+      {
+        "audio" : 6.6,
+        "kind" : "eou",
+        "t" : 6.621033209,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows"
+      },
+      {
+        "audio" : 7,
+        "kind" : "partial",
+        "t" : 7.028581959,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows can"
+      },
+      {
+        "audio" : 7.1,
+        "kind" : "partial",
+        "t" : 7.129573667,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows can you"
+      },
+      {
+        "audio" : 7.3,
+        "kind" : "partial",
+        "t" : 7.326615459,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows can you find"
+      },
+      {
+        "audio" : 7.800000000000001,
+        "kind" : "partial",
+        "t" : 7.829119834,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows can you find which"
+      },
+      {
+        "audio" : 8,
+        "kind" : "partial",
+        "t" : 8.025967084,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows can you find which rows"
+      },
+      {
+        "audio" : 8.2,
+        "kind" : "partial",
+        "t" : 8.221831167,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows can you find which rows are"
+      },
+      {
+        "audio" : 8.5,
+        "kind" : "partial",
+        "t" : 8.520133334,
+        "text" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows can you find which rows are wrong"
+      }
+    ],
+    "finishSeconds" : 0.011850125000000489,
+    "setupSeconds" : 6.8667e-05,
+    "transcript" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows can you find which rows are wrong"
+  }
+]

@@ -1,0 +1,722 @@
+[
+ {
+  "id": "h000-punctuated",
+  "text": "Play some music.",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 3
+ },
+ {
+  "id": "h000-bare",
+  "text": "play some music",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 3
+ },
+ {
+  "id": "h001-punctuated",
+  "text": "Play some music by",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 4
+ },
+ {
+  "id": "h001-bare",
+  "text": "play some music by",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 4
+ },
+ {
+  "id": "h002-punctuated",
+  "text": "I've got a couple of things to ask you.",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "medium",
+  "style": "punctuated",
+  "words": 9
+ },
+ {
+  "id": "h002-bare",
+  "text": "i've got a couple of things to ask you",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "medium",
+  "style": "bare",
+  "words": 9
+ },
+ {
+  "id": "h003-punctuated",
+  "text": "Okay, three things.",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 3
+ },
+ {
+  "id": "h003-bare",
+  "text": "okay three things",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 3
+ },
+ {
+  "id": "h004-punctuated",
+  "text": "First, open my mail.",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 4
+ },
+ {
+  "id": "h004-bare",
+  "text": "first open my mail",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 4
+ },
+ {
+  "id": "h005-punctuated",
+  "text": "Forget it.",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 2
+ },
+ {
+  "id": "h005-bare",
+  "text": "forget it",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 2
+ },
+ {
+  "id": "h006-punctuated",
+  "text": "That's it.",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 2
+ },
+ {
+  "id": "h006-bare",
+  "text": "that's it",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 2
+ },
+ {
+  "id": "h007-punctuated",
+  "text": "Delete the",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 2
+ },
+ {
+  "id": "h007-bare",
+  "text": "delete the",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 2
+ },
+ {
+  "id": "h008-punctuated",
+  "text": "Move this file to the",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 5
+ },
+ {
+  "id": "h008-bare",
+  "text": "move this file to the",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 5
+ },
+ {
+  "id": "h009-punctuated",
+  "text": "Move this file to the desktop",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 6
+ },
+ {
+  "id": "h009-bare",
+  "text": "move this file to the desktop",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 6
+ },
+ {
+  "id": "h010-punctuated",
+  "text": "Schedule a call with Ankit on",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 6
+ },
+ {
+  "id": "h010-bare",
+  "text": "schedule a call with ankit on",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 6
+ },
+ {
+  "id": "h011-punctuated",
+  "text": "Schedule a call with Ankit on Thursday",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 7
+ },
+ {
+  "id": "h011-bare",
+  "text": "schedule a call with ankit on thursday",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 7
+ },
+ {
+  "id": "h012-punctuated",
+  "text": "The code is four seven two",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 6
+ },
+ {
+  "id": "h012-bare",
+  "text": "the code is four seven two",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 6
+ },
+ {
+  "id": "h013-punctuated",
+  "text": "Wake me up at seven",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 5
+ },
+ {
+  "id": "h013-bare",
+  "text": "wake me up at seven",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 5
+ },
+ {
+  "id": "h014-punctuated",
+  "text": "Wake me up at",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 4
+ },
+ {
+  "id": "h014-bare",
+  "text": "wake me up at",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 4
+ },
+ {
+  "id": "h015-punctuated",
+  "text": "Is this good enough or should I",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 7
+ },
+ {
+  "id": "h015-bare",
+  "text": "is this good enough or should i",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 7
+ },
+ {
+  "id": "h016-punctuated",
+  "text": "Is this good enough or should I redo it",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "punctuated",
+  "words": 9
+ },
+ {
+  "id": "h016-bare",
+  "text": "is this good enough or should i redo it",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "bare",
+  "words": 9
+ },
+ {
+  "id": "h017-punctuated",
+  "text": "Hmm, let me see.",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 4
+ },
+ {
+  "id": "h017-bare",
+  "text": "hmm let me see",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 4
+ },
+ {
+  "id": "h018-punctuated",
+  "text": "So here's my question.",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 4
+ },
+ {
+  "id": "h018-bare",
+  "text": "so here's my question",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 4
+ },
+ {
+  "id": "h019-punctuated",
+  "text": "What's this",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 2
+ },
+ {
+  "id": "h019-bare",
+  "text": "what's this",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 2
+ },
+ {
+  "id": "h020-punctuated",
+  "text": "Help",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 1
+ },
+ {
+  "id": "h020-bare",
+  "text": "help",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 1
+ },
+ {
+  "id": "h021-punctuated",
+  "text": "I was wondering if you could",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 6
+ },
+ {
+  "id": "h021-bare",
+  "text": "i was wondering if you could",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 6
+ },
+ {
+  "id": "h022-punctuated",
+  "text": "Can you make this shorter and",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 6
+ },
+ {
+  "id": "h022-bare",
+  "text": "can you make this shorter and",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 6
+ },
+ {
+  "id": "h023-punctuated",
+  "text": "Can you make this shorter and more formal",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 8
+ },
+ {
+  "id": "h023-bare",
+  "text": "can you make this shorter and more formal",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 8
+ },
+ {
+  "id": "h024-punctuated",
+  "text": "Okay I just pasted the error, it says module not found, what do I do",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "punctuated",
+  "words": 15
+ },
+ {
+  "id": "h024-bare",
+  "text": "okay i just pasted the error it says module not found what do i do",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "bare",
+  "words": 15
+ },
+ {
+  "id": "h025-punctuated",
+  "text": "Okay I just pasted the error, it says module not found, and when I run it again it",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "medium",
+  "style": "punctuated",
+  "words": 18
+ },
+ {
+  "id": "h025-bare",
+  "text": "okay i just pasted the error it says module not found and when i run it again it",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "medium",
+  "style": "bare",
+  "words": 18
+ },
+ {
+  "id": "h026-punctuated",
+  "text": "Check my last email from",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 5
+ },
+ {
+  "id": "h026-bare",
+  "text": "check my last email from",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 5
+ },
+ {
+  "id": "h027-punctuated",
+  "text": "Check my last email from Sarah",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 6
+ },
+ {
+  "id": "h027-bare",
+  "text": "check my last email from sarah",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 6
+ },
+ {
+  "id": "h028-punctuated",
+  "text": "Write it in Hindi",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 4
+ },
+ {
+  "id": "h028-bare",
+  "text": "write it in hindi",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 4
+ },
+ {
+  "id": "h029-punctuated",
+  "text": "Wait, actually",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 2
+ },
+ {
+  "id": "h029-bare",
+  "text": "wait actually",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 2
+ },
+ {
+  "id": "h030-punctuated",
+  "text": "Uh",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 1
+ },
+ {
+  "id": "h030-bare",
+  "text": "uh",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 1
+ },
+ {
+  "id": "h031-punctuated",
+  "text": "Yeah, go ahead.",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 3
+ },
+ {
+  "id": "h031-bare",
+  "text": "yeah go ahead",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 3
+ },
+ {
+  "id": "h032-punctuated",
+  "text": "Reply to him saying I'll be there by eight but",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "medium",
+  "style": "punctuated",
+  "words": 10
+ },
+ {
+  "id": "h032-bare",
+  "text": "reply to him saying i'll be there by eight but",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "medium",
+  "style": "bare",
+  "words": 10
+ },
+ {
+  "id": "h033-punctuated",
+  "text": "Reply to him saying I'll be there by eight but might be a bit late",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "punctuated",
+  "words": 15
+ },
+ {
+  "id": "h033-bare",
+  "text": "reply to him saying i'll be there by eight but might be a bit late",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "medium",
+  "style": "bare",
+  "words": 15
+ },
+ {
+  "id": "h034-punctuated",
+  "text": "Tell me a joke",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 4
+ },
+ {
+  "id": "h034-bare",
+  "text": "tell me a joke",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 4
+ },
+ {
+  "id": "h035-punctuated",
+  "text": "Before you do that",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 4
+ },
+ {
+  "id": "h035-bare",
+  "text": "before you do that",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 4
+ },
+ {
+  "id": "h036-punctuated",
+  "text": "Add milk, eggs and bread to my list",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 8
+ },
+ {
+  "id": "h036-bare",
+  "text": "add milk eggs and bread to my list",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 8
+ },
+ {
+  "id": "h037-punctuated",
+  "text": "Add milk, eggs and",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "punctuated",
+  "words": 4
+ },
+ {
+  "id": "h037-bare",
+  "text": "add milk eggs and",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "small",
+  "style": "bare",
+  "words": 4
+ },
+ {
+  "id": "h038-punctuated",
+  "text": "I've been using this app for a week and the battery drains really fast whenever I have it open in the background, is that normal or is something wrong with my settings",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "long",
+  "style": "punctuated",
+  "words": 32
+ },
+ {
+  "id": "h038-bare",
+  "text": "i've been using this app for a week and the battery drains really fast whenever i have it open in the background is that normal or is something wrong with my settings",
+  "label": "SEND",
+  "kind": "tough",
+  "size": "long",
+  "style": "bare",
+  "words": 32
+ },
+ {
+  "id": "h039-punctuated",
+  "text": "I've been using this app for a week and the battery drains really fast whenever I have it open in the background, and the weird thing is that when I close it",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "long",
+  "style": "punctuated",
+  "words": 32
+ },
+ {
+  "id": "h039-bare",
+  "text": "i've been using this app for a week and the battery drains really fast whenever i have it open in the background and the weird thing is that when i close it",
+  "label": "WAIT",
+  "kind": "tough",
+  "size": "long",
+  "style": "bare",
+  "words": 32
+ }
+]

@@ -1,0 +1,292 @@
+[
+  {
+    "ttfb": 3.3579156670020893,
+    "ttft": 3.8375632499955827,
+    "total": 4.903303084007348,
+    "text": "The capital of Japan is Tokyo.",
+    "usage": {
+      "input": 48,
+      "output": 11,
+      "reasoning": 0
+    },
+    "model": "gpt-6.2-sol",
+    "question": "What's the capital of Japan?",
+    "cost_usd": 0.000206
+  },
+  {
+    "ttfb": 0.7206504579953616,
+    "ttft": 0.7207259999995586,
+    "total": 0.769923124986235,
+    "text": "The capital of Japan is Tokyo.",
+    "usage": {
+      "input": 71,
+      "output": 16,
+      "reasoning": null
+    },
+    "stop": "end_turn",
+    "model": "claude-sonnet-5-5",
+    "question": "What's the capital of Japan?",
+    "cost_usd": 0.000302
+  },
+  {
+    "ttfb": 0.8734082910086727,
+    "ttft": 0.8734782079991419,
+    "total": 1.5861072500119917,
+    "text": "Press Command-Shift-3 to capture the whole screen, or Command-Shift-4 to drag and select just an area. For more options, including screen recording, press Command-Shift-5. Screenshots land on your desktop by default.",
+    "usage": {
+      "input": 76,
+      "output": 75,
+      "reasoning": null
+    },
+    "stop": "end_turn",
+    "model": "claude-sonnet-5-5",
+    "question": "How do I take a screenshot on a Mac?",
+    "cost_usd": 0.000902
+  },
+  {
+    "ttfb": 0.2887220409902511,
+    "ttft": 0.6814241249958286,
+    "total": 2.178917540994007,
+    "text": "Press Shift, Command, and 3 together to capture the whole screen. To capture just part of it, press Shift, Command, and 4, then drag over the area you want.",
+    "usage": {
+      "input": 52,
+      "output": 43,
+      "reasoning": 0
+    },
+    "model": "gpt-6.2-sol",
+    "question": "How do I take a screenshot on a Mac?",
+    "cost_usd": 0.000534
+  },
+  {
+    "ttfb": 0.3941445419914089,
+    "ttft": 1.365416666987585,
+    "total": 2.4734718339896062,
+    "text": "Fifteen percent of eighty is twelve.",
+    "usage": {
+      "input": 48,
+      "output": 13,
+      "reasoning": 0
+    },
+    "model": "gpt-6.2-sol",
+    "question": "What's fifteen percent of eighty?",
+    "cost_usd": 0.000226
+  },
+  {
+    "ttfb": 1.2067922920105048,
+    "ttft": 1.2068477499997243,
+    "total": 1.2987544170027832,
+    "text": "Fifteen percent of eighty is twelve.",
+    "usage": {
+      "input": 74,
+      "output": 18,
+      "reasoning": null
+    },
+    "stop": "end_turn",
+    "model": "claude-sonnet-5-5",
+    "question": "What's fifteen percent of eighty?",
+    "cost_usd": 0.000328
+  },
+  {
+    "ttfb": 1.2611010420077946,
+    "ttft": 1.2612805000098888,
+    "total": 1.3255734170088544,
+    "text": "\"Good morning\" in Spanish is \"buenos d\u00edas.\"",
+    "usage": {
+      "input": 73,
+      "output": 20,
+      "reasoning": null
+    },
+    "stop": "end_turn",
+    "model": "claude-sonnet-5-5",
+    "question": "Translate good morning into Spanish.",
+    "cost_usd": 0.000346
+  },
+  {
+    "ttfb": 0.30927041699760593,
+    "ttft": 0.7170435830048518,
+    "total": 1.7927998329978436,
+    "text": "Buenos d\u00edas.",
+    "usage": {
+      "input": 48,
+      "output": 7,
+      "reasoning": 0
+    },
+    "model": "gpt-6.2-sol",
+    "question": "Translate good morning into Spanish.",
+    "cost_usd": 0.000166
+  },
+  {
+    "ttfb": 0.36274945799959823,
+    "ttft": 0.7449902079970343,
+    "total": 1.963247332998435,
+    "text": "RAM stands for random access memory. It\u2019s where your computer temporarily stores data it\u2019s actively using.",
+    "usage": {
+      "input": 48,
+      "output": 24,
+      "reasoning": 0
+    },
+    "model": "gpt-6.2-sol",
+    "question": "What does RAM stand for?",
+    "cost_usd": 0.000336
+  },
+  {
+    "ttfb": 0.5855177499906858,
+    "ttft": 0.5857836669893004,
+    "total": 0.8546768329979386,
+    "text": "RAM stands for Random Access Memory. It's your Mac's short-term memory, where it keeps data for apps and processes that are currently running.",
+    "usage": {
+      "input": 70,
+      "output": 47,
+      "reasoning": null
+    },
+    "stop": "end_turn",
+    "model": "claude-sonnet-5-5",
+    "question": "What does RAM stand for?",
+    "cost_usd": 0.00061
+  },
+  {
+    "ttfb": 0.734451333002653,
+    "ttft": 0.7345684169995366,
+    "total": 0.8517992920096731,
+    "text": "There are 1,440 minutes in a day. That's 24 hours times 60 minutes each.",
+    "usage": {
+      "input": 72,
+      "output": 32,
+      "reasoning": null
+    },
+    "stop": "end_turn",
+    "model": "claude-sonnet-5-5",
+    "question": "How many minutes are there in a day?",
+    "cost_usd": 0.000464
+  },
+  {
+    "ttfb": 0.2698914580105338,
+    "ttft": 0.7778844170097727,
+    "total": 1.9381357500096783,
+    "text": "There are 1,440 minutes in a day.",
+    "usage": {
+      "input": 51,
+      "output": 15,
+      "reasoning": 0
+    },
+    "model": "gpt-6.2-sol",
+    "question": "How many minutes are there in a day?",
+    "cost_usd": 0.000252
+  },
+  {
+    "ttfb": 0.39732799999183044,
+    "ttft": 0.8994612079986837,
+    "total": 2.3842022079916205,
+    "text": "I\u2019d go with inkblot. Inky for short.",
+    "usage": {
+      "input": 50,
+      "output": 17,
+      "reasoning": 0
+    },
+    "model": "gpt-6.2-sol",
+    "question": "Suggest a name for a black cat.",
+    "cost_usd": 0.00027
+  },
+  {
+    "ttfb": 1.0457913749996806,
+    "ttft": 1.0458592920040246,
+    "total": 1.3618082920002053,
+    "text": "How about \"Salem\"? It's a classic pick for a black cat, and it has a nice mysterious ring to it.",
+    "usage": {
+      "input": 73,
+      "output": 38,
+      "reasoning": null
+    },
+    "stop": "end_turn",
+    "model": "claude-sonnet-5-5",
+    "question": "Suggest a name for a black cat.",
+    "cost_usd": 0.000526
+  },
+  {
+    "ttfb": 1.2728382500063162,
+    "ttft": 1.2729950420034584,
+    "total": 1.8184209580067545,
+    "text": "Scrambled eggs on toast with sliced avocado is hard to beat. If you want something even faster, stir some Greek yogurt with berries and a handful of granola.",
+    "usage": {
+      "input": 79,
+      "output": 56,
+      "reasoning": null
+    },
+    "stop": "end_turn",
+    "model": "claude-sonnet-5-5",
+    "question": "What's a quick breakfast I can make in five minutes?",
+    "cost_usd": 0.000718
+  },
+  {
+    "ttfb": 0.3334821250027744,
+    "ttft": 0.6396914580109296,
+    "total": 2.2099551660066936,
+    "text": "Try peanut butter banana toast. While the bread toasts, slice a banana, then spread on peanut butter and add the slices.",
+    "usage": {
+      "input": 53,
+      "output": 30,
+      "reasoning": 0
+    },
+    "model": "gpt-6.2-sol",
+    "question": "What's a quick breakfast I can make in five minutes?",
+    "cost_usd": 0.000406
+  },
+  {
+    "ttfb": 0.30807541600370314,
+    "ttft": 0.7987156250019325,
+    "total": 2.126910332997795,
+    "text": "Botanically, a tomato is a fruit because it develops from a flower and contains seeds. In cooking, it\u2019s usually treated as a vegetable.",
+    "usage": {
+      "input": 51,
+      "output": 34,
+      "reasoning": 0
+    },
+    "model": "gpt-6.2-sol",
+    "question": "Is a tomato a fruit or a vegetable?",
+    "cost_usd": 0.000442
+  },
+  {
+    "ttfb": 1.3711958330095513,
+    "ttft": 1.3715036659996258,
+    "total": 1.7560773330042139,
+    "text": "Botanically, a tomato is a fruit because it grows from a flower and contains seeds. In the kitchen, though, we treat it as a vegetable since it's savory.",
+    "usage": {
+      "input": 78,
+      "output": 56,
+      "reasoning": null
+    },
+    "stop": "end_turn",
+    "model": "claude-sonnet-5-5",
+    "question": "Is a tomato a fruit or a vegetable?",
+    "cost_usd": 0.000716
+  },
+  {
+    "ttfb": 0.5782191250036703,
+    "ttft": 0.5784565000067232,
+    "total": 1.022813417002908,
+    "text": "Keep your bedroom cool and dark, and put screens away for about thirty minutes before bed. That combo helps your body shift into sleep mode much faster.",
+    "usage": {
+      "input": 76,
+      "output": 52,
+      "reasoning": null
+    },
+    "stop": "end_turn",
+    "model": "claude-sonnet-5-5",
+    "question": "Give me one tip to fall asleep faster.",
+    "cost_usd": 0.000672
+  },
+  {
+    "ttfb": 0.3151669160142774,
+    "ttft": 0.8155127080099192,
+    "total": 2.0946652910060948,
+    "text": "Try breathing in gently for four counts and out for six. Keep it comfortable and repeat for a minute or two.",
+    "usage": {
+      "input": 51,
+      "output": 27,
+      "reasoning": 0
+    },
+    "model": "gpt-6.2-sol",
+    "question": "Give me one tip to fall asleep faster.",
+    "cost_usd": 0.000372
+  }
+]

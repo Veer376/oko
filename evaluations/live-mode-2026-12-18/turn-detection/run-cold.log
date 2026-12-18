@@ -1,0 +1,20 @@
+ok    356 ms  SEND (want SEND)  Play some music.
+ok    283 ms  SEND (want SEND)  play some music
+XX    287 ms  SEND (want WAIT)  Play some music by
+ok    306 ms  WAIT (want WAIT)  play some music by
+ok    294 ms  WAIT (want WAIT)  I've got a couple of things to ask you.
+ok    293 ms  WAIT (want WAIT)  i've got a couple of things to ask you
+ok    288 ms  WAIT (want WAIT)  Okay, three things.
+ok    287 ms  WAIT (want WAIT)  okay three things
+XX    288 ms  SEND (want WAIT)  First, open my mail.
+XX    279 ms  SEND (want WAIT)  first open my mail
+ok    291 ms  SEND (want SEND)  Forget it.
+ok    288 ms  SEND (want SEND)  forget it
+ok    279 ms  SEND (want SEND)  That's it.
+ok    281 ms  SEND (want SEND)  that's it
+ok    285 ms  WAIT (want WAIT)  Delete the
+ok    287 ms  WAIT (want WAIT)  delete the
+ok    280 ms  WAIT (want WAIT)  Move this file to the
+ok    275 ms  WAIT (want WAIT)  move this file to the
+ok    290 ms  SEND (want SEND)  Move this file to the desktop
+ok    280 ms  SEND (want SEND)  move this file to the desktop

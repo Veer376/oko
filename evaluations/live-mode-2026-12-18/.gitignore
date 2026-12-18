@@ -1,0 +1,6 @@
+# Rebuildable: see README.md → Re-running
+.venv/
+models/
+audio/**/*.wav
+turn-detection/judge
+results/kws-keywords.txt

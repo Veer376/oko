@@ -1,0 +1,230 @@
+[
+  {
+    "file" : "utterances\/weather-samantha.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 2.165136791,
+    "sentAt" : 2.881667291,
+    "sentBy" : "pause",
+    "sentText" : "what's the weather like in bangalore today",
+    "speechEnd" : 2.1423125,
+    "text" : "What's the weather like in Bangalore today?"
+  },
+  {
+    "file" : "utterances\/weather-daniel.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 2.002990916,
+    "sentAt" : 2.723031375,
+    "sentBy" : "pause",
+    "sentText" : "what's the weather lie in bangalore today",
+    "speechEnd" : 2.20675,
+    "text" : "What's the weather like in Bangalore today?"
+  },
+  {
+    "file" : "utterances\/weather-rishi.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 2.248961666,
+    "sentAt" : 2.966351333,
+    "sentBy" : "pause",
+    "sentText" : "what's the weather like in bangalore today",
+    "speechEnd" : 2.252375,
+    "text" : "What's the weather like in Bangalore today?"
+  },
+  {
+    "file" : "utterances\/email-pause-samantha.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 6.806830333,
+    "midPause" : 1.5,
+    "sentAt" : 3.279858583,
+    "sentBy" : "pause",
+    "sentText" : "can you write an email to my manager saying that",
+    "speechEnd" : 6.873875,
+    "text" : "Can you write an email to my manager saying that I will be late tomorrow because of a doctor's appointment."
+  },
+  {
+    "file" : "utterances\/email-pause-daniel.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 6.890563375,
+    "midPause" : 1.5,
+    "sentAt" : 3.120360291,
+    "sentBy" : "pause",
+    "sentText" : "can you run an email to my manager saying that",
+    "speechEnd" : 7.0785625,
+    "text" : "Can you write an email to my manager saying that I will be late tomorrow because of a doctor's appointment."
+  },
+  {
+    "file" : "utterances\/email-pause-rishi.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 7.85006725,
+    "midPause" : 1.5,
+    "sentAt" : 3.7717966670000003,
+    "sentBy" : "pause",
+    "sentText" : "can you write an email to my manager saying that",
+    "speechEnd" : 7.881375,
+    "text" : "Can you write an email to my manager saying that I will be late tomorrow because of a doctor's appointment."
+  },
+  {
+    "file" : "utterances\/search-pause-samantha.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 5.443739042,
+    "midPause" : 2,
+    "sentAt" : 2.423204375,
+    "sentBy" : "pause",
+    "sentText" : "open safari and search for",
+    "speechEnd" : 5.5151875,
+    "text" : "Open Safari and search for the best ramen places near me."
+  },
+  {
+    "file" : "utterances\/search-pause-daniel.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 5.761320167,
+    "midPause" : 2,
+    "sentAt" : 2.809563334,
+    "sentBy" : "pause",
+    "sentText" : "open safari and search for",
+    "speechEnd" : 5.883875,
+    "text" : "Open Safari and search for the best ramen places near me."
+  },
+  {
+    "file" : "utterances\/search-pause-rishi.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 5.86652275,
+    "midPause" : 2,
+    "sentAt" : 2.493308834,
+    "sentBy" : "pause",
+    "sentText" : "open safari and search for",
+    "speechEnd" : 5.802375,
+    "text" : "Open Safari and search for the best ramen places near me."
+  },
+  {
+    "file" : "utterances\/timer-pause-samantha.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 3.044297041,
+    "midPause" : 1.2,
+    "sentAt" : 1.7649023750000001,
+    "sentBy" : "pause",
+    "sentText" : "set a timer for",
+    "speechEnd" : 2.9818125,
+    "text" : "Set a timer for ten minutes."
+  },
+  {
+    "file" : "utterances\/timer-pause-daniel.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 3.139175542,
+    "midPause" : 1.2,
+    "sentAt" : 2.25133225,
+    "sentBy" : "pause",
+    "sentText" : "set a timer for ten",
+    "speechEnd" : 3.1524375,
+    "text" : "Set a timer for ten minutes."
+  },
+  {
+    "file" : "utterances\/timer-pause-rishi.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 3.206310625,
+    "midPause" : 1.2,
+    "sentAt" : 2.564523541,
+    "sentBy" : "pause",
+    "sentText" : "set a timer for ten",
+    "speechEnd" : 3.2071875,
+    "text" : "Set a timer for ten minutes."
+  },
+  {
+    "file" : "utterances\/two-questions-samantha.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 8.103437625,
+    "midPause" : 1.5,
+    "sentAt" : 1.8519557089999998,
+    "sentBy" : "pause",
+    "sentText" : "i have two questions",
+    "speechEnd" : 7.986,
+    "text" : "I have two questions. First, what time is it in Tokyo? Second, what's the exchange rate for the yen?"
+  },
+  {
+    "file" : "utterances\/two-questions-daniel.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 8.746233166,
+    "midPause" : 1.5,
+    "sentAt" : 1.93981775,
+    "sentBy" : "pause",
+    "sentText" : "i have two questions",
+    "speechEnd" : 8.5739375,
+    "text" : "I have two questions. First, what time is it in Tokyo? Second, what's the exchange rate for the yen?"
+  },
+  {
+    "file" : "utterances\/two-questions-rishi.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 8.72382675,
+    "midPause" : 1.5,
+    "sentAt" : 1.9220606249999999,
+    "sentBy" : "pause",
+    "sentText" : "i have two questions",
+    "speechEnd" : 8.551375,
+    "text" : "I have two questions. First, what time is it in Tokyo? Second, what's the exchange rate for the yen?"
+  },
+  {
+    "file" : "utterances\/spreadsheet-samantha.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 7.525877834,
+    "sentAt" : 8.247889834,
+    "sentBy" : "pause",
+    "sentText" : "so i opened the spreadsheet my colleague sent and the totals in column f don't match the sum of the rows can you find which rows are wrong",
+    "speechEnd" : 7.5353125,
+    "text" : "So I opened the spreadsheet my colleague sent, and the totals in column F don't match the sum of the rows. Can you find which rows are wrong?"
+  },
+  {
+    "file" : "utterances\/spreadsheet-daniel.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 8.083170167,
+    "sentAt" : 8.807336958,
+    "sentBy" : "pause",
+    "sentText" : "so i opened the spread sheet my colleagues sent and the total's in colum f don't match the sum of the rows can you find which roses are wrong",
+    "speechEnd" : 8.131,
+    "text" : "So I opened the spreadsheet my colleague sent, and the totals in column F don't match the sum of the rows. Can you find which rows are wrong?"
+  },
+  {
+    "file" : "utterances\/spreadsheet-rishi.wav",
+    "judgements" : [
+
+    ],
+    "lastWordAt" : 8.49891775,
+    "sentAt" : 9.202727417,
+    "sentBy" : "pause",
+    "sentText" : "so i opened the spread sheet my colleague sent and the totals in column f don't matter the sum of the rows can you find which rows are wrong",
+    "speechEnd" : 8.53925,
+    "text" : "So I opened the spreadsheet my colleague sent, and the totals in column F don't match the sum of the rows. Can you find which rows are wrong?"
+  }
+]

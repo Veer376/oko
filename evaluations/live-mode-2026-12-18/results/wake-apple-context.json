@@ -1,0 +1,6608 @@
+[
+  {
+    "clip" : {
+      "duration" : 3.40925,
+      "file" : "wake\/positive-0-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.712875,
+      "speech_start" : 0.0256875,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Samantha",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.40925,
+        "kind" : "volatile",
+        "t" : 0.011303167,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.40925,
+        "kind" : "volatile",
+        "t" : 0.0114175,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 3.40925,
+        "kind" : "volatile",
+        "t" : 0.011781125,
+        "text" : "Hey Oo"
+      },
+      {
+        "audio" : 3.40925,
+        "kind" : "volatile",
+        "t" : 0.01720525,
+        "text" : "Hey Oo, what"
+      },
+      {
+        "audio" : 3.40925,
+        "kind" : "volatile",
+        "t" : 0.017307958,
+        "text" : "Hey Oo, what time"
+      },
+      {
+        "audio" : 3.40925,
+        "kind" : "volatile",
+        "t" : 0.0173795,
+        "text" : "Hey Oo, what time is"
+      },
+      {
+        "audio" : 3.40925,
+        "kind" : "volatile",
+        "t" : 0.017500167,
+        "text" : "Hey Oo, what time is it"
+      },
+      {
+        "audio" : 3.40925,
+        "kind" : "volatile",
+        "t" : 0.022796167,
+        "text" : "Hey Oo, what time is it?"
+      },
+      {
+        "audio" : 3.40925,
+        "kind" : "final",
+        "t" : 0.042929917,
+        "text" : "Hey Oko, what time is it?"
+      }
+    ],
+    "finishSeconds" : 0.047522209,
+    "setupSeconds" : 0.027466708,
+    "transcript" : "Hey Oko, what time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.4833125,
+      "file" : "wake\/positive-0-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.8015,
+      "speech_start" : 0.0246875,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Daniel",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.4833125,
+        "kind" : "volatile",
+        "t" : 0.010119167,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.4833125,
+        "kind" : "volatile",
+        "t" : 0.010403334,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 3.4833125,
+        "kind" : "volatile",
+        "t" : 0.010937625,
+        "text" : "Hey Oo"
+      },
+      {
+        "audio" : 3.4833125,
+        "kind" : "volatile",
+        "t" : 0.016039917,
+        "text" : "Hey Oo, what"
+      },
+      {
+        "audio" : 3.4833125,
+        "kind" : "volatile",
+        "t" : 0.016133875,
+        "text" : "Hey Oo, what time"
+      },
+      {
+        "audio" : 3.4833125,
+        "kind" : "volatile",
+        "t" : 0.01628275,
+        "text" : "Hey Oo, what time is"
+      },
+      {
+        "audio" : 3.4833125,
+        "kind" : "volatile",
+        "t" : 0.01650775,
+        "text" : "Hey Oo, what time is it"
+      },
+      {
+        "audio" : 3.4833125,
+        "kind" : "volatile",
+        "t" : 0.021980667,
+        "text" : "Hey Oo, what time is it?"
+      },
+      {
+        "audio" : 3.4833125,
+        "kind" : "final",
+        "t" : 0.046126834,
+        "text" : "Hey, Yoko, what time is it?"
+      }
+    ],
+    "finishSeconds" : 0.050670291,
+    "setupSeconds" : 0.023669292,
+    "transcript" : "Hey, Yoko, what time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.4910625,
+      "file" : "wake\/positive-0-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.7515625,
+      "speech_start" : 0.01125,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Rishi",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.4910625,
+        "kind" : "volatile",
+        "t" : 0.011533291,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.4910625,
+        "kind" : "volatile",
+        "t" : 0.012104958,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 3.4910625,
+        "kind" : "volatile",
+        "t" : 0.012576,
+        "text" : "Hey Ocho"
+      },
+      {
+        "audio" : 3.4910625,
+        "kind" : "volatile",
+        "t" : 0.017600416,
+        "text" : "Hey Ocho,"
+      },
+      {
+        "audio" : 3.4910625,
+        "kind" : "volatile",
+        "t" : 0.017715041,
+        "text" : "Hey Ocho, what"
+      },
+      {
+        "audio" : 3.4910625,
+        "kind" : "volatile",
+        "t" : 0.018214666,
+        "text" : "Hey Ocho, what time"
+      },
+      {
+        "audio" : 3.4910625,
+        "kind" : "volatile",
+        "t" : 0.018659708,
+        "text" : "Hey Ocho, what time is"
+      },
+      {
+        "audio" : 3.4910625,
+        "kind" : "volatile",
+        "t" : 0.018943375,
+        "text" : "Hey Ocho, what time is it"
+      },
+      {
+        "audio" : 3.4910625,
+        "kind" : "volatile",
+        "t" : 0.023566208,
+        "text" : "Hey Ocho, what time is it?"
+      },
+      {
+        "audio" : 3.4910625,
+        "kind" : "final",
+        "t" : 0.043755083,
+        "text" : "Hey Ocho, what time is it?"
+      }
+    ],
+    "finishSeconds" : 0.048796707999999994,
+    "setupSeconds" : 0.02413575,
+    "transcript" : "Hey Ocho, what time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 2.7831875,
+      "file" : "wake\/positive-0-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.4345625,
+      "speech_start" : 0.0413125,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Aman",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 2.7831875,
+        "kind" : "volatile",
+        "t" : 0.01085425,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.7831875,
+        "kind" : "volatile",
+        "t" : 0.010945459,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 2.7831875,
+        "kind" : "volatile",
+        "t" : 0.011201417,
+        "text" : "Hey Oko"
+      },
+      {
+        "audio" : 2.7831875,
+        "kind" : "volatile",
+        "t" : 0.011364709,
+        "text" : "Hey Oko,"
+      },
+      {
+        "audio" : 2.7831875,
+        "kind" : "volatile",
+        "t" : 0.016715834,
+        "text" : "Hey Oko, what"
+      },
+      {
+        "audio" : 2.7831875,
+        "kind" : "volatile",
+        "t" : 0.016805875,
+        "text" : "Hey Oko, what time"
+      },
+      {
+        "audio" : 2.7831875,
+        "kind" : "volatile",
+        "t" : 0.016919417,
+        "text" : "Hey Oko, what time is"
+      },
+      {
+        "audio" : 2.7831875,
+        "kind" : "volatile",
+        "t" : 0.017098084,
+        "text" : "Hey Oko, what time is it"
+      },
+      {
+        "audio" : 2.7831875,
+        "kind" : "volatile",
+        "t" : 0.022304084,
+        "text" : "Hey Oko, what time is it?"
+      },
+      {
+        "audio" : 2.7831875,
+        "kind" : "final",
+        "t" : 0.042820417,
+        "text" : "Hey Oko, what time is it?"
+      }
+    ],
+    "finishSeconds" : 0.048574375,
+    "setupSeconds" : 0.024115833,
+    "transcript" : "Hey Oko, what time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 2.94875,
+      "file" : "wake\/positive-0-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.5978125,
+      "speech_start" : 0.02125,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Tara",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 2.94875,
+        "kind" : "volatile",
+        "t" : 0.009649208,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.94875,
+        "kind" : "volatile",
+        "t" : 0.009729958,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 2.94875,
+        "kind" : "volatile",
+        "t" : 0.009985625,
+        "text" : "Hey Oko"
+      },
+      {
+        "audio" : 2.94875,
+        "kind" : "volatile",
+        "t" : 0.010172292,
+        "text" : "Hey Oko,"
+      },
+      {
+        "audio" : 2.94875,
+        "kind" : "volatile",
+        "t" : 0.015416,
+        "text" : "Hey Oko, what"
+      },
+      {
+        "audio" : 2.94875,
+        "kind" : "volatile",
+        "t" : 0.015497542,
+        "text" : "Hey Oko, what time"
+      },
+      {
+        "audio" : 2.94875,
+        "kind" : "volatile",
+        "t" : 0.015726625,
+        "text" : "Hey Oko, what time is"
+      },
+      {
+        "audio" : 2.94875,
+        "kind" : "volatile",
+        "t" : 0.015844542,
+        "text" : "Hey Oko, what time is it"
+      },
+      {
+        "audio" : 2.94875,
+        "kind" : "volatile",
+        "t" : 0.020888875,
+        "text" : "Hey Oko, what time is it?"
+      },
+      {
+        "audio" : 2.94875,
+        "kind" : "final",
+        "t" : 0.041898667,
+        "text" : "Hey, Oko, what time is it?"
+      }
+    ],
+    "finishSeconds" : 0.046645958,
+    "setupSeconds" : 0.023430708,
+    "transcript" : "Hey, Oko, what time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.603375,
+      "file" : "wake\/positive-0-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.9120625,
+      "speech_start" : 0.02275,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Karen",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.603375,
+        "kind" : "volatile",
+        "t" : 0.009927333,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.603375,
+        "kind" : "volatile",
+        "t" : 0.010077166,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 3.603375,
+        "kind" : "volatile",
+        "t" : 0.010281708,
+        "text" : "Hey Oo"
+      },
+      {
+        "audio" : 3.603375,
+        "kind" : "volatile",
+        "t" : 0.015830125,
+        "text" : "Hey Oo, what"
+      },
+      {
+        "audio" : 3.603375,
+        "kind" : "volatile",
+        "t" : 0.015912791,
+        "text" : "Hey Oo, what time"
+      },
+      {
+        "audio" : 3.603375,
+        "kind" : "volatile",
+        "t" : 0.016112125,
+        "text" : "Hey Oo, what time is"
+      },
+      {
+        "audio" : 3.603375,
+        "kind" : "volatile",
+        "t" : 0.016239041,
+        "text" : "Hey Oo, what time is it"
+      },
+      {
+        "audio" : 3.603375,
+        "kind" : "volatile",
+        "t" : 0.021678083,
+        "text" : "Hey Oo, what time is it?"
+      },
+      {
+        "audio" : 3.603375,
+        "kind" : "final",
+        "t" : 0.043925583,
+        "text" : "Hey, Ocho, what time is it?"
+      }
+    ],
+    "finishSeconds" : 0.049112583,
+    "setupSeconds" : 0.024066667,
+    "transcript" : "Hey, Ocho, what time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.6773125,
+      "file" : "wake\/positive-0-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 1.9571875,
+      "speech_start" : 0.021125,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Tessa",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.6773125,
+        "kind" : "volatile",
+        "t" : 0.009454458,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.6773125,
+        "kind" : "volatile",
+        "t" : 0.009630917,
+        "text" : "Hey Ar"
+      },
+      {
+        "audio" : 3.6773125,
+        "kind" : "volatile",
+        "t" : 0.009881625,
+        "text" : "Hey Arco"
+      },
+      {
+        "audio" : 3.6773125,
+        "kind" : "volatile",
+        "t" : 0.01519,
+        "text" : "Hey Arco,"
+      },
+      {
+        "audio" : 3.6773125,
+        "kind" : "volatile",
+        "t" : 0.015298542,
+        "text" : "Hey Arco, what"
+      },
+      {
+        "audio" : 3.6773125,
+        "kind" : "volatile",
+        "t" : 0.015497042,
+        "text" : "Hey Arco, what time"
+      },
+      {
+        "audio" : 3.6773125,
+        "kind" : "volatile",
+        "t" : 0.01590075,
+        "text" : "Hey Arco, what time is"
+      },
+      {
+        "audio" : 3.6773125,
+        "kind" : "volatile",
+        "t" : 0.015953208,
+        "text" : "Hey Arco, what time is it"
+      },
+      {
+        "audio" : 3.6773125,
+        "kind" : "volatile",
+        "t" : 0.021043583,
+        "text" : "Hey Arco, what time is it?"
+      },
+      {
+        "audio" : 3.6773125,
+        "kind" : "final",
+        "t" : 0.041315917,
+        "text" : "Hey, Arco, what time is it?"
+      }
+    ],
+    "finishSeconds" : 0.045206083,
+    "setupSeconds" : 0.022825208,
+    "transcript" : "Hey, Arco, what time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.663875,
+      "file" : "wake\/positive-0-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.756625,
+      "speech_start" : 0.0008125,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Reed",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.663875,
+        "kind" : "volatile",
+        "t" : 0.009839583,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.663875,
+        "kind" : "volatile",
+        "t" : 0.009976208,
+        "text" : "Heyok"
+      },
+      {
+        "audio" : 3.663875,
+        "kind" : "volatile",
+        "t" : 0.010160166,
+        "text" : "Heyoko"
+      },
+      {
+        "audio" : 3.663875,
+        "kind" : "volatile",
+        "t" : 0.015515666,
+        "text" : "Heyoko,"
+      },
+      {
+        "audio" : 3.663875,
+        "kind" : "volatile",
+        "t" : 0.015604,
+        "text" : "Heyoko, what"
+      },
+      {
+        "audio" : 3.663875,
+        "kind" : "volatile",
+        "t" : 0.01577175,
+        "text" : "Heyoko, what time"
+      },
+      {
+        "audio" : 3.663875,
+        "kind" : "volatile",
+        "t" : 0.015895333,
+        "text" : "Heyoko, what time is"
+      },
+      {
+        "audio" : 3.663875,
+        "kind" : "volatile",
+        "t" : 0.016018208,
+        "text" : "Heyoko, what time is it"
+      },
+      {
+        "audio" : 3.663875,
+        "kind" : "volatile",
+        "t" : 0.021377,
+        "text" : "Heyoko, what time is it?"
+      },
+      {
+        "audio" : 3.663875,
+        "kind" : "final",
+        "t" : 0.042365416,
+        "text" : "Heyoko, what time is it?"
+      }
+    ],
+    "finishSeconds" : 0.048722084,
+    "setupSeconds" : 0.0223525,
+    "transcript" : "Heyoko, what time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 2.3875625,
+      "file" : "wake\/positive-1-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 0.6908125,
+      "speech_start" : 0.025375,
+      "text" : "Hey Oko.",
+      "voice" : "Samantha",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 2.3875625,
+        "kind" : "volatile",
+        "t" : 0.009486,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.3875625,
+        "kind" : "volatile",
+        "t" : 0.009566041,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 2.3875625,
+        "kind" : "volatile",
+        "t" : 0.009781125,
+        "text" : "Hey Oo"
+      },
+      {
+        "audio" : 2.3875625,
+        "kind" : "volatile",
+        "t" : 0.015224041,
+        "text" : "Hey Oo."
+      },
+      {
+        "audio" : 2.3875625,
+        "kind" : "final",
+        "t" : 0.028185541,
+        "text" : "Hey, Oko."
+      }
+    ],
+    "finishSeconds" : 0.033379708,
+    "setupSeconds" : 0.023097083,
+    "transcript" : "Hey, Oko."
+  },
+  {
+    "clip" : {
+      "duration" : 2.327125,
+      "file" : "wake\/positive-1-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 0.6601875,
+      "speech_start" : 0.0295,
+      "text" : "Hey Oko.",
+      "voice" : "Daniel",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 2.327125,
+        "kind" : "volatile",
+        "t" : 0.010048166,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.327125,
+        "kind" : "volatile",
+        "t" : 0.010125041,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 2.327125,
+        "kind" : "volatile",
+        "t" : 0.010487416,
+        "text" : "Hey Oo"
+      },
+      {
+        "audio" : 2.327125,
+        "kind" : "volatile",
+        "t" : 0.015446583,
+        "text" : "Hey Oo."
+      },
+      {
+        "audio" : 2.327125,
+        "kind" : "final",
+        "t" : 0.028099708,
+        "text" : "Hey, Yoko."
+      }
+    ],
+    "finishSeconds" : 0.032056875000000006,
+    "setupSeconds" : 0.022687209,
+    "transcript" : "Hey, Yoko."
+  },
+  {
+    "clip" : {
+      "duration" : 2.3185,
+      "file" : "wake\/positive-1-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 0.615125,
+      "speech_start" : 0.01125,
+      "text" : "Hey Oko.",
+      "voice" : "Rishi",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 2.3185,
+        "kind" : "volatile",
+        "t" : 0.010258541,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.3185,
+        "kind" : "volatile",
+        "t" : 0.010392208,
+        "text" : "Hey or"
+      },
+      {
+        "audio" : 2.3185,
+        "kind" : "volatile",
+        "t" : 0.010661625,
+        "text" : "Hey or cool"
+      },
+      {
+        "audio" : 2.3185,
+        "kind" : "volatile",
+        "t" : 0.015622041,
+        "text" : "Hey or cool."
+      },
+      {
+        "audio" : 2.3185,
+        "kind" : "final",
+        "t" : 0.028267666,
+        "text" : "Hey, or cool."
+      }
+    ],
+    "finishSeconds" : 0.031855457999999996,
+    "setupSeconds" : 0.024098791,
+    "transcript" : "Hey, or cool."
+  },
+  {
+    "clip" : {
+      "duration" : 1.90375,
+      "file" : "wake\/positive-1-aman.wav",
+      "set" : "wake",
+      "speech_end" : 0.53725,
+      "speech_start" : 0.0293125,
+      "text" : "Hey Oko.",
+      "voice" : "Aman",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1.90375,
+        "kind" : "volatile",
+        "t" : 0.010182667,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 1.90375,
+        "kind" : "volatile",
+        "t" : 0.010422625,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 1.90375,
+        "kind" : "volatile",
+        "t" : 0.010481292,
+        "text" : "Hey, O"
+      },
+      {
+        "audio" : 1.90375,
+        "kind" : "volatile",
+        "t" : 0.011102292,
+        "text" : "Hey, Oko"
+      },
+      {
+        "audio" : 1.90375,
+        "kind" : "volatile",
+        "t" : 0.015256959,
+        "text" : "Hey, Oko."
+      },
+      {
+        "audio" : 1.90375,
+        "kind" : "final",
+        "t" : 0.027300667,
+        "text" : "Hey, Oko."
+      }
+    ],
+    "finishSeconds" : 0.032058584,
+    "setupSeconds" : 0.022862209,
+    "transcript" : "Hey, Oko."
+  },
+  {
+    "clip" : {
+      "duration" : 1.997875,
+      "file" : "wake\/positive-1-tara.wav",
+      "set" : "wake",
+      "speech_end" : 0.6538125,
+      "speech_start" : 0.022125,
+      "text" : "Hey Oko.",
+      "voice" : "Tara",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1.997875,
+        "kind" : "volatile",
+        "t" : 0.010621334,
+        "text" : "Here"
+      },
+      {
+        "audio" : 1.997875,
+        "kind" : "volatile",
+        "t" : 0.010932167,
+        "text" : "Here cool"
+      },
+      {
+        "audio" : 1.997875,
+        "kind" : "volatile",
+        "t" : 0.015542709,
+        "text" : "Here cool."
+      },
+      {
+        "audio" : 1.997875,
+        "kind" : "final",
+        "t" : 0.029380875,
+        "text" : "Here, cool."
+      }
+    ],
+    "finishSeconds" : 0.033536708,
+    "setupSeconds" : 0.022818375,
+    "transcript" : "Here, cool."
+  },
+  {
+    "clip" : {
+      "duration" : 2.361125,
+      "file" : "wake\/positive-1-karen.wav",
+      "set" : "wake",
+      "speech_end" : 0.7073125,
+      "speech_start" : 0.02275,
+      "text" : "Hey Oko.",
+      "voice" : "Karen",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 2.361125,
+        "kind" : "volatile",
+        "t" : 0.009415125,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.361125,
+        "kind" : "volatile",
+        "t" : 0.009525334,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 2.361125,
+        "kind" : "volatile",
+        "t" : 0.009606209,
+        "text" : "Hey, okay"
+      },
+      {
+        "audio" : 2.361125,
+        "kind" : "volatile",
+        "t" : 0.015290042,
+        "text" : "Hey, okay."
+      },
+      {
+        "audio" : 2.361125,
+        "kind" : "final",
+        "t" : 0.025064917,
+        "text" : "Hey, okay."
+      }
+    ],
+    "finishSeconds" : 0.02926125,
+    "setupSeconds" : 0.0231215,
+    "transcript" : "Hey, okay."
+  },
+  {
+    "clip" : {
+      "duration" : 2.4118125,
+      "file" : "wake\/positive-1-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 0.717875,
+      "speech_start" : 0.021125,
+      "text" : "Hey Oko.",
+      "voice" : "Tessa",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 2.4118125,
+        "kind" : "volatile",
+        "t" : 0.010431334,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.4118125,
+        "kind" : "volatile",
+        "t" : 0.011309375,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 2.4118125,
+        "kind" : "volatile",
+        "t" : 0.015680834,
+        "text" : "Hey O."
+      },
+      {
+        "audio" : 2.4118125,
+        "kind" : "final",
+        "t" : 0.028058625,
+        "text" : "Hey, Ocho."
+      }
+    ],
+    "finishSeconds" : 0.031828459,
+    "setupSeconds" : 0.021750042,
+    "transcript" : "Hey, Ocho."
+  },
+  {
+    "clip" : {
+      "duration" : 2.6348125,
+      "file" : "wake\/positive-1-reed.wav",
+      "set" : "wake",
+      "speech_end" : 0.696,
+      "speech_start" : 0.0008125,
+      "text" : "Hey Oko.",
+      "voice" : "Reed",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 2.6348125,
+        "kind" : "volatile",
+        "t" : 0.010875292,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.6348125,
+        "kind" : "volatile",
+        "t" : 0.011000125,
+        "text" : "Heyok"
+      },
+      {
+        "audio" : 2.6348125,
+        "kind" : "volatile",
+        "t" : 0.011153334,
+        "text" : "Heyoko"
+      },
+      {
+        "audio" : 2.6348125,
+        "kind" : "volatile",
+        "t" : 0.016401709,
+        "text" : "Heyoko."
+      },
+      {
+        "audio" : 2.6348125,
+        "kind" : "final",
+        "t" : 0.027693584,
+        "text" : "Hey, Oko."
+      }
+    ],
+    "finishSeconds" : 0.0313695,
+    "setupSeconds" : 0.022156417,
+    "transcript" : "Hey, Oko."
+  },
+  {
+    "clip" : {
+      "duration" : 3.72275,
+      "file" : "wake\/positive-2-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 2.019375,
+      "speech_start" : 0.0256875,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Samantha",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.72275,
+        "kind" : "volatile",
+        "t" : 0.009652292,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.72275,
+        "kind" : "volatile",
+        "t" : 0.009748667,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 3.72275,
+        "kind" : "volatile",
+        "t" : 0.01012125,
+        "text" : "Hey Oo"
+      },
+      {
+        "audio" : 3.72275,
+        "kind" : "volatile",
+        "t" : 0.015538167,
+        "text" : "Hey Oo, open"
+      },
+      {
+        "audio" : 3.72275,
+        "kind" : "volatile",
+        "t" : 0.015660584,
+        "text" : "Hey Oo, open my"
+      },
+      {
+        "audio" : 3.72275,
+        "kind" : "volatile",
+        "t" : 0.015903167,
+        "text" : "Hey Oo, open my calendar"
+      },
+      {
+        "audio" : 3.72275,
+        "kind" : "volatile",
+        "t" : 0.021802167,
+        "text" : "Hey Oo, open my calendar."
+      },
+      {
+        "audio" : 3.72275,
+        "kind" : "final",
+        "t" : 0.042068584,
+        "text" : "Hey, Oko, open my calendar."
+      }
+    ],
+    "finishSeconds" : 0.044955875,
+    "setupSeconds" : 0.022404417,
+    "transcript" : "Hey, Oko, open my calendar."
+  },
+  {
+    "clip" : {
+      "duration" : 3.645875,
+      "file" : "wake\/positive-2-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 2.0050625,
+      "speech_start" : 0.0246875,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Daniel",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.645875,
+        "kind" : "volatile",
+        "t" : 0.009631209,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.645875,
+        "kind" : "volatile",
+        "t" : 0.009723667,
+        "text" : "Hey Y"
+      },
+      {
+        "audio" : 3.645875,
+        "kind" : "volatile",
+        "t" : 0.009903417,
+        "text" : "Hey Yo"
+      },
+      {
+        "audio" : 3.645875,
+        "kind" : "volatile",
+        "t" : 0.015346209,
+        "text" : "Hey Yo, open"
+      },
+      {
+        "audio" : 3.645875,
+        "kind" : "volatile",
+        "t" : 0.015473209,
+        "text" : "Hey Yo, open my"
+      },
+      {
+        "audio" : 3.645875,
+        "kind" : "volatile",
+        "t" : 0.015628,
+        "text" : "Hey Yo, open my calendar"
+      },
+      {
+        "audio" : 3.645875,
+        "kind" : "volatile",
+        "t" : 0.022506584,
+        "text" : "Hey Yo, open my calendar."
+      },
+      {
+        "audio" : 3.645875,
+        "kind" : "final",
+        "t" : 0.046276584,
+        "text" : "Hey, Yoko, open my calendar."
+      }
+    ],
+    "finishSeconds" : 0.049462415999999995,
+    "setupSeconds" : 0.022280125,
+    "transcript" : "Hey, Yoko, open my calendar."
+  },
+  {
+    "clip" : {
+      "duration" : 3.82775,
+      "file" : "wake\/positive-2-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 2.1084375,
+      "speech_start" : 0.01125,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Rishi",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.82775,
+        "kind" : "volatile",
+        "t" : 0.011845666,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.82775,
+        "kind" : "volatile",
+        "t" : 0.012316625,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 3.82775,
+        "kind" : "volatile",
+        "t" : 0.012747375,
+        "text" : "Hey Oco"
+      },
+      {
+        "audio" : 3.82775,
+        "kind" : "volatile",
+        "t" : 0.018415,
+        "text" : "Hey Oco open"
+      },
+      {
+        "audio" : 3.82775,
+        "kind" : "volatile",
+        "t" : 0.018604416,
+        "text" : "Hey Oco open my"
+      },
+      {
+        "audio" : 3.82775,
+        "kind" : "volatile",
+        "t" : 0.018955,
+        "text" : "Hey Oco open my calendar"
+      },
+      {
+        "audio" : 3.82775,
+        "kind" : "volatile",
+        "t" : 0.030705125,
+        "text" : "Hey Oco open my calendar."
+      },
+      {
+        "audio" : 3.82775,
+        "kind" : "final",
+        "t" : 0.051287166,
+        "text" : "Hey Orco, open my calendar."
+      }
+    ],
+    "finishSeconds" : 0.055111375000000004,
+    "setupSeconds" : 0.026976958,
+    "transcript" : "Hey Orco, open my calendar."
+  },
+  {
+    "clip" : {
+      "duration" : 2.9965,
+      "file" : "wake\/positive-2-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.6245625,
+      "speech_start" : 0.0375,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Aman",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 2.9965,
+        "kind" : "volatile",
+        "t" : 0.009769042,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.9965,
+        "kind" : "volatile",
+        "t" : 0.009901417,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 2.9965,
+        "kind" : "volatile",
+        "t" : 0.010043334,
+        "text" : "Hey Oko"
+      },
+      {
+        "audio" : 2.9965,
+        "kind" : "volatile",
+        "t" : 0.010217959,
+        "text" : "Hey Oko,"
+      },
+      {
+        "audio" : 2.9965,
+        "kind" : "volatile",
+        "t" : 0.015539584,
+        "text" : "Hey Oko, open"
+      },
+      {
+        "audio" : 2.9965,
+        "kind" : "volatile",
+        "t" : 0.015637834,
+        "text" : "Hey Oko, open my"
+      },
+      {
+        "audio" : 2.9965,
+        "kind" : "volatile",
+        "t" : 0.015819292,
+        "text" : "Hey Oko, open my calendar"
+      },
+      {
+        "audio" : 2.9965,
+        "kind" : "volatile",
+        "t" : 0.021337334,
+        "text" : "Hey Oko, open my calendar."
+      },
+      {
+        "audio" : 2.9965,
+        "kind" : "final",
+        "t" : 0.039829125,
+        "text" : "Hey Oko, open my calendar."
+      }
+    ],
+    "finishSeconds" : 0.042874333,
+    "setupSeconds" : 0.028667166,
+    "transcript" : "Hey Oko, open my calendar."
+  },
+  {
+    "clip" : {
+      "duration" : 3.1439375,
+      "file" : "wake\/positive-2-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.7913125,
+      "speech_start" : 0.024,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Tara",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.1439375,
+        "kind" : "volatile",
+        "t" : 0.009763458,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.1439375,
+        "kind" : "volatile",
+        "t" : 0.00987925,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 3.1439375,
+        "kind" : "volatile",
+        "t" : 0.010102417,
+        "text" : "Hey Oko"
+      },
+      {
+        "audio" : 3.1439375,
+        "kind" : "volatile",
+        "t" : 0.010298,
+        "text" : "Hey Oko,"
+      },
+      {
+        "audio" : 3.1439375,
+        "kind" : "volatile",
+        "t" : 0.015603125,
+        "text" : "Hey Oko, open"
+      },
+      {
+        "audio" : 3.1439375,
+        "kind" : "volatile",
+        "t" : 0.0156825,
+        "text" : "Hey Oko, open my"
+      },
+      {
+        "audio" : 3.1439375,
+        "kind" : "volatile",
+        "t" : 0.015880875,
+        "text" : "Hey Oko, open my calendar"
+      },
+      {
+        "audio" : 3.1439375,
+        "kind" : "volatile",
+        "t" : 0.021346708,
+        "text" : "Hey Oko, open my calendar."
+      },
+      {
+        "audio" : 3.1439375,
+        "kind" : "final",
+        "t" : 0.04272175,
+        "text" : "Hey, Oko, open my calendar."
+      }
+    ],
+    "finishSeconds" : 0.0476235,
+    "setupSeconds" : 0.023287625,
+    "transcript" : "Hey, Oko, open my calendar."
+  },
+  {
+    "clip" : {
+      "duration" : 3.615,
+      "file" : "wake\/positive-2-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.963625,
+      "speech_start" : 0.02275,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Karen",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.615,
+        "kind" : "volatile",
+        "t" : 0.010069,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.615,
+        "kind" : "volatile",
+        "t" : 0.010221958,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 3.615,
+        "kind" : "volatile",
+        "t" : 0.010315625,
+        "text" : "Hey, O"
+      },
+      {
+        "audio" : 3.615,
+        "kind" : "volatile",
+        "t" : 0.010373416,
+        "text" : "Hey, Oo"
+      },
+      {
+        "audio" : 3.615,
+        "kind" : "volatile",
+        "t" : 0.016050375,
+        "text" : "Hey, Oo, open"
+      },
+      {
+        "audio" : 3.615,
+        "kind" : "volatile",
+        "t" : 0.016155666,
+        "text" : "Hey, Oo, open my"
+      },
+      {
+        "audio" : 3.615,
+        "kind" : "volatile",
+        "t" : 0.016225291,
+        "text" : "Hey, Oo, open my calendar"
+      },
+      {
+        "audio" : 3.615,
+        "kind" : "volatile",
+        "t" : 0.021899708,
+        "text" : "Hey, Oo, open my calendar."
+      },
+      {
+        "audio" : 3.615,
+        "kind" : "final",
+        "t" : 0.044796666,
+        "text" : "Hey, Ocho, open my calendar."
+      }
+    ],
+    "finishSeconds" : 0.0485225,
+    "setupSeconds" : 0.023226292,
+    "transcript" : "Hey, Ocho, open my calendar."
+  },
+  {
+    "clip" : {
+      "duration" : 3.82825,
+      "file" : "wake\/positive-2-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 2.1240625,
+      "speech_start" : 0.021125,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Tessa",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.82825,
+        "kind" : "volatile",
+        "t" : 0.009962833,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.82825,
+        "kind" : "volatile",
+        "t" : 0.010033625,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 3.82825,
+        "kind" : "volatile",
+        "t" : 0.010104458,
+        "text" : "Hey, Ar"
+      },
+      {
+        "audio" : 3.82825,
+        "kind" : "volatile",
+        "t" : 0.010346875,
+        "text" : "Hey, Arco"
+      },
+      {
+        "audio" : 3.82825,
+        "kind" : "volatile",
+        "t" : 0.01554425,
+        "text" : "Hey, Arco,"
+      },
+      {
+        "audio" : 3.82825,
+        "kind" : "volatile",
+        "t" : 0.015628208,
+        "text" : "Hey, Arco, open"
+      },
+      {
+        "audio" : 3.82825,
+        "kind" : "volatile",
+        "t" : 0.015842375,
+        "text" : "Hey, Arco, open my"
+      },
+      {
+        "audio" : 3.82825,
+        "kind" : "volatile",
+        "t" : 0.021644791,
+        "text" : "Hey, Arco, open my calendar"
+      },
+      {
+        "audio" : 3.82825,
+        "kind" : "volatile",
+        "t" : 0.027116208,
+        "text" : "Hey, Arco, open my calendar."
+      },
+      {
+        "audio" : 3.82825,
+        "kind" : "final",
+        "t" : 0.048690791,
+        "text" : "Hey, Arco, open my calendar."
+      }
+    ],
+    "finishSeconds" : 0.051933083,
+    "setupSeconds" : 0.023713083,
+    "transcript" : "Hey, Arco, open my calendar."
+  },
+  {
+    "clip" : {
+      "duration" : 3.9298125,
+      "file" : "wake\/positive-2-reed.wav",
+      "set" : "wake",
+      "speech_end" : 2.021625,
+      "speech_start" : 0.0008125,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Reed",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.9298125,
+        "kind" : "volatile",
+        "t" : 0.009673167,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.9298125,
+        "kind" : "volatile",
+        "t" : 0.009946583,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 3.9298125,
+        "kind" : "volatile",
+        "t" : 0.010200167,
+        "text" : "Hey Oo"
+      },
+      {
+        "audio" : 3.9298125,
+        "kind" : "volatile",
+        "t" : 0.015966583,
+        "text" : "Hey Oo open"
+      },
+      {
+        "audio" : 3.9298125,
+        "kind" : "volatile",
+        "t" : 0.01611825,
+        "text" : "Hey Oo open my"
+      },
+      {
+        "audio" : 3.9298125,
+        "kind" : "volatile",
+        "t" : 0.021633667,
+        "text" : "Hey Oo open my calendar"
+      },
+      {
+        "audio" : 3.9298125,
+        "kind" : "volatile",
+        "t" : 0.027198083,
+        "text" : "Hey Oo open my calendar."
+      },
+      {
+        "audio" : 3.9298125,
+        "kind" : "final",
+        "t" : 0.041571417,
+        "text" : "Hey, open my calendar."
+      }
+    ],
+    "finishSeconds" : 0.044648957999999996,
+    "setupSeconds" : 0.024558584,
+    "transcript" : "Hey, open my calendar."
+  },
+  {
+    "clip" : {
+      "duration" : 3.8345625,
+      "file" : "wake\/positive-3-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 2.12225,
+      "speech_start" : 0.0214375,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Samantha",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.011288084,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.011573834,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.012049417,
+        "text" : "Hey, O"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.016464584,
+        "text" : "Hey, Oco"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.016581625,
+        "text" : "Hey, Oco,"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.0167405,
+        "text" : "Hey, Oco, read"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.017058209,
+        "text" : "Hey, Oco, read this"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.022325417,
+        "text" : "Hey, Oco, read this page"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.022755709,
+        "text" : "Hey, Oco, read this page."
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "final",
+        "t" : 0.043026709,
+        "text" : "Hey, Oco, read this page."
+      }
+    ],
+    "finishSeconds" : 0.047238917,
+    "setupSeconds" : 0.024021958,
+    "transcript" : "Hey, Oco, read this page."
+  },
+  {
+    "clip" : {
+      "duration" : 4.03575,
+      "file" : "wake\/positive-3-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 2.331875,
+      "speech_start" : 0.0411875,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Daniel",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 4.03575,
+        "kind" : "volatile",
+        "t" : 0.009609208,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 4.03575,
+        "kind" : "volatile",
+        "t" : 0.009951208,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 4.03575,
+        "kind" : "volatile",
+        "t" : 0.01560975,
+        "text" : "Hey, welcome"
+      },
+      {
+        "audio" : 4.03575,
+        "kind" : "volatile",
+        "t" : 0.015734166,
+        "text" : "Hey, welcomeel"
+      },
+      {
+        "audio" : 4.03575,
+        "kind" : "volatile",
+        "t" : 0.015919083,
+        "text" : "Hey, welcomeel,"
+      },
+      {
+        "audio" : 4.03575,
+        "kind" : "volatile",
+        "t" : 0.016153916,
+        "text" : "Hey, welcomeel, read"
+      },
+      {
+        "audio" : 4.03575,
+        "kind" : "volatile",
+        "t" : 0.016488041,
+        "text" : "Hey, welcomeel, read this"
+      },
+      {
+        "audio" : 4.03575,
+        "kind" : "volatile",
+        "t" : 0.021444125,
+        "text" : "Hey, welcomeel, read this page"
+      },
+      {
+        "audio" : 4.03575,
+        "kind" : "volatile",
+        "t" : 0.027014125,
+        "text" : "Hey, welcomeel, read this page."
+      },
+      {
+        "audio" : 4.03575,
+        "kind" : "final",
+        "t" : 0.048651833,
+        "text" : "Hey, welcome, read this page."
+      }
+    ],
+    "finishSeconds" : 0.055055665999999996,
+    "setupSeconds" : 0.023347083,
+    "transcript" : "Hey, welcome, read this page."
+  },
+  {
+    "clip" : {
+      "duration" : 3.7310625,
+      "file" : "wake\/positive-3-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 2.0350625,
+      "speech_start" : 0.0285625,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Rishi",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.7310625,
+        "kind" : "volatile",
+        "t" : 0.010322458,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.7310625,
+        "kind" : "volatile",
+        "t" : 0.010400208,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 3.7310625,
+        "kind" : "volatile",
+        "t" : 0.010616125,
+        "text" : "Hey, P"
+      },
+      {
+        "audio" : 3.7310625,
+        "kind" : "volatile",
+        "t" : 0.016431458,
+        "text" : "Hey, Po"
+      },
+      {
+        "audio" : 3.7310625,
+        "kind" : "volatile",
+        "t" : 0.016517416,
+        "text" : "Hey, Po,"
+      },
+      {
+        "audio" : 3.7310625,
+        "kind" : "volatile",
+        "t" : 0.016581416,
+        "text" : "Hey, Po, read"
+      },
+      {
+        "audio" : 3.7310625,
+        "kind" : "volatile",
+        "t" : 0.016735708,
+        "text" : "Hey, Po, read this"
+      },
+      {
+        "audio" : 3.7310625,
+        "kind" : "volatile",
+        "t" : 0.016963875,
+        "text" : "Hey, Po, read this page"
+      },
+      {
+        "audio" : 3.7310625,
+        "kind" : "volatile",
+        "t" : 0.027297541,
+        "text" : "Hey, Po, read this page."
+      },
+      {
+        "audio" : 3.7310625,
+        "kind" : "final",
+        "t" : 0.050326791,
+        "text" : "Hey, Poco, read this page."
+      }
+    ],
+    "finishSeconds" : 0.053261750000000004,
+    "setupSeconds" : 0.023245333,
+    "transcript" : "Hey, Poco, read this page."
+  },
+  {
+    "clip" : {
+      "duration" : 3.193875,
+      "file" : "wake\/positive-3-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.859625,
+      "speech_start" : 0.020375,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Aman",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.193875,
+        "kind" : "volatile",
+        "t" : 0.010708041,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.193875,
+        "kind" : "volatile",
+        "t" : 0.010779,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 3.193875,
+        "kind" : "volatile",
+        "t" : 0.01088675,
+        "text" : "Hey, O"
+      },
+      {
+        "audio" : 3.193875,
+        "kind" : "volatile",
+        "t" : 0.011215958,
+        "text" : "Hey, Oo"
+      },
+      {
+        "audio" : 3.193875,
+        "kind" : "volatile",
+        "t" : 0.01661575,
+        "text" : "Hey, Oo, read"
+      },
+      {
+        "audio" : 3.193875,
+        "kind" : "volatile",
+        "t" : 0.016797,
+        "text" : "Hey, Oo, read this"
+      },
+      {
+        "audio" : 3.193875,
+        "kind" : "volatile",
+        "t" : 0.017031958,
+        "text" : "Hey, Oo, read this page"
+      },
+      {
+        "audio" : 3.193875,
+        "kind" : "volatile",
+        "t" : 0.022662083,
+        "text" : "Hey, Oo, read this page."
+      },
+      {
+        "audio" : 3.193875,
+        "kind" : "final",
+        "t" : 0.046169916,
+        "text" : "Hey, Oko, read this page."
+      }
+    ],
+    "finishSeconds" : 0.048597792,
+    "setupSeconds" : 0.024379292,
+    "transcript" : "Hey, Oko, read this page."
+  },
+  {
+    "clip" : {
+      "duration" : 3.2726875,
+      "file" : "wake\/positive-3-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.9305625,
+      "speech_start" : 0.0161875,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Tara",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.2726875,
+        "kind" : "volatile",
+        "t" : 0.010273042,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.2726875,
+        "kind" : "volatile",
+        "t" : 0.010397292,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 3.2726875,
+        "kind" : "volatile",
+        "t" : 0.010450792,
+        "text" : "Hey Oku"
+      },
+      {
+        "audio" : 3.2726875,
+        "kind" : "volatile",
+        "t" : 0.015807334,
+        "text" : "Hey Oku,"
+      },
+      {
+        "audio" : 3.2726875,
+        "kind" : "volatile",
+        "t" : 0.015918292,
+        "text" : "Hey Oku, read"
+      },
+      {
+        "audio" : 3.2726875,
+        "kind" : "volatile",
+        "t" : 0.016238917,
+        "text" : "Hey Oku, read 1"
+      },
+      {
+        "audio" : 3.2726875,
+        "kind" : "volatile",
+        "t" : 0.016331,
+        "text" : "Hey Oku, read 1st"
+      },
+      {
+        "audio" : 3.2726875,
+        "kind" : "volatile",
+        "t" : 0.016420292,
+        "text" : "Hey Oku, read 1st page"
+      },
+      {
+        "audio" : 3.2726875,
+        "kind" : "volatile",
+        "t" : 0.021789167,
+        "text" : "Hey Oku, read 1st page."
+      },
+      {
+        "audio" : 3.2726875,
+        "kind" : "final",
+        "t" : 0.044602209,
+        "text" : "Hey, Oku, read 1st page."
+      }
+    ],
+    "finishSeconds" : 0.049171541000000006,
+    "setupSeconds" : 0.024222875,
+    "transcript" : "Hey, Oku, read 1st page."
+  },
+  {
+    "clip" : {
+      "duration" : 3.973875,
+      "file" : "wake\/positive-3-karen.wav",
+      "set" : "wake",
+      "speech_end" : 2.299,
+      "speech_start" : 0.03125,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Karen",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.973875,
+        "kind" : "volatile",
+        "t" : 0.011046917,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.973875,
+        "kind" : "volatile",
+        "t" : 0.011124833,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 3.973875,
+        "kind" : "volatile",
+        "t" : 0.016203917,
+        "text" : "Hey, W"
+      },
+      {
+        "audio" : 3.973875,
+        "kind" : "volatile",
+        "t" : 0.016373875,
+        "text" : "Hey, Wcc"
+      },
+      {
+        "audio" : 3.973875,
+        "kind" : "volatile",
+        "t" : 0.016464042,
+        "text" : "Hey, Wcco"
+      },
+      {
+        "audio" : 3.973875,
+        "kind" : "volatile",
+        "t" : 0.016572375,
+        "text" : "Hey, Wcco,"
+      },
+      {
+        "audio" : 3.973875,
+        "kind" : "volatile",
+        "t" : 0.016712958,
+        "text" : "Hey, Wcco, read"
+      },
+      {
+        "audio" : 3.973875,
+        "kind" : "volatile",
+        "t" : 0.016975917,
+        "text" : "Hey, Wcco, read this"
+      },
+      {
+        "audio" : 3.973875,
+        "kind" : "volatile",
+        "t" : 0.022403625,
+        "text" : "Hey, Wcco, read this page"
+      },
+      {
+        "audio" : 3.973875,
+        "kind" : "volatile",
+        "t" : 0.028148125,
+        "text" : "Hey, Wcco, read this page."
+      },
+      {
+        "audio" : 3.973875,
+        "kind" : "final",
+        "t" : 0.051648417,
+        "text" : "Hey, Rocco, read this page."
+      }
+    ],
+    "finishSeconds" : 0.056440791000000004,
+    "setupSeconds" : 0.022694,
+    "transcript" : "Hey, Rocco, read this page."
+  },
+  {
+    "clip" : {
+      "duration" : 4.0604375,
+      "file" : "wake\/positive-3-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 2.34825,
+      "speech_start" : 0.021125,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Tessa",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 4.0604375,
+        "kind" : "volatile",
+        "t" : 0.010175042,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 4.0604375,
+        "kind" : "volatile",
+        "t" : 0.010500042,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 4.0604375,
+        "kind" : "volatile",
+        "t" : 0.015473458,
+        "text" : "Hey, Ar"
+      },
+      {
+        "audio" : 4.0604375,
+        "kind" : "volatile",
+        "t" : 0.015576708,
+        "text" : "Hey, Arco"
+      },
+      {
+        "audio" : 4.0604375,
+        "kind" : "volatile",
+        "t" : 0.01567725,
+        "text" : "Hey, Arco,"
+      },
+      {
+        "audio" : 4.0604375,
+        "kind" : "volatile",
+        "t" : 0.015902667,
+        "text" : "Hey, Arco, read"
+      },
+      {
+        "audio" : 4.0604375,
+        "kind" : "volatile",
+        "t" : 0.021396792,
+        "text" : "Hey, Arco, read this"
+      },
+      {
+        "audio" : 4.0604375,
+        "kind" : "volatile",
+        "t" : 0.021504375,
+        "text" : "Hey, Arco, read this page"
+      },
+      {
+        "audio" : 4.0604375,
+        "kind" : "volatile",
+        "t" : 0.026865458,
+        "text" : "Hey, Arco, read this page."
+      },
+      {
+        "audio" : 4.0604375,
+        "kind" : "final",
+        "t" : 0.04659475,
+        "text" : "Hey, Arco, read this page."
+      }
+    ],
+    "finishSeconds" : 0.050606666999999994,
+    "setupSeconds" : 0.022375625,
+    "transcript" : "Hey, Arco, read this page."
+  },
+  {
+    "clip" : {
+      "duration" : 3.987625,
+      "file" : "wake\/positive-3-reed.wav",
+      "set" : "wake",
+      "speech_end" : 2.058125,
+      "speech_start" : 0.0008125,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Reed",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 3.987625,
+        "kind" : "volatile",
+        "t" : 0.010413,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.987625,
+        "kind" : "volatile",
+        "t" : 0.010641,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 3.987625,
+        "kind" : "volatile",
+        "t" : 0.011064959,
+        "text" : "Hey, O"
+      },
+      {
+        "audio" : 3.987625,
+        "kind" : "volatile",
+        "t" : 0.015785584,
+        "text" : "Hey, Oo"
+      },
+      {
+        "audio" : 3.987625,
+        "kind" : "volatile",
+        "t" : 0.016000459,
+        "text" : "Hey, Oo, read"
+      },
+      {
+        "audio" : 3.987625,
+        "kind" : "volatile",
+        "t" : 0.016371042,
+        "text" : "Hey, Oo, read this"
+      },
+      {
+        "audio" : 3.987625,
+        "kind" : "volatile",
+        "t" : 0.02169,
+        "text" : "Hey, Oo, read this page"
+      },
+      {
+        "audio" : 3.987625,
+        "kind" : "volatile",
+        "t" : 0.021891125,
+        "text" : "Hey, Oo, read this page."
+      },
+      {
+        "audio" : 3.987625,
+        "kind" : "final",
+        "t" : 0.042099334,
+        "text" : "Hey, Oco, read this page."
+      }
+    ],
+    "finishSeconds" : 0.045185541999999995,
+    "setupSeconds" : 0.023010125,
+    "transcript" : "Hey, Oco, read this page."
+  },
+  {
+    "clip" : {
+      "duration" : 3.8345625,
+      "file" : "wake\/negative-0-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 2.137625,
+      "speech_start" : 0.0214375,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.011726083,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.0123695,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.012611625,
+        "text" : "Okay, okay"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.01728925,
+        "text" : "Okay, okay."
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "final",
+        "t" : 0.028783167,
+        "text" : "Okay, okay."
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.028916917,
+        "text" : " what"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.029014833,
+        "text" : " what time"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.02905575,
+        "text" : " what time is"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.029112583,
+        "text" : " what time is it"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "volatile",
+        "t" : 0.029194208,
+        "text" : " what time is it?"
+      },
+      {
+        "audio" : 3.8345625,
+        "kind" : "final",
+        "t" : 0.040300208,
+        "text" : " What time is it?"
+      }
+    ],
+    "finishSeconds" : 0.044333374999999994,
+    "setupSeconds" : 0.027235916,
+    "transcript" : "Okay, okay. What time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 4.0821875,
+      "file" : "wake\/negative-0-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 2.4003125,
+      "speech_start" : 0.0411875,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 4.0821875,
+        "kind" : "volatile",
+        "t" : 0.010216,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 4.0821875,
+        "kind" : "volatile",
+        "t" : 0.010436875,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 4.0821875,
+        "kind" : "volatile",
+        "t" : 0.016040666,
+        "text" : "Hey, okay"
+      },
+      {
+        "audio" : 4.0821875,
+        "kind" : "volatile",
+        "t" : 0.016205375,
+        "text" : "Hey, okay."
+      },
+      {
+        "audio" : 4.0821875,
+        "kind" : "final",
+        "t" : 0.02921275,
+        "text" : "Hey, okay."
+      },
+      {
+        "audio" : 4.0821875,
+        "kind" : "volatile",
+        "t" : 0.029274875,
+        "text" : " what"
+      },
+      {
+        "audio" : 4.0821875,
+        "kind" : "volatile",
+        "t" : 0.029370875,
+        "text" : " what time"
+      },
+      {
+        "audio" : 4.0821875,
+        "kind" : "volatile",
+        "t" : 0.029562083,
+        "text" : " what time is"
+      },
+      {
+        "audio" : 4.0821875,
+        "kind" : "volatile",
+        "t" : 0.029736166,
+        "text" : " what time is it"
+      },
+      {
+        "audio" : 4.0821875,
+        "kind" : "volatile",
+        "t" : 0.030284916,
+        "text" : " what time is it?"
+      },
+      {
+        "audio" : 4.0821875,
+        "kind" : "final",
+        "t" : 0.041165416,
+        "text" : " What time is it?"
+      }
+    ],
+    "finishSeconds" : 0.046721292,
+    "setupSeconds" : 0.026262042,
+    "transcript" : "Hey, okay. What time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.7775,
+      "file" : "wake\/negative-0-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 2.0419375,
+      "speech_start" : 0.0285625,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.7775,
+        "kind" : "volatile",
+        "t" : 0.011165583,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.7775,
+        "kind" : "volatile",
+        "t" : 0.011237708,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 3.7775,
+        "kind" : "volatile",
+        "t" : 0.011469792,
+        "text" : "Hey, okay"
+      },
+      {
+        "audio" : 3.7775,
+        "kind" : "volatile",
+        "t" : 0.017119333,
+        "text" : "Hey, okay,"
+      },
+      {
+        "audio" : 3.7775,
+        "kind" : "volatile",
+        "t" : 0.017215542,
+        "text" : "Hey, okay, what"
+      },
+      {
+        "audio" : 3.7775,
+        "kind" : "volatile",
+        "t" : 0.017568833,
+        "text" : "Hey, okay, what time"
+      },
+      {
+        "audio" : 3.7775,
+        "kind" : "volatile",
+        "t" : 0.023082542,
+        "text" : "Hey, okay, what time is"
+      },
+      {
+        "audio" : 3.7775,
+        "kind" : "volatile",
+        "t" : 0.02320225,
+        "text" : "Hey, okay, what time is it"
+      },
+      {
+        "audio" : 3.7775,
+        "kind" : "volatile",
+        "t" : 0.023291208,
+        "text" : "Hey, okay, what time is it?"
+      },
+      {
+        "audio" : 3.7775,
+        "kind" : "final",
+        "t" : 0.045166167,
+        "text" : "Hey, okay, what time is it?"
+      }
+    ],
+    "finishSeconds" : 0.048509041999999995,
+    "setupSeconds" : 0.026720708,
+    "transcript" : "Hey, okay, what time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 2.852,
+      "file" : "wake\/negative-0-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.511375,
+      "speech_start" : 0.02925,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.852,
+        "kind" : "volatile",
+        "t" : 0.010033541,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.852,
+        "kind" : "volatile",
+        "t" : 0.0101075,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 2.852,
+        "kind" : "volatile",
+        "t" : 0.010284916,
+        "text" : "Hey, okay"
+      },
+      {
+        "audio" : 2.852,
+        "kind" : "volatile",
+        "t" : 0.010529041,
+        "text" : "Hey, okay,"
+      },
+      {
+        "audio" : 2.852,
+        "kind" : "volatile",
+        "t" : 0.015762458,
+        "text" : "Hey, okay, what"
+      },
+      {
+        "audio" : 2.852,
+        "kind" : "volatile",
+        "t" : 0.015879875,
+        "text" : "Hey, okay, what time"
+      },
+      {
+        "audio" : 2.852,
+        "kind" : "volatile",
+        "t" : 0.016042958,
+        "text" : "Hey, okay, what time is"
+      },
+      {
+        "audio" : 2.852,
+        "kind" : "volatile",
+        "t" : 0.0161545,
+        "text" : "Hey, okay, what time is it"
+      },
+      {
+        "audio" : 2.852,
+        "kind" : "volatile",
+        "t" : 0.021218666,
+        "text" : "Hey, okay, what time is it?"
+      },
+      {
+        "audio" : 2.852,
+        "kind" : "final",
+        "t" : 0.040044125,
+        "text" : "Hey, okay, what time is it?"
+      }
+    ],
+    "finishSeconds" : 0.045102292,
+    "setupSeconds" : 0.024723625,
+    "transcript" : "Hey, okay, what time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.0765625,
+      "file" : "wake\/negative-0-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.7389375,
+      "speech_start" : 0.0120625,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.0765625,
+        "kind" : "volatile",
+        "t" : 0.010266667,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.0765625,
+        "kind" : "volatile",
+        "t" : 0.010334709,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 3.0765625,
+        "kind" : "volatile",
+        "t" : 0.010514042,
+        "text" : "Hey, okay"
+      },
+      {
+        "audio" : 3.0765625,
+        "kind" : "volatile",
+        "t" : 0.015958042,
+        "text" : "Hey, okay,"
+      },
+      {
+        "audio" : 3.0765625,
+        "kind" : "volatile",
+        "t" : 0.016044917,
+        "text" : "Hey, okay, what"
+      },
+      {
+        "audio" : 3.0765625,
+        "kind" : "volatile",
+        "t" : 0.016116417,
+        "text" : "Hey, okay, what time"
+      },
+      {
+        "audio" : 3.0765625,
+        "kind" : "volatile",
+        "t" : 0.016289584,
+        "text" : "Hey, okay, what time is"
+      },
+      {
+        "audio" : 3.0765625,
+        "kind" : "volatile",
+        "t" : 0.016446709,
+        "text" : "Hey, okay, what time is it"
+      },
+      {
+        "audio" : 3.0765625,
+        "kind" : "volatile",
+        "t" : 0.022028834,
+        "text" : "Hey, okay, what time is it?"
+      },
+      {
+        "audio" : 3.0765625,
+        "kind" : "final",
+        "t" : 0.040966542,
+        "text" : "Hey, okay, what time is it?"
+      }
+    ],
+    "finishSeconds" : 0.045881083999999996,
+    "setupSeconds" : 0.023064083,
+    "transcript" : "Hey, okay, what time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 4.2293125,
+      "file" : "wake\/negative-0-karen.wav",
+      "set" : "wake",
+      "speech_end" : 2.5465625,
+      "speech_start" : 0.03125,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 4.2293125,
+        "kind" : "volatile",
+        "t" : 0.010330584,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 4.2293125,
+        "kind" : "volatile",
+        "t" : 0.010554417,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 4.2293125,
+        "kind" : "volatile",
+        "t" : 0.016079125,
+        "text" : "Hey, okay"
+      },
+      {
+        "audio" : 4.2293125,
+        "kind" : "volatile",
+        "t" : 0.016259459,
+        "text" : "Hey, okay."
+      },
+      {
+        "audio" : 4.2293125,
+        "kind" : "volatile",
+        "t" : 0.016857959,
+        "text" : "Hey, okay, what"
+      },
+      {
+        "audio" : 4.2293125,
+        "kind" : "volatile",
+        "t" : 0.022018292,
+        "text" : "Hey, okay, what time"
+      },
+      {
+        "audio" : 4.2293125,
+        "kind" : "volatile",
+        "t" : 0.0221415,
+        "text" : "Hey, okay, what time is"
+      },
+      {
+        "audio" : 4.2293125,
+        "kind" : "volatile",
+        "t" : 0.022225667,
+        "text" : "Hey, okay, what time is it"
+      },
+      {
+        "audio" : 4.2293125,
+        "kind" : "volatile",
+        "t" : 0.027746792,
+        "text" : "Hey, okay, what time is it?"
+      },
+      {
+        "audio" : 4.2293125,
+        "kind" : "final",
+        "t" : 0.053978542,
+        "text" : "Hey, okay, what time is it?"
+      }
+    ],
+    "finishSeconds" : 0.057987375,
+    "setupSeconds" : 0.024752583,
+    "transcript" : "Hey, okay, what time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 4.1300625,
+      "file" : "wake\/negative-0-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 2.4029375,
+      "speech_start" : 0.021125,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 4.1300625,
+        "kind" : "volatile",
+        "t" : 0.01273175,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 4.1300625,
+        "kind" : "volatile",
+        "t" : 0.012914958,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 4.1300625,
+        "kind" : "volatile",
+        "t" : 0.019892667,
+        "text" : "Hey, okay"
+      },
+      {
+        "audio" : 4.1300625,
+        "kind" : "volatile",
+        "t" : 0.0204505,
+        "text" : "Hey, okay,"
+      },
+      {
+        "audio" : 4.1300625,
+        "kind" : "volatile",
+        "t" : 0.02074475,
+        "text" : "Hey, okay, what"
+      },
+      {
+        "audio" : 4.1300625,
+        "kind" : "volatile",
+        "t" : 0.026507167,
+        "text" : "Hey, okay, what time"
+      },
+      {
+        "audio" : 4.1300625,
+        "kind" : "volatile",
+        "t" : 0.026632542,
+        "text" : "Hey, okay, what time is"
+      },
+      {
+        "audio" : 4.1300625,
+        "kind" : "volatile",
+        "t" : 0.026785125,
+        "text" : "Hey, okay, what time is it"
+      },
+      {
+        "audio" : 4.1300625,
+        "kind" : "volatile",
+        "t" : 0.03295325,
+        "text" : "Hey, okay, what time is it?"
+      },
+      {
+        "audio" : 4.1300625,
+        "kind" : "final",
+        "t" : 0.064955208,
+        "text" : "Hey, okay, what time is it?"
+      }
+    ],
+    "finishSeconds" : 0.069844125,
+    "setupSeconds" : 0.027024458,
+    "transcript" : "Hey, okay, what time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 4.01075,
+      "file" : "wake\/negative-0-reed.wav",
+      "set" : "wake",
+      "speech_end" : 2.109125,
+      "speech_start" : 0.0008125,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 4.01075,
+        "kind" : "volatile",
+        "t" : 0.012749917,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 4.01075,
+        "kind" : "volatile",
+        "t" : 0.013049834,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 4.01075,
+        "kind" : "volatile",
+        "t" : 0.01337575,
+        "text" : "Hey, okay"
+      },
+      {
+        "audio" : 4.01075,
+        "kind" : "volatile",
+        "t" : 0.018629667,
+        "text" : "Hey, okay,"
+      },
+      {
+        "audio" : 4.01075,
+        "kind" : "volatile",
+        "t" : 0.018728167,
+        "text" : "Hey, okay, what"
+      },
+      {
+        "audio" : 4.01075,
+        "kind" : "volatile",
+        "t" : 0.018991084,
+        "text" : "Hey, okay, what time"
+      },
+      {
+        "audio" : 4.01075,
+        "kind" : "volatile",
+        "t" : 0.024646917,
+        "text" : "Hey, okay, what time is"
+      },
+      {
+        "audio" : 4.01075,
+        "kind" : "volatile",
+        "t" : 0.024760959,
+        "text" : "Hey, okay, what time is it"
+      },
+      {
+        "audio" : 4.01075,
+        "kind" : "volatile",
+        "t" : 0.030389792,
+        "text" : "Hey, okay, what time is it?"
+      },
+      {
+        "audio" : 4.01075,
+        "kind" : "final",
+        "t" : 0.055734792,
+        "text" : "Hey, okay, what time is it?"
+      }
+    ],
+    "finishSeconds" : 0.061121917,
+    "setupSeconds" : 0.027975541,
+    "transcript" : "Hey, okay, what time is it?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.2003125,
+      "file" : "wake\/negative-1-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.5170625,
+      "speech_start" : 0.025375,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.2003125,
+        "kind" : "volatile",
+        "t" : 0.010122042,
+        "text" : "F"
+      },
+      {
+        "audio" : 3.2003125,
+        "kind" : "volatile",
+        "t" : 0.010262,
+        "text" : "F Coc"
+      },
+      {
+        "audio" : 3.2003125,
+        "kind" : "volatile",
+        "t" : 0.010474209,
+        "text" : "F Cocco"
+      },
+      {
+        "audio" : 3.2003125,
+        "kind" : "volatile",
+        "t" : 0.010593625,
+        "text" : "F Coccoa"
+      },
+      {
+        "audio" : 3.2003125,
+        "kind" : "volatile",
+        "t" : 0.01571025,
+        "text" : "F Coccoa,"
+      },
+      {
+        "audio" : 3.2003125,
+        "kind" : "volatile",
+        "t" : 0.015897125,
+        "text" : "F Coccoa, come"
+      },
+      {
+        "audio" : 3.2003125,
+        "kind" : "volatile",
+        "t" : 0.016204542,
+        "text" : "F Coccoa, come here"
+      },
+      {
+        "audio" : 3.2003125,
+        "kind" : "volatile",
+        "t" : 0.021701917,
+        "text" : "F Coccoa, come here."
+      },
+      {
+        "audio" : 3.2003125,
+        "kind" : "final",
+        "t" : 0.039100584,
+        "text" : "Fake Coco, come here."
+      }
+    ],
+    "finishSeconds" : 0.042373916000000005,
+    "setupSeconds" : 0.031404834,
+    "transcript" : "Fake Coco, come here."
+  },
+  {
+    "clip" : {
+      "duration" : 3.42525,
+      "file" : "wake\/negative-1-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.7576875,
+      "speech_start" : 0.0246875,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.42525,
+        "kind" : "volatile",
+        "t" : 0.009755166,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.42525,
+        "kind" : "volatile",
+        "t" : 0.009924666,
+        "text" : "Hey Coc"
+      },
+      {
+        "audio" : 3.42525,
+        "kind" : "volatile",
+        "t" : 0.010140166,
+        "text" : "Hey Coco"
+      },
+      {
+        "audio" : 3.42525,
+        "kind" : "volatile",
+        "t" : 0.015514,
+        "text" : "Hey Coco,"
+      },
+      {
+        "audio" : 3.42525,
+        "kind" : "volatile",
+        "t" : 0.015660875,
+        "text" : "Hey Coco, come"
+      },
+      {
+        "audio" : 3.42525,
+        "kind" : "volatile",
+        "t" : 0.015890541,
+        "text" : "Hey Coco, come here"
+      },
+      {
+        "audio" : 3.42525,
+        "kind" : "volatile",
+        "t" : 0.021355625,
+        "text" : "Hey Coco, come here."
+      },
+      {
+        "audio" : 3.42525,
+        "kind" : "final",
+        "t" : 0.038521333,
+        "text" : "Hey Coco, come here."
+      }
+    ],
+    "finishSeconds" : 0.043202084,
+    "setupSeconds" : 0.022099292,
+    "transcript" : "Hey Coco, come here."
+  },
+  {
+    "clip" : {
+      "duration" : 3.2936875,
+      "file" : "wake\/negative-1-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.574,
+      "speech_start" : 0.01125,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.2936875,
+        "kind" : "volatile",
+        "t" : 0.010241584,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.2936875,
+        "kind" : "volatile",
+        "t" : 0.01031425,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 3.2936875,
+        "kind" : "volatile",
+        "t" : 0.010386167,
+        "text" : "Hey, cool"
+      },
+      {
+        "audio" : 3.2936875,
+        "kind" : "volatile",
+        "t" : 0.010658917,
+        "text" : "Hey, cool cool"
+      },
+      {
+        "audio" : 3.2936875,
+        "kind" : "final",
+        "t" : 0.031803667,
+        "text" : "Hey, cool, cool."
+      },
+      {
+        "audio" : 3.2936875,
+        "kind" : "volatile",
+        "t" : 0.031892042,
+        "text" : " come"
+      },
+      {
+        "audio" : 3.2936875,
+        "kind" : "volatile",
+        "t" : 0.031953792,
+        "text" : " come here"
+      },
+      {
+        "audio" : 3.2936875,
+        "kind" : "volatile",
+        "t" : 0.031989084,
+        "text" : " come here."
+      },
+      {
+        "audio" : 3.2936875,
+        "kind" : "final",
+        "t" : 0.039077334,
+        "text" : " Come here."
+      }
+    ],
+    "finishSeconds" : 0.043547833,
+    "setupSeconds" : 0.022131875,
+    "transcript" : "Hey, cool, cool. Come here."
+  },
+  {
+    "clip" : {
+      "duration" : 2.6720625,
+      "file" : "wake\/negative-1-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.3319375,
+      "speech_start" : 0.020625,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.6720625,
+        "kind" : "volatile",
+        "t" : 0.009819916,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.6720625,
+        "kind" : "volatile",
+        "t" : 0.009917458,
+        "text" : "Hey Coc"
+      },
+      {
+        "audio" : 2.6720625,
+        "kind" : "volatile",
+        "t" : 0.010201458,
+        "text" : "Hey Coco"
+      },
+      {
+        "audio" : 2.6720625,
+        "kind" : "volatile",
+        "t" : 0.010386416,
+        "text" : "Hey Coco,"
+      },
+      {
+        "audio" : 2.6720625,
+        "kind" : "volatile",
+        "t" : 0.015802208,
+        "text" : "Hey Coco, come"
+      },
+      {
+        "audio" : 2.6720625,
+        "kind" : "volatile",
+        "t" : 0.015904791,
+        "text" : "Hey Coco, come here"
+      },
+      {
+        "audio" : 2.6720625,
+        "kind" : "volatile",
+        "t" : 0.02085925,
+        "text" : "Hey Coco, come here."
+      },
+      {
+        "audio" : 2.6720625,
+        "kind" : "final",
+        "t" : 0.040406166,
+        "text" : "Hey Coco, come here."
+      }
+    ],
+    "finishSeconds" : 0.042869,
+    "setupSeconds" : 0.021485875,
+    "transcript" : "Hey Coco, come here."
+  },
+  {
+    "clip" : {
+      "duration" : 2.714125,
+      "file" : "wake\/negative-1-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.381125,
+      "speech_start" : 0.019875,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.714125,
+        "kind" : "volatile",
+        "t" : 0.011813333,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.714125,
+        "kind" : "volatile",
+        "t" : 0.011969125,
+        "text" : "Hey Coc"
+      },
+      {
+        "audio" : 2.714125,
+        "kind" : "volatile",
+        "t" : 0.012291666,
+        "text" : "Hey Coco"
+      },
+      {
+        "audio" : 2.714125,
+        "kind" : "volatile",
+        "t" : 0.017516666,
+        "text" : "Hey Coco,"
+      },
+      {
+        "audio" : 2.714125,
+        "kind" : "volatile",
+        "t" : 0.017674666,
+        "text" : "Hey Coco, come"
+      },
+      {
+        "audio" : 2.714125,
+        "kind" : "volatile",
+        "t" : 0.017935041,
+        "text" : "Hey Coco, come here"
+      },
+      {
+        "audio" : 2.714125,
+        "kind" : "volatile",
+        "t" : 0.022227208,
+        "text" : "Hey Coco, come here."
+      },
+      {
+        "audio" : 2.714125,
+        "kind" : "final",
+        "t" : 0.039790625,
+        "text" : "Hey Coco, come here."
+      }
+    ],
+    "finishSeconds" : 0.044017708,
+    "setupSeconds" : 0.0242495,
+    "transcript" : "Hey Coco, come here."
+  },
+  {
+    "clip" : {
+      "duration" : 3.2666875,
+      "file" : "wake\/negative-1-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.618,
+      "speech_start" : 0.02275,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.2666875,
+        "kind" : "volatile",
+        "t" : 0.011635459,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.2666875,
+        "kind" : "volatile",
+        "t" : 0.011955792,
+        "text" : "Hey Coc"
+      },
+      {
+        "audio" : 3.2666875,
+        "kind" : "volatile",
+        "t" : 0.012247167,
+        "text" : "Hey Coco"
+      },
+      {
+        "audio" : 3.2666875,
+        "kind" : "volatile",
+        "t" : 0.017436917,
+        "text" : "Hey Coco,"
+      },
+      {
+        "audio" : 3.2666875,
+        "kind" : "volatile",
+        "t" : 0.017527084,
+        "text" : "Hey Coco, come"
+      },
+      {
+        "audio" : 3.2666875,
+        "kind" : "volatile",
+        "t" : 0.017869167,
+        "text" : "Hey Coco, come here"
+      },
+      {
+        "audio" : 3.2666875,
+        "kind" : "volatile",
+        "t" : 0.023439959,
+        "text" : "Hey Coco, come here."
+      },
+      {
+        "audio" : 3.2666875,
+        "kind" : "final",
+        "t" : 0.0398465,
+        "text" : "Hey Coco, come here."
+      }
+    ],
+    "finishSeconds" : 0.046534083000000004,
+    "setupSeconds" : 0.022530958,
+    "transcript" : "Hey Coco, come here."
+  },
+  {
+    "clip" : {
+      "duration" : 3.398625,
+      "file" : "wake\/negative-1-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 1.7015,
+      "speech_start" : 0.021125,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.398625,
+        "kind" : "volatile",
+        "t" : 0.009802,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.398625,
+        "kind" : "volatile",
+        "t" : 0.009952542,
+        "text" : "Hey Coc"
+      },
+      {
+        "audio" : 3.398625,
+        "kind" : "volatile",
+        "t" : 0.01018425,
+        "text" : "Hey Coco"
+      },
+      {
+        "audio" : 3.398625,
+        "kind" : "volatile",
+        "t" : 0.015626542,
+        "text" : "Hey Coco,"
+      },
+      {
+        "audio" : 3.398625,
+        "kind" : "volatile",
+        "t" : 0.015721875,
+        "text" : "Hey Coco, come"
+      },
+      {
+        "audio" : 3.398625,
+        "kind" : "volatile",
+        "t" : 0.015886,
+        "text" : "Hey Coco, come here"
+      },
+      {
+        "audio" : 3.398625,
+        "kind" : "volatile",
+        "t" : 0.021260792,
+        "text" : "Hey Coco, come here."
+      },
+      {
+        "audio" : 3.398625,
+        "kind" : "final",
+        "t" : 0.038895167,
+        "text" : "Hey Coco, come here."
+      }
+    ],
+    "finishSeconds" : 0.044805291000000004,
+    "setupSeconds" : 0.023281042,
+    "transcript" : "Hey Coco, come here."
+  },
+  {
+    "clip" : {
+      "duration" : 3.4904375,
+      "file" : "wake\/negative-1-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.5728125,
+      "speech_start" : 0.0008125,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.4904375,
+        "kind" : "volatile",
+        "t" : 0.009642542,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.4904375,
+        "kind" : "volatile",
+        "t" : 0.009869459,
+        "text" : "Hey Coc"
+      },
+      {
+        "audio" : 3.4904375,
+        "kind" : "volatile",
+        "t" : 0.015696334,
+        "text" : "Hey Coc,"
+      },
+      {
+        "audio" : 3.4904375,
+        "kind" : "volatile",
+        "t" : 0.015789709,
+        "text" : "Hey Coc, come"
+      },
+      {
+        "audio" : 3.4904375,
+        "kind" : "volatile",
+        "t" : 0.016037292,
+        "text" : "Hey Coc, come here"
+      },
+      {
+        "audio" : 3.4904375,
+        "kind" : "volatile",
+        "t" : 0.021389625,
+        "text" : "Hey Coc, come here."
+      },
+      {
+        "audio" : 3.4904375,
+        "kind" : "final",
+        "t" : 0.036935542,
+        "text" : "Hey Coco, come here."
+      }
+    ],
+    "finishSeconds" : 0.040802042,
+    "setupSeconds" : 0.023608875,
+    "transcript" : "Hey Coco, come here."
+  },
+  {
+    "clip" : {
+      "duration" : 3.383375,
+      "file" : "wake\/negative-2-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.686,
+      "speech_start" : 0.005625,
+      "text" : "OK go, let's start.",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.383375,
+        "kind" : "volatile",
+        "t" : 0.010203167,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 3.383375,
+        "kind" : "volatile",
+        "t" : 0.01027675,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 3.383375,
+        "kind" : "volatile",
+        "t" : 0.010396,
+        "text" : "Okay, go"
+      },
+      {
+        "audio" : 3.383375,
+        "kind" : "volatile",
+        "t" : 0.015826708,
+        "text" : "Okay, go,"
+      },
+      {
+        "audio" : 3.383375,
+        "kind" : "volatile",
+        "t" : 0.015913417,
+        "text" : "Okay, go, let"
+      },
+      {
+        "audio" : 3.383375,
+        "kind" : "volatile",
+        "t" : 0.016031333,
+        "text" : "Okay, go, let'"
+      },
+      {
+        "audio" : 3.383375,
+        "kind" : "volatile",
+        "t" : 0.016106833,
+        "text" : "Okay, go, let's"
+      },
+      {
+        "audio" : 3.383375,
+        "kind" : "volatile",
+        "t" : 0.016188625,
+        "text" : "Okay, go, let's start"
+      },
+      {
+        "audio" : 3.383375,
+        "kind" : "volatile",
+        "t" : 0.021873417,
+        "text" : "Okay, go, let's start."
+      },
+      {
+        "audio" : 3.383375,
+        "kind" : "final",
+        "t" : 0.04088575,
+        "text" : "Okay, go, let's start."
+      }
+    ],
+    "finishSeconds" : 0.045668416999999996,
+    "setupSeconds" : 0.024696583,
+    "transcript" : "Okay, go, let's start."
+  },
+  {
+    "clip" : {
+      "duration" : 3.5728125,
+      "file" : "wake\/negative-2-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.8828125,
+      "speech_start" : 0.0149375,
+      "text" : "OK go, let's start.",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.5728125,
+        "kind" : "volatile",
+        "t" : 0.010015208,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 3.5728125,
+        "kind" : "volatile",
+        "t" : 0.010231458,
+        "text" : "Okay though"
+      },
+      {
+        "audio" : 3.5728125,
+        "kind" : "volatile",
+        "t" : 0.015729042,
+        "text" : "Okay though,"
+      },
+      {
+        "audio" : 3.5728125,
+        "kind" : "volatile",
+        "t" : 0.015836583,
+        "text" : "Okay though, let"
+      },
+      {
+        "audio" : 3.5728125,
+        "kind" : "volatile",
+        "t" : 0.016057583,
+        "text" : "Okay though, let'"
+      },
+      {
+        "audio" : 3.5728125,
+        "kind" : "volatile",
+        "t" : 0.016110125,
+        "text" : "Okay though, let's"
+      },
+      {
+        "audio" : 3.5728125,
+        "kind" : "volatile",
+        "t" : 0.016211875,
+        "text" : "Okay though, let's start"
+      },
+      {
+        "audio" : 3.5728125,
+        "kind" : "volatile",
+        "t" : 0.021714917,
+        "text" : "Okay though, let's start."
+      },
+      {
+        "audio" : 3.5728125,
+        "kind" : "final",
+        "t" : 0.044127083,
+        "text" : "Okay, though, let's start."
+      }
+    ],
+    "finishSeconds" : 0.047014167,
+    "setupSeconds" : 0.02233375,
+    "transcript" : "Okay, though, let's start."
+  },
+  {
+    "clip" : {
+      "duration" : 3.46125,
+      "file" : "wake\/negative-2-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.7246875,
+      "speech_start" : 0.0035625,
+      "text" : "OK go, let's start.",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.46125,
+        "kind" : "volatile",
+        "t" : 0.009715291,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 3.46125,
+        "kind" : "volatile",
+        "t" : 0.009843208,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 3.46125,
+        "kind" : "volatile",
+        "t" : 0.010031166,
+        "text" : "Okay, go"
+      },
+      {
+        "audio" : 3.46125,
+        "kind" : "volatile",
+        "t" : 0.015530333,
+        "text" : "Okay, go,"
+      },
+      {
+        "audio" : 3.46125,
+        "kind" : "volatile",
+        "t" : 0.015606375,
+        "text" : "Okay, go, let"
+      },
+      {
+        "audio" : 3.46125,
+        "kind" : "volatile",
+        "t" : 0.015659208,
+        "text" : "Okay, go, let'"
+      },
+      {
+        "audio" : 3.46125,
+        "kind" : "volatile",
+        "t" : 0.0157375,
+        "text" : "Okay, go, let's"
+      },
+      {
+        "audio" : 3.46125,
+        "kind" : "volatile",
+        "t" : 0.015948916,
+        "text" : "Okay, go, let's start"
+      },
+      {
+        "audio" : 3.46125,
+        "kind" : "volatile",
+        "t" : 0.021425041,
+        "text" : "Okay, go, let's start."
+      },
+      {
+        "audio" : 3.46125,
+        "kind" : "final",
+        "t" : 0.040644041,
+        "text" : "Okay, go, let's start."
+      }
+    ],
+    "finishSeconds" : 0.045902542,
+    "setupSeconds" : 0.025194167,
+    "transcript" : "Okay, go, let's start."
+  },
+  {
+    "clip" : {
+      "duration" : 2.7076875,
+      "file" : "wake\/negative-2-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.301125,
+      "speech_start" : 0.00675,
+      "text" : "OK go, let's start.",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.7076875,
+        "kind" : "volatile",
+        "t" : 0.010182042,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 2.7076875,
+        "kind" : "volatile",
+        "t" : 0.010261,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 2.7076875,
+        "kind" : "volatile",
+        "t" : 0.010404459,
+        "text" : "Okay, go"
+      },
+      {
+        "audio" : 2.7076875,
+        "kind" : "volatile",
+        "t" : 0.010674709,
+        "text" : "Okay, go,"
+      },
+      {
+        "audio" : 2.7076875,
+        "kind" : "volatile",
+        "t" : 0.015909375,
+        "text" : "Okay, go, let"
+      },
+      {
+        "audio" : 2.7076875,
+        "kind" : "volatile",
+        "t" : 0.015982667,
+        "text" : "Okay, go, let'"
+      },
+      {
+        "audio" : 2.7076875,
+        "kind" : "volatile",
+        "t" : 0.016041292,
+        "text" : "Okay, go, let's"
+      },
+      {
+        "audio" : 2.7076875,
+        "kind" : "volatile",
+        "t" : 0.016096709,
+        "text" : "Okay, go, let's start"
+      },
+      {
+        "audio" : 2.7076875,
+        "kind" : "volatile",
+        "t" : 0.021382542,
+        "text" : "Okay, go, let's start."
+      },
+      {
+        "audio" : 2.7076875,
+        "kind" : "final",
+        "t" : 0.040110375,
+        "text" : "Okay, go, let's start."
+      }
+    ],
+    "finishSeconds" : 0.04340625,
+    "setupSeconds" : 0.023836666,
+    "transcript" : "Okay, go, let's start."
+  },
+  {
+    "clip" : {
+      "duration" : 2.858875,
+      "file" : "wake\/negative-2-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.513375,
+      "speech_start" : 0.0046875,
+      "text" : "OK go, let's start.",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.858875,
+        "kind" : "volatile",
+        "t" : 0.010255042,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 2.858875,
+        "kind" : "volatile",
+        "t" : 0.010329,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 2.858875,
+        "kind" : "volatile",
+        "t" : 0.01039025,
+        "text" : "Okay, go"
+      },
+      {
+        "audio" : 2.858875,
+        "kind" : "volatile",
+        "t" : 0.010636042,
+        "text" : "Okay, go,"
+      },
+      {
+        "audio" : 2.858875,
+        "kind" : "volatile",
+        "t" : 0.015725125,
+        "text" : "Okay, go, let"
+      },
+      {
+        "audio" : 2.858875,
+        "kind" : "volatile",
+        "t" : 0.015814167,
+        "text" : "Okay, go, let'"
+      },
+      {
+        "audio" : 2.858875,
+        "kind" : "volatile",
+        "t" : 0.01586925,
+        "text" : "Okay, go, let's"
+      },
+      {
+        "audio" : 2.858875,
+        "kind" : "volatile",
+        "t" : 0.015966083,
+        "text" : "Okay, go, let's start"
+      },
+      {
+        "audio" : 2.858875,
+        "kind" : "volatile",
+        "t" : 0.021503833,
+        "text" : "Okay, go, let's start."
+      },
+      {
+        "audio" : 2.858875,
+        "kind" : "final",
+        "t" : 0.040592875,
+        "text" : "Okay, go, let's start."
+      }
+    ],
+    "finishSeconds" : 0.044366791999999995,
+    "setupSeconds" : 0.023311834,
+    "transcript" : "Okay, go, let's start."
+  },
+  {
+    "clip" : {
+      "duration" : 3.5086875,
+      "file" : "wake\/negative-2-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.827125,
+      "speech_start" : 0.0181875,
+      "text" : "OK go, let's start.",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.5086875,
+        "kind" : "volatile",
+        "t" : 0.009989917,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 3.5086875,
+        "kind" : "volatile",
+        "t" : 0.010083834,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 3.5086875,
+        "kind" : "volatile",
+        "t" : 0.010262542,
+        "text" : "Okay, go"
+      },
+      {
+        "audio" : 3.5086875,
+        "kind" : "volatile",
+        "t" : 0.015687584,
+        "text" : "Okay, go,"
+      },
+      {
+        "audio" : 3.5086875,
+        "kind" : "volatile",
+        "t" : 0.015785625,
+        "text" : "Okay, go, let"
+      },
+      {
+        "audio" : 3.5086875,
+        "kind" : "volatile",
+        "t" : 0.015850667,
+        "text" : "Okay, go, let'"
+      },
+      {
+        "audio" : 3.5086875,
+        "kind" : "volatile",
+        "t" : 0.015903542,
+        "text" : "Okay, go, let's"
+      },
+      {
+        "audio" : 3.5086875,
+        "kind" : "volatile",
+        "t" : 0.01607125,
+        "text" : "Okay, go, let's start"
+      },
+      {
+        "audio" : 3.5086875,
+        "kind" : "volatile",
+        "t" : 0.021726084,
+        "text" : "Okay, go, let's start."
+      },
+      {
+        "audio" : 3.5086875,
+        "kind" : "final",
+        "t" : 0.043170125,
+        "text" : "Okay, go, let's start."
+      }
+    ],
+    "finishSeconds" : 0.046612292,
+    "setupSeconds" : 0.024013875,
+    "transcript" : "Okay, go, let's start."
+  },
+  {
+    "clip" : {
+      "duration" : 3.5845,
+      "file" : "wake\/negative-2-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 1.8745,
+      "speech_start" : 0.00375,
+      "text" : "OK go, let's start.",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.5845,
+        "kind" : "volatile",
+        "t" : 0.014352042,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 3.5845,
+        "kind" : "volatile",
+        "t" : 0.014529458,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 3.5845,
+        "kind" : "volatile",
+        "t" : 0.014729417,
+        "text" : "Okay, go"
+      },
+      {
+        "audio" : 3.5845,
+        "kind" : "volatile",
+        "t" : 0.021709,
+        "text" : "Okay, go,"
+      },
+      {
+        "audio" : 3.5845,
+        "kind" : "volatile",
+        "t" : 0.021822125,
+        "text" : "Okay, go, let"
+      },
+      {
+        "audio" : 3.5845,
+        "kind" : "volatile",
+        "t" : 0.021886792,
+        "text" : "Okay, go, let'"
+      },
+      {
+        "audio" : 3.5845,
+        "kind" : "volatile",
+        "t" : 0.021971125,
+        "text" : "Okay, go, let's"
+      },
+      {
+        "audio" : 3.5845,
+        "kind" : "volatile",
+        "t" : 0.022033625,
+        "text" : "Okay, go, let's start"
+      },
+      {
+        "audio" : 3.5845,
+        "kind" : "volatile",
+        "t" : 0.026930167,
+        "text" : "Okay, go, let's start."
+      },
+      {
+        "audio" : 3.5845,
+        "kind" : "final",
+        "t" : 0.050071167,
+        "text" : "Okay, girl, let's start."
+      }
+    ],
+    "finishSeconds" : 0.054087874999999994,
+    "setupSeconds" : 0.027944625,
+    "transcript" : "Okay, girl, let's start."
+  },
+  {
+    "clip" : {
+      "duration" : 3.617625,
+      "file" : "wake\/negative-2-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.7103125,
+      "speech_start" : 0.000125,
+      "text" : "OK go, let's start.",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.617625,
+        "kind" : "volatile",
+        "t" : 0.010449375,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 3.617625,
+        "kind" : "volatile",
+        "t" : 0.010560209,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 3.617625,
+        "kind" : "volatile",
+        "t" : 0.010746084,
+        "text" : "Okay, go"
+      },
+      {
+        "audio" : 3.617625,
+        "kind" : "volatile",
+        "t" : 0.016182459,
+        "text" : "Okay, go,"
+      },
+      {
+        "audio" : 3.617625,
+        "kind" : "volatile",
+        "t" : 0.016273375,
+        "text" : "Okay, go, let"
+      },
+      {
+        "audio" : 3.617625,
+        "kind" : "volatile",
+        "t" : 0.016326417,
+        "text" : "Okay, go, let'"
+      },
+      {
+        "audio" : 3.617625,
+        "kind" : "volatile",
+        "t" : 0.016384084,
+        "text" : "Okay, go, let's"
+      },
+      {
+        "audio" : 3.617625,
+        "kind" : "volatile",
+        "t" : 0.016487834,
+        "text" : "Okay, go, let's start"
+      },
+      {
+        "audio" : 3.617625,
+        "kind" : "volatile",
+        "t" : 0.021996917,
+        "text" : "Okay, go, let's start."
+      },
+      {
+        "audio" : 3.617625,
+        "kind" : "final",
+        "t" : 0.042065584,
+        "text" : "Okay, go, let's start."
+      }
+    ],
+    "finishSeconds" : 0.045254749999999996,
+    "setupSeconds" : 0.025226083,
+    "transcript" : "Okay, go, let's start."
+  },
+  {
+    "clip" : {
+      "duration" : 3.14225,
+      "file" : "wake\/negative-3-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.4444375,
+      "speech_start" : 0.0256875,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.14225,
+        "kind" : "volatile",
+        "t" : 0.009676625,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.14225,
+        "kind" : "volatile",
+        "t" : 0.009807833,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 3.14225,
+        "kind" : "volatile",
+        "t" : 0.009926416,
+        "text" : "Hey Ot"
+      },
+      {
+        "audio" : 3.14225,
+        "kind" : "volatile",
+        "t" : 0.010020583,
+        "text" : "Hey Otto"
+      },
+      {
+        "audio" : 3.14225,
+        "kind" : "volatile",
+        "t" : 0.015252458,
+        "text" : "Hey Otto,"
+      },
+      {
+        "audio" : 3.14225,
+        "kind" : "volatile",
+        "t" : 0.015337458,
+        "text" : "Hey Otto, how"
+      },
+      {
+        "audio" : 3.14225,
+        "kind" : "volatile",
+        "t" : 0.015415208,
+        "text" : "Hey Otto, how are"
+      },
+      {
+        "audio" : 3.14225,
+        "kind" : "volatile",
+        "t" : 0.015534,
+        "text" : "Hey Otto, how are you"
+      },
+      {
+        "audio" : 3.14225,
+        "kind" : "volatile",
+        "t" : 0.021179041,
+        "text" : "Hey Otto, how are you?"
+      },
+      {
+        "audio" : 3.14225,
+        "kind" : "final",
+        "t" : 0.043267375,
+        "text" : "Hey Otto, how are you?"
+      }
+    ],
+    "finishSeconds" : 0.046085457999999996,
+    "setupSeconds" : 0.022575792,
+    "transcript" : "Hey Otto, how are you?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.274375,
+      "file" : "wake\/negative-3-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.5949375,
+      "speech_start" : 0.0246875,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.274375,
+        "kind" : "volatile",
+        "t" : 0.010039833,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.274375,
+        "kind" : "volatile",
+        "t" : 0.010135125,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 3.274375,
+        "kind" : "volatile",
+        "t" : 0.010281208,
+        "text" : "Hey Ot"
+      },
+      {
+        "audio" : 3.274375,
+        "kind" : "volatile",
+        "t" : 0.010388583,
+        "text" : "Hey Otto"
+      },
+      {
+        "audio" : 3.274375,
+        "kind" : "volatile",
+        "t" : 0.010552917,
+        "text" : "Hey Otto,"
+      },
+      {
+        "audio" : 3.274375,
+        "kind" : "volatile",
+        "t" : 0.015706792,
+        "text" : "Hey Otto, how"
+      },
+      {
+        "audio" : 3.274375,
+        "kind" : "volatile",
+        "t" : 0.015796375,
+        "text" : "Hey Otto, how are"
+      },
+      {
+        "audio" : 3.274375,
+        "kind" : "volatile",
+        "t" : 0.015857458,
+        "text" : "Hey Otto, how are you"
+      },
+      {
+        "audio" : 3.274375,
+        "kind" : "volatile",
+        "t" : 0.021546333,
+        "text" : "Hey Otto, how are you?"
+      },
+      {
+        "audio" : 3.274375,
+        "kind" : "final",
+        "t" : 0.043398333,
+        "text" : "Hey, Otto, how are you?"
+      }
+    ],
+    "finishSeconds" : 0.047392125,
+    "setupSeconds" : 0.022143833,
+    "transcript" : "Hey, Otto, how are you?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.2008125,
+      "file" : "wake\/negative-3-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.5085,
+      "speech_start" : 0.01125,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.2008125,
+        "kind" : "volatile",
+        "t" : 0.010547625,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.2008125,
+        "kind" : "volatile",
+        "t" : 0.010674167,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 3.2008125,
+        "kind" : "volatile",
+        "t" : 0.010783375,
+        "text" : "Hey Ot"
+      },
+      {
+        "audio" : 3.2008125,
+        "kind" : "volatile",
+        "t" : 0.010944833,
+        "text" : "Hey Otto"
+      },
+      {
+        "audio" : 3.2008125,
+        "kind" : "volatile",
+        "t" : 0.011158667,
+        "text" : "Hey Otto,"
+      },
+      {
+        "audio" : 3.2008125,
+        "kind" : "volatile",
+        "t" : 0.016001083,
+        "text" : "Hey Otto, how"
+      },
+      {
+        "audio" : 3.2008125,
+        "kind" : "volatile",
+        "t" : 0.016092708,
+        "text" : "Hey Otto, how are"
+      },
+      {
+        "audio" : 3.2008125,
+        "kind" : "volatile",
+        "t" : 0.016161,
+        "text" : "Hey Otto, how are you"
+      },
+      {
+        "audio" : 3.2008125,
+        "kind" : "volatile",
+        "t" : 0.021931042,
+        "text" : "Hey Otto, how are you?"
+      },
+      {
+        "audio" : 3.2008125,
+        "kind" : "final",
+        "t" : 0.043428,
+        "text" : "Hey Otto, how are you?"
+      }
+    ],
+    "finishSeconds" : 0.047393209,
+    "setupSeconds" : 0.024933584,
+    "transcript" : "Hey Otto, how are you?"
+  },
+  {
+    "clip" : {
+      "duration" : 2.7374375,
+      "file" : "wake\/negative-3-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.385,
+      "speech_start" : 0.028625,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.7374375,
+        "kind" : "volatile",
+        "t" : 0.010567167,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.7374375,
+        "kind" : "volatile",
+        "t" : 0.010767542,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 2.7374375,
+        "kind" : "volatile",
+        "t" : 0.010853459,
+        "text" : "Hey Ot"
+      },
+      {
+        "audio" : 2.7374375,
+        "kind" : "volatile",
+        "t" : 0.010973417,
+        "text" : "Hey Otto"
+      },
+      {
+        "audio" : 2.7374375,
+        "kind" : "volatile",
+        "t" : 0.011134459,
+        "text" : "Hey Otto,"
+      },
+      {
+        "audio" : 2.7374375,
+        "kind" : "volatile",
+        "t" : 0.016406959,
+        "text" : "Hey Otto, how"
+      },
+      {
+        "audio" : 2.7374375,
+        "kind" : "volatile",
+        "t" : 0.016553417,
+        "text" : "Hey Otto, how are"
+      },
+      {
+        "audio" : 2.7374375,
+        "kind" : "volatile",
+        "t" : 0.016618709,
+        "text" : "Hey Otto, how are you"
+      },
+      {
+        "audio" : 2.7374375,
+        "kind" : "volatile",
+        "t" : 0.020937334,
+        "text" : "Hey Otto, how are you?"
+      },
+      {
+        "audio" : 2.7374375,
+        "kind" : "final",
+        "t" : 0.042771334,
+        "text" : "Hey Otto, how are you?"
+      }
+    ],
+    "finishSeconds" : 0.045879125,
+    "setupSeconds" : 0.026406417,
+    "transcript" : "Hey Otto, how are you?"
+  },
+  {
+    "clip" : {
+      "duration" : 2.6653125,
+      "file" : "wake\/negative-3-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.3265,
+      "speech_start" : 0.025625,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.6653125,
+        "kind" : "volatile",
+        "t" : 0.0110185,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.6653125,
+        "kind" : "volatile",
+        "t" : 0.011134334,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 2.6653125,
+        "kind" : "volatile",
+        "t" : 0.011230584,
+        "text" : "Hey Ot"
+      },
+      {
+        "audio" : 2.6653125,
+        "kind" : "volatile",
+        "t" : 0.011345625,
+        "text" : "Hey Otto"
+      },
+      {
+        "audio" : 2.6653125,
+        "kind" : "volatile",
+        "t" : 0.011589625,
+        "text" : "Hey Otto,"
+      },
+      {
+        "audio" : 2.6653125,
+        "kind" : "volatile",
+        "t" : 0.016781542,
+        "text" : "Hey Otto, how"
+      },
+      {
+        "audio" : 2.6653125,
+        "kind" : "volatile",
+        "t" : 0.016874417,
+        "text" : "Hey Otto, how are"
+      },
+      {
+        "audio" : 2.6653125,
+        "kind" : "volatile",
+        "t" : 0.016943584,
+        "text" : "Hey Otto, how are you"
+      },
+      {
+        "audio" : 2.6653125,
+        "kind" : "volatile",
+        "t" : 0.021140417,
+        "text" : "Hey Otto, how are you?"
+      },
+      {
+        "audio" : 2.6653125,
+        "kind" : "final",
+        "t" : 0.042889167,
+        "text" : "Hey Otto, how are you?"
+      }
+    ],
+    "finishSeconds" : 0.047414375,
+    "setupSeconds" : 0.024242209,
+    "transcript" : "Hey Otto, how are you?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.208625,
+      "file" : "wake\/negative-3-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.5684375,
+      "speech_start" : 0.02275,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.208625,
+        "kind" : "volatile",
+        "t" : 0.010034667,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.208625,
+        "kind" : "volatile",
+        "t" : 0.010118334,
+        "text" : "Hey O"
+      },
+      {
+        "audio" : 3.208625,
+        "kind" : "volatile",
+        "t" : 0.010482292,
+        "text" : "Hey Oto"
+      },
+      {
+        "audio" : 3.208625,
+        "kind" : "volatile",
+        "t" : 0.010722709,
+        "text" : "Hey Oto,"
+      },
+      {
+        "audio" : 3.208625,
+        "kind" : "volatile",
+        "t" : 0.015940125,
+        "text" : "Hey Oto, how"
+      },
+      {
+        "audio" : 3.208625,
+        "kind" : "volatile",
+        "t" : 0.016013167,
+        "text" : "Hey Oto, how are"
+      },
+      {
+        "audio" : 3.208625,
+        "kind" : "volatile",
+        "t" : 0.016104125,
+        "text" : "Hey Oto, how are you"
+      },
+      {
+        "audio" : 3.208625,
+        "kind" : "volatile",
+        "t" : 0.021953875,
+        "text" : "Hey Oto, how are you?"
+      },
+      {
+        "audio" : 3.208625,
+        "kind" : "final",
+        "t" : 0.042393959,
+        "text" : "Hey, Ocho, how are you?"
+      }
+    ],
+    "finishSeconds" : 0.046280208999999996,
+    "setupSeconds" : 0.024215958,
+    "transcript" : "Hey, Ocho, how are you?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.503125,
+      "file" : "wake\/negative-3-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 1.7991875,
+      "speech_start" : 0.021125,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.503125,
+        "kind" : "volatile",
+        "t" : 0.009647584,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.503125,
+        "kind" : "volatile",
+        "t" : 0.009706375,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 3.503125,
+        "kind" : "volatile",
+        "t" : 0.009750584,
+        "text" : "Hey, O"
+      },
+      {
+        "audio" : 3.503125,
+        "kind" : "volatile",
+        "t" : 0.015786417,
+        "text" : "Hey, O,"
+      },
+      {
+        "audio" : 3.503125,
+        "kind" : "volatile",
+        "t" : 0.015880167,
+        "text" : "Hey, O, how"
+      },
+      {
+        "audio" : 3.503125,
+        "kind" : "volatile",
+        "t" : 0.015938792,
+        "text" : "Hey, O, how are"
+      },
+      {
+        "audio" : 3.503125,
+        "kind" : "volatile",
+        "t" : 0.016086292,
+        "text" : "Hey, O, how are you"
+      },
+      {
+        "audio" : 3.503125,
+        "kind" : "volatile",
+        "t" : 0.021560042,
+        "text" : "Hey, O, how are you?"
+      },
+      {
+        "audio" : 3.503125,
+        "kind" : "final",
+        "t" : 0.043564959,
+        "text" : "Hey, Ocho, how are you?"
+      }
+    ],
+    "finishSeconds" : 0.047436665999999995,
+    "setupSeconds" : 0.024488959,
+    "transcript" : "Hey, Ocho, how are you?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.3516875,
+      "file" : "wake\/negative-3-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.42225,
+      "speech_start" : 0.0008125,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.3516875,
+        "kind" : "volatile",
+        "t" : 0.010292041,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.3516875,
+        "kind" : "volatile",
+        "t" : 0.016171791,
+        "text" : "Hey how"
+      },
+      {
+        "audio" : 3.3516875,
+        "kind" : "volatile",
+        "t" : 0.016300666,
+        "text" : "Hey how are"
+      },
+      {
+        "audio" : 3.3516875,
+        "kind" : "volatile",
+        "t" : 0.016503083,
+        "text" : "Hey how are you"
+      },
+      {
+        "audio" : 3.3516875,
+        "kind" : "volatile",
+        "t" : 0.021860416,
+        "text" : "Hey how are you?"
+      },
+      {
+        "audio" : 3.3516875,
+        "kind" : "final",
+        "t" : 0.04019,
+        "text" : "Hey, also, how are you?"
+      }
+    ],
+    "finishSeconds" : 0.043735916,
+    "setupSeconds" : 0.02520225,
+    "transcript" : "Hey, also, how are you?"
+  },
+  {
+    "clip" : {
+      "duration" : 2.7385625,
+      "file" : "wake\/negative-4-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.03275,
+      "speech_start" : 0.0109375,
+      "text" : "The okra is ready.",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.7385625,
+        "kind" : "volatile",
+        "t" : 0.01380675,
+        "text" : "The"
+      },
+      {
+        "audio" : 2.7385625,
+        "kind" : "volatile",
+        "t" : 0.014023958,
+        "text" : "The o"
+      },
+      {
+        "audio" : 2.7385625,
+        "kind" : "volatile",
+        "t" : 0.0141255,
+        "text" : "The ok"
+      },
+      {
+        "audio" : 2.7385625,
+        "kind" : "volatile",
+        "t" : 0.014614958,
+        "text" : "The okra is"
+      },
+      {
+        "audio" : 2.7385625,
+        "kind" : "volatile",
+        "t" : 0.018473333,
+        "text" : "The okra is ready"
+      },
+      {
+        "audio" : 2.7385625,
+        "kind" : "volatile",
+        "t" : 0.024666,
+        "text" : "The okra is ready."
+      },
+      {
+        "audio" : 2.7385625,
+        "kind" : "final",
+        "t" : 0.041915083,
+        "text" : "The okra is ready."
+      }
+    ],
+    "finishSeconds" : 0.047471915999999996,
+    "setupSeconds" : 0.023381667,
+    "transcript" : "The okra is ready."
+  },
+  {
+    "clip" : {
+      "duration" : 2.72625,
+      "file" : "wake\/negative-4-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.030375,
+      "speech_start" : 0.007625,
+      "text" : "The okra is ready.",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.72625,
+        "kind" : "volatile",
+        "t" : 0.010167417,
+        "text" : "The"
+      },
+      {
+        "audio" : 2.72625,
+        "kind" : "volatile",
+        "t" : 0.01025675,
+        "text" : "The o"
+      },
+      {
+        "audio" : 2.72625,
+        "kind" : "volatile",
+        "t" : 0.010316083,
+        "text" : "The ok"
+      },
+      {
+        "audio" : 2.72625,
+        "kind" : "volatile",
+        "t" : 0.010555292,
+        "text" : "The okra is"
+      },
+      {
+        "audio" : 2.72625,
+        "kind" : "volatile",
+        "t" : 0.015899625,
+        "text" : "The okra is ready"
+      },
+      {
+        "audio" : 2.72625,
+        "kind" : "volatile",
+        "t" : 0.021472,
+        "text" : "The okra is ready."
+      },
+      {
+        "audio" : 2.72625,
+        "kind" : "final",
+        "t" : 0.037861833,
+        "text" : "The okra is ready."
+      }
+    ],
+    "finishSeconds" : 0.040927791,
+    "setupSeconds" : 0.026246458,
+    "transcript" : "The okra is ready."
+  },
+  {
+    "clip" : {
+      "duration" : 2.9116875,
+      "file" : "wake\/negative-4-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.21525,
+      "speech_start" : 0.00325,
+      "text" : "The okra is ready.",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.9116875,
+        "kind" : "volatile",
+        "t" : 0.009944625,
+        "text" : "The"
+      },
+      {
+        "audio" : 2.9116875,
+        "kind" : "volatile",
+        "t" : 0.010086292,
+        "text" : "The o"
+      },
+      {
+        "audio" : 2.9116875,
+        "kind" : "volatile",
+        "t" : 0.010157875,
+        "text" : "The ok"
+      },
+      {
+        "audio" : 2.9116875,
+        "kind" : "volatile",
+        "t" : 0.015742208,
+        "text" : "The okra is"
+      },
+      {
+        "audio" : 2.9116875,
+        "kind" : "volatile",
+        "t" : 0.015838833,
+        "text" : "The okra is ready"
+      },
+      {
+        "audio" : 2.9116875,
+        "kind" : "volatile",
+        "t" : 0.021758958,
+        "text" : "The okra is ready."
+      },
+      {
+        "audio" : 2.9116875,
+        "kind" : "final",
+        "t" : 0.038013958,
+        "text" : "The okra is ready."
+      }
+    ],
+    "finishSeconds" : 0.041461959,
+    "setupSeconds" : 0.023575958,
+    "transcript" : "The okra is ready."
+  },
+  {
+    "clip" : {
+      "duration" : 2.333875,
+      "file" : "wake\/negative-4-aman.wav",
+      "set" : "wake",
+      "speech_end" : 0.98175,
+      "speech_start" : 0.0073125,
+      "text" : "The okra is ready.",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.333875,
+        "kind" : "volatile",
+        "t" : 0.011050375,
+        "text" : "D"
+      },
+      {
+        "audio" : 2.333875,
+        "kind" : "volatile",
+        "t" : 0.011133291,
+        "text" : "Dio"
+      },
+      {
+        "audio" : 2.333875,
+        "kind" : "volatile",
+        "t" : 0.011228041,
+        "text" : "Diore"
+      },
+      {
+        "audio" : 2.333875,
+        "kind" : "volatile",
+        "t" : 0.011466416,
+        "text" : "Diore is"
+      },
+      {
+        "audio" : 2.333875,
+        "kind" : "volatile",
+        "t" : 0.016481416,
+        "text" : "Diore is ready"
+      },
+      {
+        "audio" : 2.333875,
+        "kind" : "volatile",
+        "t" : 0.016595958,
+        "text" : "Diore is ready."
+      },
+      {
+        "audio" : 2.333875,
+        "kind" : "final",
+        "t" : 0.031781708,
+        "text" : "Diocre is ready."
+      }
+    ],
+    "finishSeconds" : 0.035512166,
+    "setupSeconds" : 0.025810333,
+    "transcript" : "Diocre is ready."
+  },
+  {
+    "clip" : {
+      "duration" : 2.3588125,
+      "file" : "wake\/negative-4-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.0215,
+      "speech_start" : 0.0185625,
+      "text" : "The okra is ready.",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.3588125,
+        "kind" : "volatile",
+        "t" : 0.01017225,
+        "text" : "The"
+      },
+      {
+        "audio" : 2.3588125,
+        "kind" : "volatile",
+        "t" : 0.010266583,
+        "text" : "The o"
+      },
+      {
+        "audio" : 2.3588125,
+        "kind" : "volatile",
+        "t" : 0.010318833,
+        "text" : "The ok"
+      },
+      {
+        "audio" : 2.3588125,
+        "kind" : "volatile",
+        "t" : 0.010698333,
+        "text" : "The okra is"
+      },
+      {
+        "audio" : 2.3588125,
+        "kind" : "volatile",
+        "t" : 0.016266666,
+        "text" : "The okra is ready"
+      },
+      {
+        "audio" : 2.3588125,
+        "kind" : "volatile",
+        "t" : 0.016476,
+        "text" : "The okra is ready."
+      },
+      {
+        "audio" : 2.3588125,
+        "kind" : "final",
+        "t" : 0.033272166,
+        "text" : "The okra is ready."
+      }
+    ],
+    "finishSeconds" : 0.038320791,
+    "setupSeconds" : 0.02713275,
+    "transcript" : "The okra is ready."
+  },
+  {
+    "clip" : {
+      "duration" : 2.7668125,
+      "file" : "wake\/negative-4-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.087875,
+      "speech_start" : 0.005,
+      "text" : "The okra is ready.",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.7668125,
+        "kind" : "volatile",
+        "t" : 0.009934667,
+        "text" : "The"
+      },
+      {
+        "audio" : 2.7668125,
+        "kind" : "volatile",
+        "t" : 0.010032458,
+        "text" : "The o"
+      },
+      {
+        "audio" : 2.7668125,
+        "kind" : "volatile",
+        "t" : 0.010082583,
+        "text" : "The ok"
+      },
+      {
+        "audio" : 2.7668125,
+        "kind" : "volatile",
+        "t" : 0.010467417,
+        "text" : "The okra is"
+      },
+      {
+        "audio" : 2.7668125,
+        "kind" : "volatile",
+        "t" : 0.016182125,
+        "text" : "The okra is ready"
+      },
+      {
+        "audio" : 2.7668125,
+        "kind" : "volatile",
+        "t" : 0.021577542,
+        "text" : "The okra is ready."
+      },
+      {
+        "audio" : 2.7668125,
+        "kind" : "final",
+        "t" : 0.037507917,
+        "text" : "The okra is ready."
+      }
+    ],
+    "finishSeconds" : 0.041902625,
+    "setupSeconds" : 0.023898625,
+    "transcript" : "The okra is ready."
+  },
+  {
+    "clip" : {
+      "duration" : 2.914875,
+      "file" : "wake\/negative-4-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 1.21525,
+      "speech_start" : 0.008125,
+      "text" : "The okra is ready.",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.914875,
+        "kind" : "volatile",
+        "t" : 0.009916875,
+        "text" : "The"
+      },
+      {
+        "audio" : 2.914875,
+        "kind" : "volatile",
+        "t" : 0.010014625,
+        "text" : "The o"
+      },
+      {
+        "audio" : 2.914875,
+        "kind" : "volatile",
+        "t" : 0.01006325,
+        "text" : "The ok"
+      },
+      {
+        "audio" : 2.914875,
+        "kind" : "volatile",
+        "t" : 0.015746542,
+        "text" : "The okra is"
+      },
+      {
+        "audio" : 2.914875,
+        "kind" : "volatile",
+        "t" : 0.01584425,
+        "text" : "The okra is ready"
+      },
+      {
+        "audio" : 2.914875,
+        "kind" : "volatile",
+        "t" : 0.021672292,
+        "text" : "The okra is ready."
+      },
+      {
+        "audio" : 2.914875,
+        "kind" : "final",
+        "t" : 0.040210875,
+        "text" : "The okra is ready."
+      }
+    ],
+    "finishSeconds" : 0.044146417,
+    "setupSeconds" : 0.022328958,
+    "transcript" : "The okra is ready."
+  },
+  {
+    "clip" : {
+      "duration" : 2.97025,
+      "file" : "wake\/negative-4-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.05975,
+      "speech_start" : 0.0005,
+      "text" : "The okra is ready.",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.97025,
+        "kind" : "volatile",
+        "t" : 0.010215834,
+        "text" : "The"
+      },
+      {
+        "audio" : 2.97025,
+        "kind" : "volatile",
+        "t" : 0.010502042,
+        "text" : "The O"
+      },
+      {
+        "audio" : 2.97025,
+        "kind" : "volatile",
+        "t" : 0.010807542,
+        "text" : "The Op"
+      },
+      {
+        "audio" : 2.97025,
+        "kind" : "volatile",
+        "t" : 0.011467792,
+        "text" : "The Opra"
+      },
+      {
+        "audio" : 2.97025,
+        "kind" : "volatile",
+        "t" : 0.011507334,
+        "text" : "The Opra is"
+      },
+      {
+        "audio" : 2.97025,
+        "kind" : "volatile",
+        "t" : 0.015686792,
+        "text" : "The Opra is ready"
+      },
+      {
+        "audio" : 2.97025,
+        "kind" : "volatile",
+        "t" : 0.021092042,
+        "text" : "The Opra is ready."
+      },
+      {
+        "audio" : 2.97025,
+        "kind" : "final",
+        "t" : 0.037264834,
+        "text" : "The Okra is ready."
+      }
+    ],
+    "finishSeconds" : 0.042092042,
+    "setupSeconds" : 0.023924042,
+    "transcript" : "The Okra is ready."
+  },
+  {
+    "clip" : {
+      "duration" : 2.9521875,
+      "file" : "wake\/negative-5-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.2461875,
+      "speech_start" : 0.0214375,
+      "text" : "Hey, look at this.",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.9521875,
+        "kind" : "volatile",
+        "t" : 0.009613042,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.9521875,
+        "kind" : "volatile",
+        "t" : 0.009686042,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 2.9521875,
+        "kind" : "volatile",
+        "t" : 0.0100645,
+        "text" : "Hey, look"
+      },
+      {
+        "audio" : 2.9521875,
+        "kind" : "volatile",
+        "t" : 0.0153025,
+        "text" : "Hey, look at"
+      },
+      {
+        "audio" : 2.9521875,
+        "kind" : "volatile",
+        "t" : 0.0153885,
+        "text" : "Hey, look at this"
+      },
+      {
+        "audio" : 2.9521875,
+        "kind" : "volatile",
+        "t" : 0.021116209,
+        "text" : "Hey, look at this."
+      },
+      {
+        "audio" : 2.9521875,
+        "kind" : "final",
+        "t" : 0.036582459,
+        "text" : "Hey, look at this."
+      }
+    ],
+    "finishSeconds" : 0.041799499999999996,
+    "setupSeconds" : 0.022076458,
+    "transcript" : "Hey, look at this."
+  },
+  {
+    "clip" : {
+      "duration" : 3.2346875,
+      "file" : "wake\/negative-5-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.522875,
+      "speech_start" : 0.0411875,
+      "text" : "Hey, look at this.",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.2346875,
+        "kind" : "volatile",
+        "t" : 0.009930834,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.2346875,
+        "kind" : "volatile",
+        "t" : 0.010107,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 3.2346875,
+        "kind" : "volatile",
+        "t" : 0.015568417,
+        "text" : "Hey, look"
+      },
+      {
+        "audio" : 3.2346875,
+        "kind" : "volatile",
+        "t" : 0.015663084,
+        "text" : "Hey, look at"
+      },
+      {
+        "audio" : 3.2346875,
+        "kind" : "volatile",
+        "t" : 0.015830084,
+        "text" : "Hey, look at this"
+      },
+      {
+        "audio" : 3.2346875,
+        "kind" : "volatile",
+        "t" : 0.021516542,
+        "text" : "Hey, look at this."
+      },
+      {
+        "audio" : 3.2346875,
+        "kind" : "final",
+        "t" : 0.035775875,
+        "text" : "Hey, look at this."
+      }
+    ],
+    "finishSeconds" : 0.040735125,
+    "setupSeconds" : 0.022971667,
+    "transcript" : "Hey, look at this."
+  },
+  {
+    "clip" : {
+      "duration" : 2.976375,
+      "file" : "wake\/negative-5-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.257125,
+      "speech_start" : 0.0285625,
+      "text" : "Hey, look at this.",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.976375,
+        "kind" : "volatile",
+        "t" : 0.009749958,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.976375,
+        "kind" : "volatile",
+        "t" : 0.009901333,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 2.976375,
+        "kind" : "volatile",
+        "t" : 0.010176375,
+        "text" : "Hey, look"
+      },
+      {
+        "audio" : 2.976375,
+        "kind" : "volatile",
+        "t" : 0.015509792,
+        "text" : "Hey, look at"
+      },
+      {
+        "audio" : 2.976375,
+        "kind" : "volatile",
+        "t" : 0.015603583,
+        "text" : "Hey, look at this"
+      },
+      {
+        "audio" : 2.976375,
+        "kind" : "volatile",
+        "t" : 0.021263292,
+        "text" : "Hey, look at this."
+      },
+      {
+        "audio" : 2.976375,
+        "kind" : "final",
+        "t" : 0.035462833,
+        "text" : "Hey, look at this."
+      }
+    ],
+    "finishSeconds" : 0.038771166,
+    "setupSeconds" : 0.022676917,
+    "transcript" : "Hey, look at this."
+  },
+  {
+    "clip" : {
+      "duration" : 2.4526875,
+      "file" : "wake\/negative-5-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.072875,
+      "speech_start" : 0.0228125,
+      "text" : "Hey, look at this.",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.4526875,
+        "kind" : "volatile",
+        "t" : 0.0101105,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.4526875,
+        "kind" : "volatile",
+        "t" : 0.010188,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 2.4526875,
+        "kind" : "volatile",
+        "t" : 0.0104145,
+        "text" : "Hey, look"
+      },
+      {
+        "audio" : 2.4526875,
+        "kind" : "volatile",
+        "t" : 0.010596583,
+        "text" : "Hey, look at"
+      },
+      {
+        "audio" : 2.4526875,
+        "kind" : "volatile",
+        "t" : 0.015953041,
+        "text" : "Hey, look at this"
+      },
+      {
+        "audio" : 2.4526875,
+        "kind" : "volatile",
+        "t" : 0.016284083,
+        "text" : "Hey, look at this."
+      },
+      {
+        "audio" : 2.4526875,
+        "kind" : "final",
+        "t" : 0.03476675,
+        "text" : "Hey, look at this."
+      }
+    ],
+    "finishSeconds" : 0.040470000000000006,
+    "setupSeconds" : 0.022045417,
+    "transcript" : "Hey, look at this."
+  },
+  {
+    "clip" : {
+      "duration" : 2.477875,
+      "file" : "wake\/negative-5-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.1080625,
+      "speech_start" : 0.022,
+      "text" : "Hey, look at this.",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.477875,
+        "kind" : "volatile",
+        "t" : 0.009997833,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 2.477875,
+        "kind" : "volatile",
+        "t" : 0.010081916,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 2.477875,
+        "kind" : "volatile",
+        "t" : 0.010293125,
+        "text" : "Hey, look"
+      },
+      {
+        "audio" : 2.477875,
+        "kind" : "volatile",
+        "t" : 0.010476541,
+        "text" : "Hey, look at"
+      },
+      {
+        "audio" : 2.477875,
+        "kind" : "volatile",
+        "t" : 0.01574425,
+        "text" : "Hey, look at this"
+      },
+      {
+        "audio" : 2.477875,
+        "kind" : "volatile",
+        "t" : 0.015874958,
+        "text" : "Hey, look at this."
+      },
+      {
+        "audio" : 2.477875,
+        "kind" : "final",
+        "t" : 0.031033166,
+        "text" : "Hey, look at this."
+      }
+    ],
+    "finishSeconds" : 0.035920125000000004,
+    "setupSeconds" : 0.023117916,
+    "transcript" : "Hey, look at this."
+  },
+  {
+    "clip" : {
+      "duration" : 3.0799375,
+      "file" : "wake\/negative-5-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.4099375,
+      "speech_start" : 0.03125,
+      "text" : "Hey, look at this.",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.0799375,
+        "kind" : "volatile",
+        "t" : 0.00994025,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.0799375,
+        "kind" : "volatile",
+        "t" : 0.01004425,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 3.0799375,
+        "kind" : "volatile",
+        "t" : 0.0154205,
+        "text" : "Hey, look"
+      },
+      {
+        "audio" : 3.0799375,
+        "kind" : "volatile",
+        "t" : 0.015506834,
+        "text" : "Hey, look at"
+      },
+      {
+        "audio" : 3.0799375,
+        "kind" : "volatile",
+        "t" : 0.015574334,
+        "text" : "Hey, look at this"
+      },
+      {
+        "audio" : 3.0799375,
+        "kind" : "volatile",
+        "t" : 0.021187084,
+        "text" : "Hey, look at this."
+      },
+      {
+        "audio" : 3.0799375,
+        "kind" : "final",
+        "t" : 0.035261417,
+        "text" : "Hey, look at this."
+      }
+    ],
+    "finishSeconds" : 0.039610583000000005,
+    "setupSeconds" : 0.0234185,
+    "transcript" : "Hey, look at this."
+  },
+  {
+    "clip" : {
+      "duration" : 3.12,
+      "file" : "wake\/negative-5-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 1.4143125,
+      "speech_start" : 0.021125,
+      "text" : "Hey, look at this.",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.12,
+        "kind" : "volatile",
+        "t" : 0.009595125,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.12,
+        "kind" : "volatile",
+        "t" : 0.009656375,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 3.12,
+        "kind" : "volatile",
+        "t" : 0.015377875,
+        "text" : "Hey, look"
+      },
+      {
+        "audio" : 3.12,
+        "kind" : "volatile",
+        "t" : 0.0154445,
+        "text" : "Hey, look at"
+      },
+      {
+        "audio" : 3.12,
+        "kind" : "volatile",
+        "t" : 0.015575333,
+        "text" : "Hey, look at this"
+      },
+      {
+        "audio" : 3.12,
+        "kind" : "volatile",
+        "t" : 0.021498958,
+        "text" : "Hey, look at this."
+      },
+      {
+        "audio" : 3.12,
+        "kind" : "final",
+        "t" : 0.037365542,
+        "text" : "Hey, look at this."
+      }
+    ],
+    "finishSeconds" : 0.0418755,
+    "setupSeconds" : 0.022545666,
+    "transcript" : "Hey, look at this."
+  },
+  {
+    "clip" : {
+      "duration" : 3.155125,
+      "file" : "wake\/negative-5-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.221875,
+      "speech_start" : 0.0008125,
+      "text" : "Hey, look at this.",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.155125,
+        "kind" : "volatile",
+        "t" : 0.011240459,
+        "text" : "Hey"
+      },
+      {
+        "audio" : 3.155125,
+        "kind" : "volatile",
+        "t" : 0.011320917,
+        "text" : "Hey,"
+      },
+      {
+        "audio" : 3.155125,
+        "kind" : "volatile",
+        "t" : 0.011512459,
+        "text" : "Hey, look"
+      },
+      {
+        "audio" : 3.155125,
+        "kind" : "volatile",
+        "t" : 0.0167505,
+        "text" : "Hey, look at"
+      },
+      {
+        "audio" : 3.155125,
+        "kind" : "volatile",
+        "t" : 0.016807792,
+        "text" : "Hey, look at this"
+      },
+      {
+        "audio" : 3.155125,
+        "kind" : "volatile",
+        "t" : 0.02229725,
+        "text" : "Hey, look at this."
+      },
+      {
+        "audio" : 3.155125,
+        "kind" : "final",
+        "t" : 0.0360315,
+        "text" : "Hey, look at this."
+      }
+    ],
+    "finishSeconds" : 0.039225625,
+    "setupSeconds" : 0.025162667,
+    "transcript" : "Hey, look at this."
+  },
+  {
+    "clip" : {
+      "duration" : 3.5226875,
+      "file" : "wake\/negative-6-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.822125,
+      "speech_start" : 0.0055,
+      "text" : "Okay, so what's next?",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.5226875,
+        "kind" : "volatile",
+        "t" : 0.00914875,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 3.5226875,
+        "kind" : "volatile",
+        "t" : 0.009356042,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 3.5226875,
+        "kind" : "volatile",
+        "t" : 0.014410917,
+        "text" : "Okay, so"
+      },
+      {
+        "audio" : 3.5226875,
+        "kind" : "volatile",
+        "t" : 0.014603375,
+        "text" : "Okay, so what"
+      },
+      {
+        "audio" : 3.5226875,
+        "kind" : "volatile",
+        "t" : 0.014866167,
+        "text" : "Okay, so what'"
+      },
+      {
+        "audio" : 3.5226875,
+        "kind" : "volatile",
+        "t" : 0.014898917,
+        "text" : "Okay, so what's"
+      },
+      {
+        "audio" : 3.5226875,
+        "kind" : "volatile",
+        "t" : 0.0150095,
+        "text" : "Okay, so what's next"
+      },
+      {
+        "audio" : 3.5226875,
+        "kind" : "volatile",
+        "t" : 0.020073333,
+        "text" : "Okay, so what's next?"
+      },
+      {
+        "audio" : 3.5226875,
+        "kind" : "final",
+        "t" : 0.037065333,
+        "text" : "Okay, so what's next?"
+      }
+    ],
+    "finishSeconds" : 0.040897834,
+    "setupSeconds" : 0.022884792,
+    "transcript" : "Okay, so what's next?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.6424375,
+      "file" : "wake\/negative-6-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.957125,
+      "speech_start" : 0.0148125,
+      "text" : "Okay, so what's next?",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.6424375,
+        "kind" : "volatile",
+        "t" : 0.010268041,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 3.6424375,
+        "kind" : "volatile",
+        "t" : 0.010428708,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 3.6424375,
+        "kind" : "volatile",
+        "t" : 0.016115666,
+        "text" : "Okay, so"
+      },
+      {
+        "audio" : 3.6424375,
+        "kind" : "volatile",
+        "t" : 0.016199916,
+        "text" : "Okay, so what"
+      },
+      {
+        "audio" : 3.6424375,
+        "kind" : "volatile",
+        "t" : 0.016346875,
+        "text" : "Okay, so what'"
+      },
+      {
+        "audio" : 3.6424375,
+        "kind" : "volatile",
+        "t" : 0.016410333,
+        "text" : "Okay, so what's"
+      },
+      {
+        "audio" : 3.6424375,
+        "kind" : "volatile",
+        "t" : 0.016614083,
+        "text" : "Okay, so what's next"
+      },
+      {
+        "audio" : 3.6424375,
+        "kind" : "volatile",
+        "t" : 0.0221275,
+        "text" : "Okay, so what's next?"
+      },
+      {
+        "audio" : 3.6424375,
+        "kind" : "final",
+        "t" : 0.042351166,
+        "text" : "Okay, so what's next?"
+      }
+    ],
+    "finishSeconds" : 0.047299167,
+    "setupSeconds" : 0.021269583,
+    "transcript" : "Okay, so what's next?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.3565,
+      "file" : "wake\/negative-6-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.6269375,
+      "speech_start" : 0.0033125,
+      "text" : "Okay, so what's next?",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.3565,
+        "kind" : "volatile",
+        "t" : 0.009964458,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 3.3565,
+        "kind" : "volatile",
+        "t" : 0.010036958,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 3.3565,
+        "kind" : "volatile",
+        "t" : 0.015548666,
+        "text" : "Okay, so"
+      },
+      {
+        "audio" : 3.3565,
+        "kind" : "volatile",
+        "t" : 0.015626416,
+        "text" : "Okay, so what"
+      },
+      {
+        "audio" : 3.3565,
+        "kind" : "volatile",
+        "t" : 0.015715041,
+        "text" : "Okay, so what'"
+      },
+      {
+        "audio" : 3.3565,
+        "kind" : "volatile",
+        "t" : 0.015793583,
+        "text" : "Okay, so what's"
+      },
+      {
+        "audio" : 3.3565,
+        "kind" : "volatile",
+        "t" : 0.015910375,
+        "text" : "Okay, so what's next"
+      },
+      {
+        "audio" : 3.3565,
+        "kind" : "volatile",
+        "t" : 0.021203291,
+        "text" : "Okay, so what's next?"
+      },
+      {
+        "audio" : 3.3565,
+        "kind" : "final",
+        "t" : 0.040441541,
+        "text" : "Okay, so what's next?"
+      }
+    ],
+    "finishSeconds" : 0.044554416,
+    "setupSeconds" : 0.022433,
+    "transcript" : "Okay, so what's next?"
+  },
+  {
+    "clip" : {
+      "duration" : 2.6733125,
+      "file" : "wake\/negative-6-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.331625,
+      "speech_start" : 0.00375,
+      "text" : "Okay, so what's next?",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.6733125,
+        "kind" : "volatile",
+        "t" : 0.010272,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 2.6733125,
+        "kind" : "volatile",
+        "t" : 0.010425375,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 2.6733125,
+        "kind" : "volatile",
+        "t" : 0.010756709,
+        "text" : "Okay, so"
+      },
+      {
+        "audio" : 2.6733125,
+        "kind" : "volatile",
+        "t" : 0.016298459,
+        "text" : "Okay, so what"
+      },
+      {
+        "audio" : 2.6733125,
+        "kind" : "volatile",
+        "t" : 0.016380875,
+        "text" : "Okay, so what'"
+      },
+      {
+        "audio" : 2.6733125,
+        "kind" : "volatile",
+        "t" : 0.016437167,
+        "text" : "Okay, so what's"
+      },
+      {
+        "audio" : 2.6733125,
+        "kind" : "volatile",
+        "t" : 0.016549042,
+        "text" : "Okay, so what's next"
+      },
+      {
+        "audio" : 2.6733125,
+        "kind" : "volatile",
+        "t" : 0.021568417,
+        "text" : "Okay, so what's next?"
+      },
+      {
+        "audio" : 2.6733125,
+        "kind" : "final",
+        "t" : 0.038935917,
+        "text" : "Okay, so what's next?"
+      }
+    ],
+    "finishSeconds" : 0.041038708,
+    "setupSeconds" : 0.02194825,
+    "transcript" : "Okay, so what's next?"
+  },
+  {
+    "clip" : {
+      "duration" : 2.901,
+      "file" : "wake\/negative-6-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.55725,
+      "speech_start" : 0.0055,
+      "text" : "Okay, so what's next?",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.901,
+        "kind" : "volatile",
+        "t" : 0.009785,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 2.901,
+        "kind" : "volatile",
+        "t" : 0.00990075,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 2.901,
+        "kind" : "volatile",
+        "t" : 0.010090709,
+        "text" : "Okay, so"
+      },
+      {
+        "audio" : 2.901,
+        "kind" : "volatile",
+        "t" : 0.015416667,
+        "text" : "Okay, so what"
+      },
+      {
+        "audio" : 2.901,
+        "kind" : "volatile",
+        "t" : 0.015499084,
+        "text" : "Okay, so what'"
+      },
+      {
+        "audio" : 2.901,
+        "kind" : "volatile",
+        "t" : 0.015553459,
+        "text" : "Okay, so what's"
+      },
+      {
+        "audio" : 2.901,
+        "kind" : "volatile",
+        "t" : 0.015616834,
+        "text" : "Okay, so what's next"
+      },
+      {
+        "audio" : 2.901,
+        "kind" : "volatile",
+        "t" : 0.021113417,
+        "text" : "Okay, so what's next?"
+      },
+      {
+        "audio" : 2.901,
+        "kind" : "final",
+        "t" : 0.038349875,
+        "text" : "Okay, so what's next?"
+      }
+    ],
+    "finishSeconds" : 0.041592291,
+    "setupSeconds" : 0.023002792,
+    "transcript" : "Okay, so what's next?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.6828125,
+      "file" : "wake\/negative-6-karen.wav",
+      "set" : "wake",
+      "speech_end" : 2.006625,
+      "speech_start" : 0.0181875,
+      "text" : "Okay, so what's next?",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.6828125,
+        "kind" : "volatile",
+        "t" : 0.009848833,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 3.6828125,
+        "kind" : "volatile",
+        "t" : 0.010218833,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 3.6828125,
+        "kind" : "volatile",
+        "t" : 0.015757042,
+        "text" : "Okay, so"
+      },
+      {
+        "audio" : 3.6828125,
+        "kind" : "volatile",
+        "t" : 0.015851792,
+        "text" : "Okay, so what"
+      },
+      {
+        "audio" : 3.6828125,
+        "kind" : "volatile",
+        "t" : 0.0159555,
+        "text" : "Okay, so what'"
+      },
+      {
+        "audio" : 3.6828125,
+        "kind" : "volatile",
+        "t" : 0.01602575,
+        "text" : "Okay, so what's"
+      },
+      {
+        "audio" : 3.6828125,
+        "kind" : "volatile",
+        "t" : 0.016223208,
+        "text" : "Okay, so what's next"
+      },
+      {
+        "audio" : 3.6828125,
+        "kind" : "volatile",
+        "t" : 0.0214235,
+        "text" : "Okay, so what's next?"
+      },
+      {
+        "audio" : 3.6828125,
+        "kind" : "final",
+        "t" : 0.041138,
+        "text" : "Okay, so what's next?"
+      }
+    ],
+    "finishSeconds" : 0.047528375,
+    "setupSeconds" : 0.022233625,
+    "transcript" : "Okay, so what's next?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.631,
+      "file" : "wake\/negative-6-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 1.9103125,
+      "speech_start" : 0.0038125,
+      "text" : "Okay, so what's next?",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.631,
+        "kind" : "volatile",
+        "t" : 0.009588334,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 3.631,
+        "kind" : "volatile",
+        "t" : 0.009731625,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 3.631,
+        "kind" : "volatile",
+        "t" : 0.015175584,
+        "text" : "Okay, so"
+      },
+      {
+        "audio" : 3.631,
+        "kind" : "volatile",
+        "t" : 0.015267084,
+        "text" : "Okay, so what"
+      },
+      {
+        "audio" : 3.631,
+        "kind" : "volatile",
+        "t" : 0.015346625,
+        "text" : "Okay, so what'"
+      },
+      {
+        "audio" : 3.631,
+        "kind" : "volatile",
+        "t" : 0.015442459,
+        "text" : "Okay, so what's"
+      },
+      {
+        "audio" : 3.631,
+        "kind" : "volatile",
+        "t" : 0.015582959,
+        "text" : "Okay, so what's next"
+      },
+      {
+        "audio" : 3.631,
+        "kind" : "volatile",
+        "t" : 0.022303042,
+        "text" : "Okay, so what's next?"
+      },
+      {
+        "audio" : 3.631,
+        "kind" : "final",
+        "t" : 0.04159025,
+        "text" : "Okay, so what's next?"
+      }
+    ],
+    "finishSeconds" : 0.045195083,
+    "setupSeconds" : 0.021831042,
+    "transcript" : "Okay, so what's next?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.5598125,
+      "file" : "wake\/negative-6-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.6543125,
+      "speech_start" : 0.000125,
+      "text" : "Okay, so what's next?",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.5598125,
+        "kind" : "volatile",
+        "t" : 0.010481417,
+        "text" : "Okay"
+      },
+      {
+        "audio" : 3.5598125,
+        "kind" : "volatile",
+        "t" : 0.010747917,
+        "text" : "Okay,"
+      },
+      {
+        "audio" : 3.5598125,
+        "kind" : "volatile",
+        "t" : 0.011086792,
+        "text" : "Okay, so"
+      },
+      {
+        "audio" : 3.5598125,
+        "kind" : "volatile",
+        "t" : 0.016166709,
+        "text" : "Okay, so what"
+      },
+      {
+        "audio" : 3.5598125,
+        "kind" : "volatile",
+        "t" : 0.016260125,
+        "text" : "Okay, so what'"
+      },
+      {
+        "audio" : 3.5598125,
+        "kind" : "volatile",
+        "t" : 0.016315125,
+        "text" : "Okay, so what's"
+      },
+      {
+        "audio" : 3.5598125,
+        "kind" : "volatile",
+        "t" : 0.0164355,
+        "text" : "Okay, so what's next"
+      },
+      {
+        "audio" : 3.5598125,
+        "kind" : "volatile",
+        "t" : 0.021801125,
+        "text" : "Okay, so what's next?"
+      },
+      {
+        "audio" : 3.5598125,
+        "kind" : "final",
+        "t" : 0.041195667,
+        "text" : "Okay, so what's next?"
+      }
+    ],
+    "finishSeconds" : 0.044404584000000004,
+    "setupSeconds" : 0.024326292,
+    "transcript" : "Okay, so what's next?"
+  },
+  {
+    "clip" : {
+      "duration" : 3.46725,
+      "file" : "wake\/negative-7-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.770375,
+      "speech_start" : 0.0051875,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.46725,
+        "kind" : "volatile",
+        "t" : 0.013810833,
+        "text" : "I"
+      },
+      {
+        "audio" : 3.46725,
+        "kind" : "volatile",
+        "t" : 0.013923792,
+        "text" : "I need"
+      },
+      {
+        "audio" : 3.46725,
+        "kind" : "volatile",
+        "t" : 0.0140195,
+        "text" : "I need to"
+      },
+      {
+        "audio" : 3.46725,
+        "kind" : "volatile",
+        "t" : 0.014162292,
+        "text" : "I need to call"
+      },
+      {
+        "audio" : 3.46725,
+        "kind" : "volatile",
+        "t" : 0.019589417,
+        "text" : "I need to call Y"
+      },
+      {
+        "audio" : 3.46725,
+        "kind" : "volatile",
+        "t" : 0.019693875,
+        "text" : "I need to call Yok"
+      },
+      {
+        "audio" : 3.46725,
+        "kind" : "volatile",
+        "t" : 0.019841583,
+        "text" : "I need to call Yoko"
+      },
+      {
+        "audio" : 3.46725,
+        "kind" : "volatile",
+        "t" : 0.020186125,
+        "text" : "I need to call Yoko tomorrow"
+      },
+      {
+        "audio" : 3.46725,
+        "kind" : "volatile",
+        "t" : 0.025385958,
+        "text" : "I need to call Yoko tomorrow."
+      },
+      {
+        "audio" : 3.46725,
+        "kind" : "final",
+        "t" : 0.044891042,
+        "text" : "I need to call Yoko tomorrow."
+      }
+    ],
+    "finishSeconds" : 0.049764833,
+    "setupSeconds" : 0.026909167,
+    "transcript" : "I need to call Yoko tomorrow."
+  },
+  {
+    "clip" : {
+      "duration" : 3.5229375,
+      "file" : "wake\/negative-7-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.850625,
+      "speech_start" : 0.002125,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.5229375,
+        "kind" : "volatile",
+        "t" : 0.010451542,
+        "text" : "I"
+      },
+      {
+        "audio" : 3.5229375,
+        "kind" : "volatile",
+        "t" : 0.010542667,
+        "text" : "I need"
+      },
+      {
+        "audio" : 3.5229375,
+        "kind" : "volatile",
+        "t" : 0.010707958,
+        "text" : "I need to"
+      },
+      {
+        "audio" : 3.5229375,
+        "kind" : "volatile",
+        "t" : 0.010970417,
+        "text" : "I need to call"
+      },
+      {
+        "audio" : 3.5229375,
+        "kind" : "volatile",
+        "t" : 0.016230292,
+        "text" : "I need to call Y"
+      },
+      {
+        "audio" : 3.5229375,
+        "kind" : "volatile",
+        "t" : 0.016335,
+        "text" : "I need to call Yok"
+      },
+      {
+        "audio" : 3.5229375,
+        "kind" : "volatile",
+        "t" : 0.016428208,
+        "text" : "I need to call Yoko"
+      },
+      {
+        "audio" : 3.5229375,
+        "kind" : "volatile",
+        "t" : 0.016564333,
+        "text" : "I need to call Yoko tomorrow"
+      },
+      {
+        "audio" : 3.5229375,
+        "kind" : "volatile",
+        "t" : 0.022304042,
+        "text" : "I need to call Yoko tomorrow."
+      },
+      {
+        "audio" : 3.5229375,
+        "kind" : "final",
+        "t" : 0.042907667,
+        "text" : "I need to call Yoko tomorrow."
+      }
+    ],
+    "finishSeconds" : 0.04803225,
+    "setupSeconds" : 0.023866666,
+    "transcript" : "I need to call Yoko tomorrow."
+  },
+  {
+    "clip" : {
+      "duration" : 3.5890625,
+      "file" : "wake\/negative-7-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.8868125,
+      "speech_start" : 0.0043125,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.5890625,
+        "kind" : "volatile",
+        "t" : 0.010340084,
+        "text" : "I"
+      },
+      {
+        "audio" : 3.5890625,
+        "kind" : "volatile",
+        "t" : 0.010430917,
+        "text" : "I need"
+      },
+      {
+        "audio" : 3.5890625,
+        "kind" : "volatile",
+        "t" : 0.010730167,
+        "text" : "I need to"
+      },
+      {
+        "audio" : 3.5890625,
+        "kind" : "volatile",
+        "t" : 0.0110315,
+        "text" : "I need to call"
+      },
+      {
+        "audio" : 3.5890625,
+        "kind" : "volatile",
+        "t" : 0.016285584,
+        "text" : "I need to call Y"
+      },
+      {
+        "audio" : 3.5890625,
+        "kind" : "volatile",
+        "t" : 0.016475917,
+        "text" : "I need to call Yok"
+      },
+      {
+        "audio" : 3.5890625,
+        "kind" : "volatile",
+        "t" : 0.01653575,
+        "text" : "I need to call Yoko"
+      },
+      {
+        "audio" : 3.5890625,
+        "kind" : "volatile",
+        "t" : 0.016729542,
+        "text" : "I need to call Yoko tomorrow"
+      },
+      {
+        "audio" : 3.5890625,
+        "kind" : "volatile",
+        "t" : 0.02679875,
+        "text" : "I need to call Yoko tomorrow."
+      },
+      {
+        "audio" : 3.5890625,
+        "kind" : "final",
+        "t" : 0.047339334,
+        "text" : "I need to call Yoko tomorrow."
+      }
+    ],
+    "finishSeconds" : 0.049108583,
+    "setupSeconds" : 0.024941958,
+    "transcript" : "I need to call Yoko tomorrow."
+  },
+  {
+    "clip" : {
+      "duration" : 2.773,
+      "file" : "wake\/negative-7-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.4246875,
+      "speech_start" : 0.0025625,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.773,
+        "kind" : "volatile",
+        "t" : 0.009716583,
+        "text" : "I"
+      },
+      {
+        "audio" : 2.773,
+        "kind" : "volatile",
+        "t" : 0.009808083,
+        "text" : "I need"
+      },
+      {
+        "audio" : 2.773,
+        "kind" : "volatile",
+        "t" : 0.009860958,
+        "text" : "I need to"
+      },
+      {
+        "audio" : 2.773,
+        "kind" : "volatile",
+        "t" : 0.010021167,
+        "text" : "I need to call"
+      },
+      {
+        "audio" : 2.773,
+        "kind" : "volatile",
+        "t" : 0.01560725,
+        "text" : "I need to call Y"
+      },
+      {
+        "audio" : 2.773,
+        "kind" : "volatile",
+        "t" : 0.015690375,
+        "text" : "I need to call Yok"
+      },
+      {
+        "audio" : 2.773,
+        "kind" : "volatile",
+        "t" : 0.0157615,
+        "text" : "I need to call Yoko"
+      },
+      {
+        "audio" : 2.773,
+        "kind" : "volatile",
+        "t" : 0.0159985,
+        "text" : "I need to call Yoko tomorrow"
+      },
+      {
+        "audio" : 2.773,
+        "kind" : "volatile",
+        "t" : 0.020911833,
+        "text" : "I need to call Yoko tomorrow."
+      },
+      {
+        "audio" : 2.773,
+        "kind" : "final",
+        "t" : 0.039875833,
+        "text" : "I need to call Yoko tomorrow."
+      }
+    ],
+    "finishSeconds" : 0.043526458000000004,
+    "setupSeconds" : 0.025067458,
+    "transcript" : "I need to call Yoko tomorrow."
+  },
+  {
+    "clip" : {
+      "duration" : 2.8713125,
+      "file" : "wake\/negative-7-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.5361875,
+      "speech_start" : 0.0015,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 2.8713125,
+        "kind" : "volatile",
+        "t" : 0.009512167,
+        "text" : "I"
+      },
+      {
+        "audio" : 2.8713125,
+        "kind" : "volatile",
+        "t" : 0.00967375,
+        "text" : "I need"
+      },
+      {
+        "audio" : 2.8713125,
+        "kind" : "volatile",
+        "t" : 0.009781958,
+        "text" : "I need to"
+      },
+      {
+        "audio" : 2.8713125,
+        "kind" : "volatile",
+        "t" : 0.009908458,
+        "text" : "I need to call"
+      },
+      {
+        "audio" : 2.8713125,
+        "kind" : "volatile",
+        "t" : 0.010082,
+        "text" : "I need to call you"
+      },
+      {
+        "audio" : 2.8713125,
+        "kind" : "volatile",
+        "t" : 0.014936833,
+        "text" : "I need to call youok"
+      },
+      {
+        "audio" : 2.8713125,
+        "kind" : "volatile",
+        "t" : 0.015081083,
+        "text" : "I need to call youoko"
+      },
+      {
+        "audio" : 2.8713125,
+        "kind" : "volatile",
+        "t" : 0.015197792,
+        "text" : "I need to call youoko tomorrow"
+      },
+      {
+        "audio" : 2.8713125,
+        "kind" : "volatile",
+        "t" : 0.020686875,
+        "text" : "I need to call youoko tomorrow."
+      },
+      {
+        "audio" : 2.8713125,
+        "kind" : "final",
+        "t" : 0.039712958,
+        "text" : "I need to call Yoko tomorrow."
+      }
+    ],
+    "finishSeconds" : 0.04462575,
+    "setupSeconds" : 0.024435333,
+    "transcript" : "I need to call Yoko tomorrow."
+  },
+  {
+    "clip" : {
+      "duration" : 3.5264375,
+      "file" : "wake\/negative-7-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.8705625,
+      "speech_start" : 0.001875,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.5264375,
+        "kind" : "volatile",
+        "t" : 0.010469,
+        "text" : "I"
+      },
+      {
+        "audio" : 3.5264375,
+        "kind" : "volatile",
+        "t" : 0.010563959,
+        "text" : "I need"
+      },
+      {
+        "audio" : 3.5264375,
+        "kind" : "volatile",
+        "t" : 0.010688167,
+        "text" : "I need to"
+      },
+      {
+        "audio" : 3.5264375,
+        "kind" : "volatile",
+        "t" : 0.010801542,
+        "text" : "I need to call"
+      },
+      {
+        "audio" : 3.5264375,
+        "kind" : "volatile",
+        "t" : 0.016371959,
+        "text" : "I need to call Y"
+      },
+      {
+        "audio" : 3.5264375,
+        "kind" : "volatile",
+        "t" : 0.016473875,
+        "text" : "I need to call Yok"
+      },
+      {
+        "audio" : 3.5264375,
+        "kind" : "volatile",
+        "t" : 0.016544667,
+        "text" : "I need to call Yoko"
+      },
+      {
+        "audio" : 3.5264375,
+        "kind" : "volatile",
+        "t" : 0.016873042,
+        "text" : "I need to call Yoko tomorrow"
+      },
+      {
+        "audio" : 3.5264375,
+        "kind" : "volatile",
+        "t" : 0.022340625,
+        "text" : "I need to call Yoko tomorrow."
+      },
+      {
+        "audio" : 3.5264375,
+        "kind" : "final",
+        "t" : 0.040836209,
+        "text" : "need to call Yoko tomorrow."
+      }
+    ],
+    "finishSeconds" : 0.04490175,
+    "setupSeconds" : 0.023789417,
+    "transcript" : "need to call Yoko tomorrow."
+  },
+  {
+    "clip" : {
+      "duration" : 3.7125,
+      "file" : "wake\/negative-7-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 2.0216875,
+      "speech_start" : 0.00275,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.7125,
+        "kind" : "volatile",
+        "t" : 0.010132084,
+        "text" : "I"
+      },
+      {
+        "audio" : 3.7125,
+        "kind" : "volatile",
+        "t" : 0.010258459,
+        "text" : "I need"
+      },
+      {
+        "audio" : 3.7125,
+        "kind" : "volatile",
+        "t" : 0.010515459,
+        "text" : "I need to"
+      },
+      {
+        "audio" : 3.7125,
+        "kind" : "volatile",
+        "t" : 0.010748084,
+        "text" : "I need to call"
+      },
+      {
+        "audio" : 3.7125,
+        "kind" : "volatile",
+        "t" : 0.016092709,
+        "text" : "I need to call Y"
+      },
+      {
+        "audio" : 3.7125,
+        "kind" : "volatile",
+        "t" : 0.016190584,
+        "text" : "I need to call Yok"
+      },
+      {
+        "audio" : 3.7125,
+        "kind" : "volatile",
+        "t" : 0.016351125,
+        "text" : "I need to call Yoko"
+      },
+      {
+        "audio" : 3.7125,
+        "kind" : "volatile",
+        "t" : 0.01658875,
+        "text" : "I need to call Yoko tomorrow"
+      },
+      {
+        "audio" : 3.7125,
+        "kind" : "volatile",
+        "t" : 0.027461667,
+        "text" : "I need to call Yoko tomorrow."
+      },
+      {
+        "audio" : 3.7125,
+        "kind" : "final",
+        "t" : 0.047690834,
+        "text" : "I need to call Yoko tomorrow."
+      }
+    ],
+    "finishSeconds" : 0.051609375000000006,
+    "setupSeconds" : 0.02408075,
+    "transcript" : "I need to call Yoko tomorrow."
+  },
+  {
+    "clip" : {
+      "duration" : 3.91825,
+      "file" : "wake\/negative-7-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.9888125,
+      "speech_start" : 0.000125,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 3.91825,
+        "kind" : "volatile",
+        "t" : 0.009102083,
+        "text" : "I"
+      },
+      {
+        "audio" : 3.91825,
+        "kind" : "volatile",
+        "t" : 0.009326791,
+        "text" : "I need"
+      },
+      {
+        "audio" : 3.91825,
+        "kind" : "volatile",
+        "t" : 0.00953925,
+        "text" : "I need to"
+      },
+      {
+        "audio" : 3.91825,
+        "kind" : "volatile",
+        "t" : 0.014797083,
+        "text" : "I need to call"
+      },
+      {
+        "audio" : 3.91825,
+        "kind" : "volatile",
+        "t" : 0.014997708,
+        "text" : "I need to call Y"
+      },
+      {
+        "audio" : 3.91825,
+        "kind" : "volatile",
+        "t" : 0.015139875,
+        "text" : "I need to call Yok"
+      },
+      {
+        "audio" : 3.91825,
+        "kind" : "volatile",
+        "t" : 0.015212625,
+        "text" : "I need to call Yoko"
+      },
+      {
+        "audio" : 3.91825,
+        "kind" : "volatile",
+        "t" : 0.020579208,
+        "text" : "I need to call Yoko tomorrow"
+      },
+      {
+        "audio" : 3.91825,
+        "kind" : "volatile",
+        "t" : 0.026051458,
+        "text" : "I need to call Yoko tomorrow."
+      },
+      {
+        "audio" : 3.91825,
+        "kind" : "final",
+        "t" : 0.044753,
+        "text" : "I need to call Yoko tomorrow."
+      }
+    ],
+    "finishSeconds" : 0.048474,
+    "setupSeconds" : 0.021875,
+    "transcript" : "I need to call Yoko tomorrow."
+  }
+]

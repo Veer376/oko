@@ -1,0 +1,80 @@
+ok    412 ms  SEND (want SEND)  Play some music.
+ok    312 ms  SEND (want SEND)  play some music
+ok    318 ms  WAIT (want WAIT)  Play some music by
+ok    320 ms  WAIT (want WAIT)  play some music by
+ok    339 ms  WAIT (want WAIT)  I've got a couple of things to ask you.
+ok    321 ms  WAIT (want WAIT)  i've got a couple of things to ask you
+ok    312 ms  WAIT (want WAIT)  Okay, three things.
+ok    314 ms  WAIT (want WAIT)  okay three things
+XX    332 ms  SEND (want WAIT)  First, open my mail.
+XX    314 ms  SEND (want WAIT)  first open my mail
+ok    313 ms  SEND (want SEND)  Forget it.
+ok    316 ms  SEND (want SEND)  forget it
+ok    296 ms  SEND (want SEND)  That's it.
+ok    325 ms  SEND (want SEND)  that's it
+ok    312 ms  WAIT (want WAIT)  Delete the
+XX    312 ms  SEND (want WAIT)  delete the
+ok    310 ms  WAIT (want WAIT)  Move this file to the
+ok    286 ms  WAIT (want WAIT)  move this file to the
+ok    323 ms  SEND (want SEND)  Move this file to the desktop
+ok    311 ms  SEND (want SEND)  move this file to the desktop
+ok    319 ms  WAIT (want WAIT)  Schedule a call with Ankit on
+XX    331 ms  SEND (want WAIT)  schedule a call with ankit on
+ok    323 ms  SEND (want SEND)  Schedule a call with Ankit on Thursday
+ok    318 ms  SEND (want SEND)  schedule a call with ankit on thursday
+XX    329 ms  SEND (want WAIT)  The code is four seven two
+XX    338 ms  SEND (want WAIT)  the code is four seven two
+ok    319 ms  SEND (want SEND)  Wake me up at seven
+ok    316 ms  SEND (want SEND)  wake me up at seven
+ok    307 ms  WAIT (want WAIT)  Wake me up at
+ok    304 ms  WAIT (want WAIT)  wake me up at
+ok    318 ms  WAIT (want WAIT)  Is this good enough or should I
+ok    321 ms  WAIT (want WAIT)  is this good enough or should i
+ok    322 ms  SEND (want SEND)  Is this good enough or should I redo it
+ok    335 ms  SEND (want SEND)  is this good enough or should i redo it
+ok    281 ms  WAIT (want WAIT)  Hmm, let me see.
+ok    313 ms  WAIT (want WAIT)  hmm let me see
+ok    319 ms  WAIT (want WAIT)  So here's my question.
+ok    325 ms  WAIT (want WAIT)  so here's my question
+ok    325 ms  SEND (want SEND)  What's this
+ok    314 ms  SEND (want SEND)  what's this
+ok    322 ms  SEND (want SEND)  Help
+ok    334 ms  SEND (want SEND)  help
+ok    337 ms  WAIT (want WAIT)  I was wondering if you could
+ok    320 ms  WAIT (want WAIT)  i was wondering if you could
+ok    321 ms  WAIT (want WAIT)  Can you make this shorter and
+ok    311 ms  WAIT (want WAIT)  can you make this shorter and
+ok    301 ms  SEND (want SEND)  Can you make this shorter and more formal
+ok    319 ms  SEND (want SEND)  can you make this shorter and more formal
+ok    311 ms  SEND (want SEND)  Okay I just pasted the error, it says module not found, what do I do
+ok    322 ms  SEND (want SEND)  okay i just pasted the error it says module not found what do i do
+ok    380 ms  WAIT (want WAIT)  Okay I just pasted the error, it says module not found, and when I run
+ok    345 ms  WAIT (want WAIT)  okay i just pasted the error it says module not found and when i run i
+ok    317 ms  WAIT (want WAIT)  Check my last email from
+ok    367 ms  WAIT (want WAIT)  check my last email from
+ok    303 ms  SEND (want SEND)  Check my last email from Sarah
+ok    327 ms  SEND (want SEND)  check my last email from sarah
+ok    323 ms  SEND (want SEND)  Write it in Hindi
+ok    338 ms  SEND (want SEND)  write it in hindi
+ok    321 ms  WAIT (want WAIT)  Wait, actually
+ok    281 ms  WAIT (want WAIT)  wait actually
+ok    318 ms  WAIT (want WAIT)  Uh
+ok    321 ms  WAIT (want WAIT)  uh
+ok    305 ms  SEND (want SEND)  Yeah, go ahead.
+ok    324 ms  SEND (want SEND)  yeah go ahead
+ok    333 ms  WAIT (want WAIT)  Reply to him saying I'll be there by eight but
+ok    325 ms  WAIT (want WAIT)  reply to him saying i'll be there by eight but
+ok    332 ms  SEND (want SEND)  Reply to him saying I'll be there by eight but might be a bit late
+ok    329 ms  SEND (want SEND)  reply to him saying i'll be there by eight but might be a bit late
+ok    338 ms  SEND (want SEND)  Tell me a joke
+ok    320 ms  SEND (want SEND)  tell me a joke
+ok    340 ms  WAIT (want WAIT)  Before you do that
+ok    327 ms  WAIT (want WAIT)  before you do that
+ok    333 ms  SEND (want SEND)  Add milk, eggs and bread to my list
+ok    302 ms  SEND (want SEND)  add milk eggs and bread to my list
+ok    333 ms  WAIT (want WAIT)  Add milk, eggs and
+ok    331 ms  WAIT (want WAIT)  add milk eggs and
+XX    383 ms  WAIT (want SEND)  I've been using this app for a week and the battery drains really fast
+ok    381 ms  SEND (want SEND)  i've been using this app for a week and the battery drains really fast
+ok    385 ms  WAIT (want WAIT)  I've been using this app for a week and the battery drains really fast
+ok    345 ms  WAIT (want WAIT)  i've been using this app for a week and the battery drains really fast

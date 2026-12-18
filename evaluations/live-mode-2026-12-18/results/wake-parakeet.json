@@ -1,0 +1,4579 @@
+[
+  {
+    "clip" : {
+      "duration" : 3.40925,
+      "file" : "wake\/positive-0-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.712875,
+      "speech_start" : 0.0256875,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Samantha",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.010232959,
+        "text" : "what"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : 0.007873333,
+        "text" : "what time"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : 0.021261458,
+        "text" : "what time is"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : 0.032947875,
+        "text" : "what time is it"
+      },
+      {
+        "audio" : 3.2,
+        "kind" : "eou",
+        "t" : 0.277867333,
+        "text" : "what time is it"
+      }
+    ],
+    "finishSeconds" : 0.013287209000000022,
+    "setupSeconds" : 0.0001785,
+    "transcript" : "what time is it"
+  },
+  {
+    "clip" : {
+      "duration" : 3.4833125,
+      "file" : "wake\/positive-0-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.8015,
+      "speech_start" : 0.0246875,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Daniel",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.300389792,
+        "text" : "what"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.292289125,
+        "text" : "what time"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.276133042,
+        "text" : "what time is"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.267741958,
+        "text" : "what time is it"
+      },
+      {
+        "audio" : 2,
+        "kind" : "eou",
+        "t" : -0.235721542,
+        "text" : "what time is it"
+      }
+    ],
+    "finishSeconds" : 0.007522750000000009,
+    "setupSeconds" : 0.000375333,
+    "transcript" : "what time is it"
+  },
+  {
+    "clip" : {
+      "duration" : 3.4910625,
+      "file" : "wake\/positive-0-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.7515625,
+      "speech_start" : 0.01125,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Rishi",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.392198708,
+        "text" : "here"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.374334375,
+        "text" : "here or go"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.328057667,
+        "text" : "here or go what"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.320003125,
+        "text" : "here or go what time"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.296211375,
+        "text" : "here or go what time is"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : -0.288134208,
+        "text" : "here or go what time is it"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "eou",
+        "t" : -0.254237417,
+        "text" : "here or go what time is it"
+      }
+    ],
+    "finishSeconds" : 0.007715875000000011,
+    "setupSeconds" : 4.9584e-05,
+    "transcript" : "here or go what time is it"
+  },
+  {
+    "clip" : {
+      "duration" : 2.7831875,
+      "file" : "wake\/positive-0-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.4345625,
+      "speech_start" : 0.0413125,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Aman",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.397335291,
+        "text" : "here"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.374032708,
+        "text" : "here or"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.366039833,
+        "text" : "here or go"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.33184975,
+        "text" : "here or go what"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.324060833,
+        "text" : "here or go what time"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.316069791,
+        "text" : "here or go what time is"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.308243041,
+        "text" : "here or go what time is it"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "eou",
+        "t" : -0.266451666,
+        "text" : "here or go what time is it"
+      }
+    ],
+    "finishSeconds" : 0.007674333000000005,
+    "setupSeconds" : 4.7041e-05,
+    "transcript" : "here or go what time is it"
+  },
+  {
+    "clip" : {
+      "duration" : 2.94875,
+      "file" : "wake\/positive-0-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.5978125,
+      "speech_start" : 0.02125,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Tara",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.368726,
+        "text" : "hi"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.344459,
+        "text" : "hi go"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.327962667,
+        "text" : "hi go what"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.319926542,
+        "text" : "hi go what time"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.310643417,
+        "text" : "hi go what time is"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.302456542,
+        "text" : "hi go what time is it"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "eou",
+        "t" : -0.284306458,
+        "text" : "hi go what time is it"
+      }
+    ],
+    "finishSeconds" : 0.008412417000000005,
+    "setupSeconds" : 4.4417e-05,
+    "transcript" : "hi go what time is it"
+  },
+  {
+    "clip" : {
+      "duration" : 3.603375,
+      "file" : "wake\/positive-0-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.9120625,
+      "speech_start" : 0.02275,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Karen",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.292863584,
+        "text" : "what"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.283259459,
+        "text" : "what time"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.274036417,
+        "text" : "what time is"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.23248775,
+        "text" : "what time is it"
+      }
+    ],
+    "finishSeconds" : 0.02143375,
+    "setupSeconds" : 5.15e-05,
+    "transcript" : "what time is it"
+  },
+  {
+    "clip" : {
+      "duration" : 3.6773125,
+      "file" : "wake\/positive-0-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 1.9571875,
+      "speech_start" : 0.021125,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Tessa",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : 0.015504375,
+        "text" : "what"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : 0.033405833,
+        "text" : "what time"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : 0.050976708,
+        "text" : "what time is"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : 0.067232208,
+        "text" : "what time is it"
+      },
+      {
+        "audio" : 2.2,
+        "kind" : "eou",
+        "t" : 0.117339708,
+        "text" : "what time is it"
+      }
+    ],
+    "finishSeconds" : 0.009427416999999993,
+    "setupSeconds" : 5.5917e-05,
+    "transcript" : "what time is it"
+  },
+  {
+    "clip" : {
+      "duration" : 3.663875,
+      "file" : "wake\/positive-0-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.756625,
+      "speech_start" : 0.0008125,
+      "text" : "Hey Oko, what time is it?",
+      "voice" : "Reed",
+      "wake" : "positive"
+    },
+    "events" : [
+
+    ],
+    "finishSeconds" : 0.008281417000000006,
+    "setupSeconds" : 5.4084e-05,
+    "transcript" : ""
+  },
+  {
+    "clip" : {
+      "duration" : 2.3875625,
+      "file" : "wake\/positive-1-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 0.6908125,
+      "speech_start" : 0.025375,
+      "text" : "Hey Oko.",
+      "voice" : "Samantha",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.359172208,
+        "text" : "they all"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.334913417,
+        "text" : "they all go"
+      }
+    ],
+    "finishSeconds" : 0.008804209000000007,
+    "setupSeconds" : 4.75e-05,
+    "transcript" : "they all go"
+  },
+  {
+    "clip" : {
+      "duration" : 2.327125,
+      "file" : "wake\/positive-1-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 0.6601875,
+      "speech_start" : 0.0295,
+      "text" : "Hey Oko.",
+      "voice" : "Daniel",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.372774542,
+        "text" : "hay"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.354198834,
+        "text" : "hayok"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.345106709,
+        "text" : "hayoko"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "eou",
+        "t" : -0.327510209,
+        "text" : "hayoko"
+      }
+    ],
+    "finishSeconds" : 0.009099165999999992,
+    "setupSeconds" : 5.0333e-05,
+    "transcript" : "hayoko"
+  },
+  {
+    "clip" : {
+      "duration" : 2.3185,
+      "file" : "wake\/positive-1-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 0.615125,
+      "speech_start" : 0.01125,
+      "text" : "Hey Oko.",
+      "voice" : "Rishi",
+      "wake" : "positive"
+    },
+    "events" : [
+
+    ],
+    "finishSeconds" : 0.009847834,
+    "setupSeconds" : 4.6166e-05,
+    "transcript" : ""
+  },
+  {
+    "clip" : {
+      "duration" : 1.90375,
+      "file" : "wake\/positive-1-aman.wav",
+      "set" : "wake",
+      "speech_end" : 0.53725,
+      "speech_start" : 0.0293125,
+      "text" : "Hey Oko.",
+      "voice" : "Aman",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 0.6000000000000001,
+        "kind" : "partial",
+        "t" : -0.378989792,
+        "text" : "here"
+      },
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : -0.345598209,
+        "text" : "here or go"
+      },
+      {
+        "audio" : 1,
+        "kind" : "eou",
+        "t" : -0.325660625,
+        "text" : "here or go"
+      }
+    ],
+    "finishSeconds" : 0.009868832999999994,
+    "setupSeconds" : 5.0625e-05,
+    "transcript" : "here or go"
+  },
+  {
+    "clip" : {
+      "duration" : 1.997875,
+      "file" : "wake\/positive-1-tara.wav",
+      "set" : "wake",
+      "speech_end" : 0.6538125,
+      "speech_start" : 0.022125,
+      "text" : "Hey Oko.",
+      "voice" : "Tara",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : -0.323475541,
+        "text" : "he"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.312218875,
+        "text" : "hell"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.289985666,
+        "text" : "hell cool"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "eou",
+        "t" : -0.256860041,
+        "text" : "hell cool"
+      }
+    ],
+    "finishSeconds" : 0.014690082999999993,
+    "setupSeconds" : 5.1209e-05,
+    "transcript" : "hell cool"
+  },
+  {
+    "clip" : {
+      "duration" : 2.361125,
+      "file" : "wake\/positive-1-karen.wav",
+      "set" : "wake",
+      "speech_end" : 0.7073125,
+      "speech_start" : 0.02275,
+      "text" : "Hey Oko.",
+      "voice" : "Karen",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : -0.341882166,
+        "text" : "you're"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.33141025,
+        "text" : "you're wel"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.318064041,
+        "text" : "you're welcome"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "eou",
+        "t" : -0.286629958,
+        "text" : "you're welcome"
+      }
+    ],
+    "finishSeconds" : 0.010406417000000001,
+    "setupSeconds" : 4.9542e-05,
+    "transcript" : "you're welcome"
+  },
+  {
+    "clip" : {
+      "duration" : 2.4118125,
+      "file" : "wake\/positive-1-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 0.717875,
+      "speech_start" : 0.021125,
+      "text" : "Hey Oko.",
+      "voice" : "Tessa",
+      "wake" : "positive"
+    },
+    "events" : [
+
+    ],
+    "finishSeconds" : 0.010884249999999998,
+    "setupSeconds" : 4.8458e-05,
+    "transcript" : ""
+  },
+  {
+    "clip" : {
+      "duration" : 2.6348125,
+      "file" : "wake\/positive-1-reed.wav",
+      "set" : "wake",
+      "speech_end" : 0.696,
+      "speech_start" : 0.0008125,
+      "text" : "Hey Oko.",
+      "voice" : "Reed",
+      "wake" : "positive"
+    },
+    "events" : [
+
+    ],
+    "finishSeconds" : 0.009733417000000008,
+    "setupSeconds" : 6.0375e-05,
+    "transcript" : ""
+  },
+  {
+    "clip" : {
+      "duration" : 3.72275,
+      "file" : "wake\/positive-2-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 2.019375,
+      "speech_start" : 0.0256875,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Samantha",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.256198708,
+        "text" : "op"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.245294416,
+        "text" : "open"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.235307708,
+        "text" : "open my"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.192511166,
+        "text" : "open my cale"
+      },
+      {
+        "audio" : 2,
+        "kind" : "partial",
+        "t" : -0.181738625,
+        "text" : "open my calendar"
+      }
+    ],
+    "finishSeconds" : 0.010131250000000001,
+    "setupSeconds" : 4.6666e-05,
+    "transcript" : "open my calendar"
+  },
+  {
+    "clip" : {
+      "duration" : 3.645875,
+      "file" : "wake\/positive-2-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 2.0050625,
+      "speech_start" : 0.0246875,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Daniel",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.262771666,
+        "text" : "op"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.248003,
+        "text" : "open"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.223162125,
+        "text" : "open my"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.14789475,
+        "text" : "open my calend"
+      },
+      {
+        "audio" : 2,
+        "kind" : "partial",
+        "t" : -0.138510083,
+        "text" : "open my calendar"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "eou",
+        "t" : -0.102387041,
+        "text" : "open my calendar"
+      }
+    ],
+    "finishSeconds" : 0.008054625000000003,
+    "setupSeconds" : 4.5584e-05,
+    "transcript" : "open my calendar"
+  },
+  {
+    "clip" : {
+      "duration" : 3.82775,
+      "file" : "wake\/positive-2-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 2.1084375,
+      "speech_start" : 0.01125,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Rishi",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.378545917,
+        "text" : "here"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.3588355,
+        "text" : "here or go"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.298895334,
+        "text" : "here or go op"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.289953042,
+        "text" : "here or go open"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.279772,
+        "text" : "here or go open my"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.227659875,
+        "text" : "here or go open my cale"
+      },
+      {
+        "audio" : 2,
+        "kind" : "partial",
+        "t" : -0.216415125,
+        "text" : "here or go open my calend"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "partial",
+        "t" : -0.207870084,
+        "text" : "here or go open my calendar"
+      },
+      {
+        "audio" : 2.6,
+        "kind" : "eou",
+        "t" : -0.147840584,
+        "text" : "here or go open my calendar"
+      }
+    ],
+    "finishSeconds" : 0.011275291,
+    "setupSeconds" : 4.9708e-05,
+    "transcript" : "here or go open my calendar"
+  },
+  {
+    "clip" : {
+      "duration" : 2.9965,
+      "file" : "wake\/positive-2-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.6245625,
+      "speech_start" : 0.0375,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Aman",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.313659291,
+        "text" : "op"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.302498,
+        "text" : "open"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.29434625,
+        "text" : "open my"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.2674045,
+        "text" : "open my cale"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.259060708,
+        "text" : "open my calendar"
+      },
+      {
+        "audio" : 2,
+        "kind" : "eou",
+        "t" : -0.217069541,
+        "text" : "open my calendar"
+      }
+    ],
+    "finishSeconds" : 0.008106165999999998,
+    "setupSeconds" : 5.5458e-05,
+    "transcript" : "open my calendar"
+  },
+  {
+    "clip" : {
+      "duration" : 3.1439375,
+      "file" : "wake\/positive-2-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.7913125,
+      "speech_start" : 0.024,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Tara",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.309172583,
+        "text" : "op"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.301065667,
+        "text" : "open"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.285401417,
+        "text" : "open my"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.269608083,
+        "text" : "open my cale"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : -0.261618458,
+        "text" : "open my calend"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.24586025,
+        "text" : "open my calendar"
+      },
+      {
+        "audio" : 2.7,
+        "kind" : "eou",
+        "t" : -0.1725055,
+        "text" : "open my calendar"
+      }
+    ],
+    "finishSeconds" : 0.007842833000000007,
+    "setupSeconds" : 6.4792e-05,
+    "transcript" : "open my calendar"
+  },
+  {
+    "clip" : {
+      "duration" : 3.615,
+      "file" : "wake\/positive-2-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.963625,
+      "speech_start" : 0.02275,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Karen",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.326700333,
+        "text" : "op"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.318155333,
+        "text" : "open"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.309902167,
+        "text" : "open my"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.265195542,
+        "text" : "open my cale"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.256671792,
+        "text" : "open my calendar"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "eou",
+        "t" : -0.240045042,
+        "text" : "open my calendar"
+      }
+    ],
+    "finishSeconds" : 0.008664749999999999,
+    "setupSeconds" : 5.1166e-05,
+    "transcript" : "open my calendar"
+  },
+  {
+    "clip" : {
+      "duration" : 3.82825,
+      "file" : "wake\/positive-2-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 2.1240625,
+      "speech_start" : 0.021125,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Tessa",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.3195435,
+        "text" : "ar"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.309648334,
+        "text" : "arc"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.26300125,
+        "text" : "arc op"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.252973542,
+        "text" : "arc open"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.24266025,
+        "text" : "arc open my"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "partial",
+        "t" : -0.187665125,
+        "text" : "arc open my calend"
+      },
+      {
+        "audio" : 2.2,
+        "kind" : "partial",
+        "t" : -0.173634167,
+        "text" : "arc open my calendar"
+      }
+    ],
+    "finishSeconds" : 0.011803792,
+    "setupSeconds" : 5.1041e-05,
+    "transcript" : "arc open my calendar"
+  },
+  {
+    "clip" : {
+      "duration" : 3.9298125,
+      "file" : "wake\/positive-2-reed.wav",
+      "set" : "wake",
+      "speech_end" : 2.021625,
+      "speech_start" : 0.0008125,
+      "text" : "Hey Oko, open my calendar.",
+      "voice" : "Reed",
+      "wake" : "positive"
+    },
+    "events" : [
+
+    ],
+    "finishSeconds" : 0.011019166999999996,
+    "setupSeconds" : 5.1834e-05,
+    "transcript" : ""
+  },
+  {
+    "clip" : {
+      "duration" : 3.8345625,
+      "file" : "wake\/positive-3-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 2.12225,
+      "speech_start" : 0.0214375,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Samantha",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.314118458,
+        "text" : "hey"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.264532333,
+        "text" : "hey i'll go"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.18465575,
+        "text" : "hey i'll go read"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.135605792,
+        "text" : "hey i'll go read this"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "partial",
+        "t" : -0.083639125,
+        "text" : "hey i'll go read this page"
+      },
+      {
+        "audio" : 3.8345624999999997,
+        "kind" : "eou",
+        "t" : 0.281917542,
+        "text" : "hey i'll go read this page"
+      }
+    ],
+    "finishSeconds" : 0.017464124999999997,
+    "setupSeconds" : 5.325e-05,
+    "transcript" : "hey i'll go read this page"
+  },
+  {
+    "clip" : {
+      "duration" : 4.03575,
+      "file" : "wake\/positive-3-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 2.331875,
+      "speech_start" : 0.0411875,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Daniel",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.093101584,
+        "text" : "read"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.057245834,
+        "text" : "read this"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : 0.0066295,
+        "text" : "read this page"
+      },
+      {
+        "audio" : 2.6,
+        "kind" : "eou",
+        "t" : 0.042475916,
+        "text" : "read this page"
+      }
+    ],
+    "finishSeconds" : 0.015370875000000006,
+    "setupSeconds" : 5.775e-05,
+    "transcript" : "read this page"
+  },
+  {
+    "clip" : {
+      "duration" : 3.7310625,
+      "file" : "wake\/positive-3-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 2.0350625,
+      "speech_start" : 0.0285625,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Rishi",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.212862709,
+        "text" : "ok"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.201810959,
+        "text" : "ok read"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : -0.179891625,
+        "text" : "ok read this"
+      },
+      {
+        "audio" : 2,
+        "kind" : "partial",
+        "t" : -0.147559,
+        "text" : "ok read this page"
+      },
+      {
+        "audio" : 2.9,
+        "kind" : "eou",
+        "t" : -0.021826792,
+        "text" : "ok read this page"
+      }
+    ],
+    "finishSeconds" : 0.011391249999999992,
+    "setupSeconds" : 6.45e-05,
+    "transcript" : "ok read this page"
+  },
+  {
+    "clip" : {
+      "duration" : 3.193875,
+      "file" : "wake\/positive-3-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.859625,
+      "speech_start" : 0.020375,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Aman",
+      "wake" : "positive"
+    },
+    "events" : [
+
+    ],
+    "finishSeconds" : 0.009943374999999999,
+    "setupSeconds" : 5.0042e-05,
+    "transcript" : ""
+  },
+  {
+    "clip" : {
+      "duration" : 3.2726875,
+      "file" : "wake\/positive-3-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.9305625,
+      "speech_start" : 0.0161875,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Tara",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.353422667,
+        "text" : "hey"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.320792417,
+        "text" : "hey ok"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.261151667,
+        "text" : "hey oko"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.228319042,
+        "text" : "hey oko read"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.173135834,
+        "text" : "hey oko read this"
+      },
+      {
+        "audio" : 2,
+        "kind" : "partial",
+        "t" : -0.162276542,
+        "text" : "hey oko read this page"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "eou",
+        "t" : -0.129123292,
+        "text" : "hey oko read this page"
+      }
+    ],
+    "finishSeconds" : 0.010403916999999999,
+    "setupSeconds" : 5.4542e-05,
+    "transcript" : "hey oko read this page"
+  },
+  {
+    "clip" : {
+      "duration" : 3.973875,
+      "file" : "wake\/positive-3-karen.wav",
+      "set" : "wake",
+      "speech_end" : 2.299,
+      "speech_start" : 0.03125,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Karen",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.253132583,
+        "text" : "wel"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.236431416,
+        "text" : "welcome"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.107611583,
+        "text" : "welcome read"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.07144325,
+        "text" : "welcome read this"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : 0.010122292,
+        "text" : "welcome read this page"
+      },
+      {
+        "audio" : 3.8,
+        "kind" : "eou",
+        "t" : 0.309412125,
+        "text" : "welcome read this page"
+      }
+    ],
+    "finishSeconds" : 0.017109125000000003,
+    "setupSeconds" : 5.0542e-05,
+    "transcript" : "welcome read this page"
+  },
+  {
+    "clip" : {
+      "duration" : 4.0604375,
+      "file" : "wake\/positive-3-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 2.34825,
+      "speech_start" : 0.021125,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Tessa",
+      "wake" : "positive"
+    },
+    "events" : [
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.218566416,
+        "text" : "hey"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.145867541,
+        "text" : "hey ok"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.121816541,
+        "text" : "hey ok read"
+      },
+      {
+        "audio" : 2,
+        "kind" : "partial",
+        "t" : -0.099127458,
+        "text" : "hey ok read this"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : -0.046379916,
+        "text" : "hey ok read this page"
+      },
+      {
+        "audio" : 4,
+        "kind" : "eou",
+        "t" : 0.182569709,
+        "text" : "hey ok read this page"
+      }
+    ],
+    "finishSeconds" : 0.009692124999999996,
+    "setupSeconds" : 5.9917e-05,
+    "transcript" : "hey ok read this page"
+  },
+  {
+    "clip" : {
+      "duration" : 3.987625,
+      "file" : "wake\/positive-3-reed.wav",
+      "set" : "wake",
+      "speech_end" : 2.058125,
+      "speech_start" : 0.0008125,
+      "text" : "Hey, Oko, read this page.",
+      "voice" : "Reed",
+      "wake" : "positive"
+    },
+    "events" : [
+
+    ],
+    "finishSeconds" : 0.010220083999999997,
+    "setupSeconds" : 5.2e-05,
+    "transcript" : ""
+  },
+  {
+    "clip" : {
+      "duration" : 3.8345625,
+      "file" : "wake\/negative-0-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 2.137625,
+      "speech_start" : 0.0214375,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : -0.346393083,
+        "text" : "hey"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.312193167,
+        "text" : "hey ok"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.208323458,
+        "text" : "hey ok what time"
+      },
+      {
+        "audio" : 2,
+        "kind" : "partial",
+        "t" : -0.189173875,
+        "text" : "hey ok what time is"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "partial",
+        "t" : -0.179001458,
+        "text" : "hey ok what time is it"
+      },
+      {
+        "audio" : 3.5,
+        "kind" : "eou",
+        "t" : 0.005511542,
+        "text" : "hey ok what time is it"
+      }
+    ],
+    "finishSeconds" : 0.009602332999999998,
+    "setupSeconds" : 4.9667e-05,
+    "transcript" : "hey ok what time is it"
+  },
+  {
+    "clip" : {
+      "duration" : 4.0821875,
+      "file" : "wake\/negative-0-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 2.4003125,
+      "speech_start" : 0.0411875,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.31959375,
+        "text" : "hey ok"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.21335925,
+        "text" : "hey ok what"
+      },
+      {
+        "audio" : 2,
+        "kind" : "partial",
+        "t" : -0.203794084,
+        "text" : "hey ok what time"
+      },
+      {
+        "audio" : 2.2,
+        "kind" : "partial",
+        "t" : -0.181365459,
+        "text" : "hey ok what time is"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : -0.171661292,
+        "text" : "hey ok what time is it"
+      },
+      {
+        "audio" : 2.8,
+        "kind" : "eou",
+        "t" : -0.101460167,
+        "text" : "hey ok what time is it"
+      }
+    ],
+    "finishSeconds" : 0.009363500000000004,
+    "setupSeconds" : 5.4833e-05,
+    "transcript" : "hey ok what time is it"
+  },
+  {
+    "clip" : {
+      "duration" : 3.7775,
+      "file" : "wake\/negative-0-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 2.0419375,
+      "speech_start" : 0.0285625,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.310764583,
+        "text" : "ok"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.271391166,
+        "text" : "ok what"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : -0.229900125,
+        "text" : "ok what time"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.21091625,
+        "text" : "ok what time is"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "partial",
+        "t" : -0.191842708,
+        "text" : "ok what time is it"
+      },
+      {
+        "audio" : 2.6,
+        "kind" : "eou",
+        "t" : -0.130717541,
+        "text" : "ok what time is it"
+      }
+    ],
+    "finishSeconds" : 0.011191290999999999,
+    "setupSeconds" : 5.6292e-05,
+    "transcript" : "ok what time is it"
+  },
+  {
+    "clip" : {
+      "duration" : 2.852,
+      "file" : "wake\/negative-0-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.511375,
+      "speech_start" : 0.02925,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.280227917,
+        "text" : "ok"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.252377792,
+        "text" : "okay"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.238808167,
+        "text" : "okay what"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.21850725,
+        "text" : "okay what time"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.207678167,
+        "text" : "okay what time is"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.18757075,
+        "text" : "okay what time is it"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "eou",
+        "t" : -0.120731,
+        "text" : "okay what time is it"
+      }
+    ],
+    "finishSeconds" : 0.010989666,
+    "setupSeconds" : 4.9375e-05,
+    "transcript" : "okay what time is it"
+  },
+  {
+    "clip" : {
+      "duration" : 3.0765625,
+      "file" : "wake\/negative-0-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.7389375,
+      "speech_start" : 0.0120625,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : -0.317681,
+        "text" : "hey"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.289950583,
+        "text" : "hey ok"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.253475375,
+        "text" : "hey ok what"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.229702875,
+        "text" : "hey ok what tim"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.204855875,
+        "text" : "hey ok what time in"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : -0.163123125,
+        "text" : "hey ok what time in it"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "eou",
+        "t" : -0.15027875,
+        "text" : "hey ok what time in it"
+      }
+    ],
+    "finishSeconds" : 0.013144583000000001,
+    "setupSeconds" : 5e-05,
+    "transcript" : "hey ok what time in it"
+  },
+  {
+    "clip" : {
+      "duration" : 4.2293125,
+      "file" : "wake\/negative-0-karen.wav",
+      "set" : "wake",
+      "speech_end" : 2.5465625,
+      "speech_start" : 0.03125,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.237077167,
+        "text" : "hey"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.222983833,
+        "text" : "hey ok"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.115609708,
+        "text" : "hey ok what"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "partial",
+        "t" : -0.076242083,
+        "text" : "hey ok what tim"
+      },
+      {
+        "audio" : 2.2,
+        "kind" : "partial",
+        "t" : -0.062653083,
+        "text" : "hey ok what time"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : -0.048246292,
+        "text" : "hey ok what time is"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : -0.033791667,
+        "text" : "hey ok what time is it"
+      },
+      {
+        "audio" : 3.8,
+        "kind" : "eou",
+        "t" : 0.252812625,
+        "text" : "hey ok what time is it"
+      }
+    ],
+    "finishSeconds" : 0.021715042000000018,
+    "setupSeconds" : 5.5792e-05,
+    "transcript" : "hey ok what time is it"
+  },
+  {
+    "clip" : {
+      "duration" : 4.1300625,
+      "file" : "wake\/negative-0-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 2.4029375,
+      "speech_start" : 0.021125,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.176116875,
+        "text" : "hey"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.132180208,
+        "text" : "hey ok"
+      },
+      {
+        "audio" : 2.2,
+        "kind" : "partial",
+        "t" : 0.105272083,
+        "text" : "hey ok what time"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : 0.120880875,
+        "text" : "hey ok what time is"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "partial",
+        "t" : 0.1371855,
+        "text" : "hey ok what time is it"
+      },
+      {
+        "audio" : 3.8,
+        "kind" : "eou",
+        "t" : 0.332127833,
+        "text" : "hey ok what time is it"
+      }
+    ],
+    "finishSeconds" : 0.009095332999999983,
+    "setupSeconds" : 5.4875e-05,
+    "transcript" : "hey ok what time is it"
+  },
+  {
+    "clip" : {
+      "duration" : 4.01075,
+      "file" : "wake\/negative-0-reed.wav",
+      "set" : "wake",
+      "speech_end" : 2.109125,
+      "speech_start" : 0.0008125,
+      "text" : "Hey, okay, what time is it?",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+
+    ],
+    "finishSeconds" : 0.0077716669999999995,
+    "setupSeconds" : 5.3125e-05,
+    "transcript" : ""
+  },
+  {
+    "clip" : {
+      "duration" : 3.2003125,
+      "file" : "wake\/negative-1-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.5170625,
+      "speech_start" : 0.025375,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.292692375,
+        "text" : "come"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.284813542,
+        "text" : "come here"
+      }
+    ],
+    "finishSeconds" : 0.007744082999999999,
+    "setupSeconds" : 6.5041e-05,
+    "transcript" : "come here"
+  },
+  {
+    "clip" : {
+      "duration" : 3.42525,
+      "file" : "wake\/negative-1-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.7576875,
+      "speech_start" : 0.0246875,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.372439625,
+        "text" : "hey"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.356927666,
+        "text" : "hey co"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.339062291,
+        "text" : "hey coco"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.305177375,
+        "text" : "hey coco com"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.295184166,
+        "text" : "hey coco come"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.275915625,
+        "text" : "hey coco come here"
+      },
+      {
+        "audio" : 2,
+        "kind" : "eou",
+        "t" : -0.233104791,
+        "text" : "hey coco come here"
+      }
+    ],
+    "finishSeconds" : 0.009220416999999995,
+    "setupSeconds" : 5.0042e-05,
+    "transcript" : "hey coco come here"
+  },
+  {
+    "clip" : {
+      "duration" : 3.2936875,
+      "file" : "wake\/negative-1-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.574,
+      "speech_start" : 0.01125,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.333275459,
+        "text" : "come"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.316756542,
+        "text" : "come here"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "eou",
+        "t" : -0.251691125,
+        "text" : "come here"
+      }
+    ],
+    "finishSeconds" : 0.008019000000000012,
+    "setupSeconds" : 4.5e-05,
+    "transcript" : "come here"
+  },
+  {
+    "clip" : {
+      "duration" : 2.6720625,
+      "file" : "wake\/negative-1-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.3319375,
+      "speech_start" : 0.020625,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.310567667,
+        "text" : "come"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.300602083,
+        "text" : "come here"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "eou",
+        "t" : -0.242176542,
+        "text" : "come here"
+      }
+    ],
+    "finishSeconds" : 0.011625707999999985,
+    "setupSeconds" : 4.6416e-05,
+    "transcript" : "come here"
+  },
+  {
+    "clip" : {
+      "duration" : 2.714125,
+      "file" : "wake\/negative-1-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.381125,
+      "speech_start" : 0.019875,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.357225583,
+        "text" : "hey"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.34537675,
+        "text" : "hey co"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.322851958,
+        "text" : "hey coco"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.264635375,
+        "text" : "hey coco come"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.252477916,
+        "text" : "hey coco come here"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "eou",
+        "t" : -0.204869708,
+        "text" : "hey coco come here"
+      }
+    ],
+    "finishSeconds" : 0.011923916,
+    "setupSeconds" : 4.4541e-05,
+    "transcript" : "hey coco come here"
+  },
+  {
+    "clip" : {
+      "duration" : 3.2666875,
+      "file" : "wake\/negative-1-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.618,
+      "speech_start" : 0.02275,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.197933625,
+        "text" : "come here"
+      },
+      {
+        "audio" : 2.6,
+        "kind" : "eou",
+        "t" : -0.033140917,
+        "text" : "come here"
+      }
+    ],
+    "finishSeconds" : 0.012441959000000002,
+    "setupSeconds" : 4.9667e-05,
+    "transcript" : "come here"
+  },
+  {
+    "clip" : {
+      "duration" : 3.398625,
+      "file" : "wake\/negative-1-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 1.7015,
+      "speech_start" : 0.021125,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.260642334,
+        "text" : "hey"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.213325625,
+        "text" : "hey co"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.143709625,
+        "text" : "hey coco"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.113202584,
+        "text" : "hey coco come"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.098056375,
+        "text" : "hey coco come here"
+      },
+      {
+        "audio" : 2.7,
+        "kind" : "eou",
+        "t" : 0.061157083,
+        "text" : "hey coco come here"
+      }
+    ],
+    "finishSeconds" : 0.009197166999999978,
+    "setupSeconds" : 5.4917e-05,
+    "transcript" : "hey coco come here"
+  },
+  {
+    "clip" : {
+      "duration" : 3.4904375,
+      "file" : "wake\/negative-1-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.5728125,
+      "speech_start" : 0.0008125,
+      "text" : "Hey Coco, come here.",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.5,
+        "kind" : "partial",
+        "t" : -0.377683708,
+        "text" : "eight"
+      },
+      {
+        "audio" : 2.4,
+        "kind" : "eou",
+        "t" : -0.166966292,
+        "text" : "eight"
+      }
+    ],
+    "finishSeconds" : 0.007475625,
+    "setupSeconds" : 5.1e-05,
+    "transcript" : "eight"
+  },
+  {
+    "clip" : {
+      "duration" : 3.383375,
+      "file" : "wake\/negative-2-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.686,
+      "speech_start" : 0.005625,
+      "text" : "OK go, let's start.",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : -0.422878458,
+        "text" : "ok"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.391953833,
+        "text" : "ok go"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.345724042,
+        "text" : "ok go let"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.337932667,
+        "text" : "ok go let's"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.30588175,
+        "text" : "ok go let's start"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "eou",
+        "t" : -0.298211333,
+        "text" : "ok go let's start"
+      }
+    ],
+    "finishSeconds" : 0.00780249999999999,
+    "setupSeconds" : 5.2667e-05,
+    "transcript" : "ok go let's start"
+  },
+  {
+    "clip" : {
+      "duration" : 3.5728125,
+      "file" : "wake\/negative-2-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.8828125,
+      "speech_start" : 0.0149375,
+      "text" : "OK go, let's start.",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : -0.422494834,
+        "text" : "ok"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.371752,
+        "text" : "ok though"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.332621709,
+        "text" : "ok though let"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.316934792,
+        "text" : "ok though let's"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.29375775,
+        "text" : "ok though let's start"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "eou",
+        "t" : -0.238788417,
+        "text" : "ok though let's start"
+      }
+    ],
+    "finishSeconds" : 0.011174916000000007,
+    "setupSeconds" : 4.3542e-05,
+    "transcript" : "ok though let's start"
+  },
+  {
+    "clip" : {
+      "duration" : 3.46125,
+      "file" : "wake\/negative-2-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.7246875,
+      "speech_start" : 0.0035625,
+      "text" : "OK go, let's start.",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.382816666,
+        "text" : "ok"
+      },
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : -0.366197083,
+        "text" : "ok go"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.323815916,
+        "text" : "ok go let"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.313121041,
+        "text" : "ok go let's"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.27641875,
+        "text" : "ok go let's start"
+      },
+      {
+        "audio" : 2.6,
+        "kind" : "eou",
+        "t" : -0.173396041,
+        "text" : "ok go let's start"
+      }
+    ],
+    "finishSeconds" : 0.008838291000000005,
+    "setupSeconds" : 4.5416e-05,
+    "transcript" : "ok go let's start"
+  },
+  {
+    "clip" : {
+      "duration" : 2.7076875,
+      "file" : "wake\/negative-2-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.301125,
+      "speech_start" : 0.00675,
+      "text" : "OK go, let's start.",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.5,
+        "kind" : "partial",
+        "t" : -0.389975542,
+        "text" : "ok"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.370179709,
+        "text" : "ok go"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.319014584,
+        "text" : "ok go let"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.307820084,
+        "text" : "ok go let's"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.272563375,
+        "text" : "ok go let's start"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "eou",
+        "t" : -0.230247334,
+        "text" : "ok go let's start"
+      }
+    ],
+    "finishSeconds" : 0.010959874999999994,
+    "setupSeconds" : 4.4459e-05,
+    "transcript" : "ok go let's start"
+  },
+  {
+    "clip" : {
+      "duration" : 2.858875,
+      "file" : "wake\/negative-2-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.513375,
+      "speech_start" : 0.0046875,
+      "text" : "OK go, let's start.",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.30000000000000004,
+        "kind" : "partial",
+        "t" : -0.396858417,
+        "text" : "ok"
+      },
+      {
+        "audio" : 0.6000000000000001,
+        "kind" : "partial",
+        "t" : -0.358888334,
+        "text" : "ok go"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.288347834,
+        "text" : "ok go let"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.265049167,
+        "text" : "ok go let's"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.2206125,
+        "text" : "ok go let's start"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "eou",
+        "t" : -0.1773695,
+        "text" : "ok go let's start"
+      }
+    ],
+    "finishSeconds" : 0.011031166999999998,
+    "setupSeconds" : 5.0583e-05,
+    "transcript" : "ok go let's start"
+  },
+  {
+    "clip" : {
+      "duration" : 3.5086875,
+      "file" : "wake\/negative-2-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.827125,
+      "speech_start" : 0.0181875,
+      "text" : "OK go, let's start.",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.356237916,
+        "text" : "ok"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.321745,
+        "text" : "ok go"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.243095541,
+        "text" : "ok go let's"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.1873695,
+        "text" : "ok go let's start"
+      }
+    ],
+    "finishSeconds" : 0.011171917000000003,
+    "setupSeconds" : 4.5917e-05,
+    "transcript" : "ok go let's start"
+  },
+  {
+    "clip" : {
+      "duration" : 3.5845,
+      "file" : "wake\/negative-2-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 1.8745,
+      "speech_start" : 0.00375,
+      "text" : "OK go, let's start.",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : -0.369826666,
+        "text" : "ok"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.29440175,
+        "text" : "ok gir"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.229572958,
+        "text" : "ok girl"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.134492458,
+        "text" : "ok girl let's"
+      },
+      {
+        "audio" : 2,
+        "kind" : "partial",
+        "t" : -0.107314125,
+        "text" : "ok girl let's start"
+      },
+      {
+        "audio" : 3.1,
+        "kind" : "eou",
+        "t" : 0.081357834,
+        "text" : "ok girl let's start"
+      }
+    ],
+    "finishSeconds" : 0.014930208,
+    "setupSeconds" : 5.6208e-05,
+    "transcript" : "ok girl let's start"
+  },
+  {
+    "clip" : {
+      "duration" : 3.617625,
+      "file" : "wake\/negative-2-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.7103125,
+      "speech_start" : 0.000125,
+      "text" : "OK go, let's start.",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.278326875,
+        "text" : "ok"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.164536375,
+        "text" : "ok though"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.144521375,
+        "text" : "ok though let"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.128796583,
+        "text" : "ok though let's"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.081855167,
+        "text" : "ok though let's start"
+      },
+      {
+        "audio" : 2.6,
+        "kind" : "eou",
+        "t" : 0.104931792,
+        "text" : "ok though let's start"
+      }
+    ],
+    "finishSeconds" : 0.013187958,
+    "setupSeconds" : 7.1e-05,
+    "transcript" : "ok though let's start"
+  },
+  {
+    "clip" : {
+      "duration" : 3.14225,
+      "file" : "wake\/negative-3-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.4444375,
+      "speech_start" : 0.0256875,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.255037917,
+        "text" : "how"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.243631334,
+        "text" : "how are you"
+      },
+      {
+        "audio" : 2.9,
+        "kind" : "eou",
+        "t" : -0.033257667,
+        "text" : "how are you"
+      }
+    ],
+    "finishSeconds" : 0.009019041,
+    "setupSeconds" : 5.5125e-05,
+    "transcript" : "how are you"
+  },
+  {
+    "clip" : {
+      "duration" : 3.274375,
+      "file" : "wake\/negative-3-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.5949375,
+      "speech_start" : 0.0246875,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.319661459,
+        "text" : "how"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.291811917,
+        "text" : "how are you"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "eou",
+        "t" : -0.228288917,
+        "text" : "how are you"
+      }
+    ],
+    "finishSeconds" : 0.011838584000000003,
+    "setupSeconds" : 5.2125e-05,
+    "transcript" : "how are you"
+  },
+  {
+    "clip" : {
+      "duration" : 3.2008125,
+      "file" : "wake\/negative-3-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.5085,
+      "speech_start" : 0.01125,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.291059542,
+        "text" : "how"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.2729275,
+        "text" : "how are you"
+      },
+      {
+        "audio" : 2.2,
+        "kind" : "eou",
+        "t" : -0.194748,
+        "text" : "how are you"
+      }
+    ],
+    "finishSeconds" : 0.011672999999999996,
+    "setupSeconds" : 5.15e-05,
+    "transcript" : "how are you"
+  },
+  {
+    "clip" : {
+      "duration" : 2.7374375,
+      "file" : "wake\/negative-3-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.385,
+      "speech_start" : 0.028625,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.381275125,
+        "text" : "ka"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.371926125,
+        "text" : "ka ot"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.353544375,
+        "text" : "ka otto"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.294671334,
+        "text" : "ka otto how"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.2807545,
+        "text" : "ka otto how are"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.266449417,
+        "text" : "ka otto how are you"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "eou",
+        "t" : -0.148300375,
+        "text" : "ka otto how are you"
+      }
+    ],
+    "finishSeconds" : 0.009315333999999995,
+    "setupSeconds" : 4.775e-05,
+    "transcript" : "ka otto how are you"
+  },
+  {
+    "clip" : {
+      "duration" : 2.6653125,
+      "file" : "wake\/negative-3-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.3265,
+      "speech_start" : 0.025625,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : -0.357566875,
+        "text" : "hey"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.328375375,
+        "text" : "hey ot"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.308743,
+        "text" : "hey otto"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.275357042,
+        "text" : "hey otto how"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.265698292,
+        "text" : "hey otto how are"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.245397667,
+        "text" : "hey otto how are you"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "eou",
+        "t" : -0.225290375,
+        "text" : "hey otto how are you"
+      }
+    ],
+    "finishSeconds" : 0.014096417,
+    "setupSeconds" : 4.6e-05,
+    "transcript" : "hey otto how are you"
+  },
+  {
+    "clip" : {
+      "duration" : 3.208625,
+      "file" : "wake\/negative-3-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.5684375,
+      "speech_start" : 0.02275,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.6000000000000001,
+        "kind" : "partial",
+        "t" : -0.343380541,
+        "text" : "hey"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.284477,
+        "text" : "hey yo"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.262297041,
+        "text" : "hey yo how"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.227604125,
+        "text" : "hey yo how are"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.214068125,
+        "text" : "hey yo how are you"
+      },
+      {
+        "audio" : 2.7,
+        "kind" : "eou",
+        "t" : -0.0424205,
+        "text" : "hey yo how are you"
+      }
+    ],
+    "finishSeconds" : 0.008163125,
+    "setupSeconds" : 5.1292e-05,
+    "transcript" : "hey yo how are you"
+  },
+  {
+    "clip" : {
+      "duration" : 3.503125,
+      "file" : "wake\/negative-3-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 1.7991875,
+      "speech_start" : 0.021125,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.375205459,
+        "text" : "hey"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.324393334,
+        "text" : "hey oct"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.304905709,
+        "text" : "hey octo"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.287607834,
+        "text" : "hey october"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.268458959,
+        "text" : "hey october how"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.256882417,
+        "text" : "hey october how long"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.225287542,
+        "text" : "hey october how long you"
+      },
+      {
+        "audio" : 3.1,
+        "kind" : "eou",
+        "t" : -0.087790167,
+        "text" : "hey october how long you"
+      }
+    ],
+    "finishSeconds" : 0.008113917000000005,
+    "setupSeconds" : 4.8625e-05,
+    "transcript" : "hey october how long you"
+  },
+  {
+    "clip" : {
+      "duration" : 3.3516875,
+      "file" : "wake\/negative-3-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.42225,
+      "speech_start" : 0.0008125,
+      "text" : "Hey Otto, how are you?",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+
+    ],
+    "finishSeconds" : 0.008043083000000006,
+    "setupSeconds" : 4.7667e-05,
+    "transcript" : ""
+  },
+  {
+    "clip" : {
+      "duration" : 2.7385625,
+      "file" : "wake\/negative-4-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.03275,
+      "speech_start" : 0.0109375,
+      "text" : "The okra is ready.",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.30000000000000004,
+        "kind" : "partial",
+        "t" : -0.434705125,
+        "text" : "the"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.38478875,
+        "text" : "the oak"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.365861,
+        "text" : "the oakr"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.357604167,
+        "text" : "the oakrin"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.348925417,
+        "text" : "the oakrin is"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.340728542,
+        "text" : "the oakrin is ready"
+      },
+      {
+        "audio" : 2.6,
+        "kind" : "eou",
+        "t" : -0.190108709,
+        "text" : "the oakrin is ready"
+      }
+    ],
+    "finishSeconds" : 0.008510083000000002,
+    "setupSeconds" : 5.2125e-05,
+    "transcript" : "the oakrin is ready"
+  },
+  {
+    "clip" : {
+      "duration" : 2.72625,
+      "file" : "wake\/negative-4-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.030375,
+      "speech_start" : 0.007625,
+      "text" : "The okra is ready.",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.378024458,
+        "text" : "real"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.349503625,
+        "text" : "real pro"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.330693125,
+        "text" : "real pro is"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.320884792,
+        "text" : "real pro is ready"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "eou",
+        "t" : -0.292326583,
+        "text" : "real pro is ready"
+      }
+    ],
+    "finishSeconds" : 0.010088791,
+    "setupSeconds" : 4.9916e-05,
+    "transcript" : "real pro is ready"
+  },
+  {
+    "clip" : {
+      "duration" : 2.9116875,
+      "file" : "wake\/negative-4-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.21525,
+      "speech_start" : 0.00325,
+      "text" : "The okra is ready.",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.6000000000000001,
+        "kind" : "partial",
+        "t" : -0.378237958,
+        "text" : "the"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.336028292,
+        "text" : "the och"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.326026167,
+        "text" : "the ochre"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.295054333,
+        "text" : "the ochre is"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.2840845,
+        "text" : "the ochre is ready"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "eou",
+        "t" : -0.253174167,
+        "text" : "the ochre is ready"
+      }
+    ],
+    "finishSeconds" : 0.010059042000000004,
+    "setupSeconds" : 4.7083e-05,
+    "transcript" : "the ochre is ready"
+  },
+  {
+    "clip" : {
+      "duration" : 2.333875,
+      "file" : "wake\/negative-4-aman.wav",
+      "set" : "wake",
+      "speech_end" : 0.98175,
+      "speech_start" : 0.0073125,
+      "text" : "The okra is ready.",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.344683875,
+        "text" : "the"
+      },
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : -0.333664125,
+        "text" : "the oak"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.301022375,
+        "text" : "the oak is"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.290305042,
+        "text" : "the oak is ready"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "eou",
+        "t" : -0.25788625,
+        "text" : "the oak is ready"
+      }
+    ],
+    "finishSeconds" : 0.010094249999999999,
+    "setupSeconds" : 5.1792e-05,
+    "transcript" : "the oak is ready"
+  },
+  {
+    "clip" : {
+      "duration" : 2.3588125,
+      "file" : "wake\/negative-4-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.0215,
+      "speech_start" : 0.0185625,
+      "text" : "The okra is ready.",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.318190125,
+        "text" : "the"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.3053625,
+        "text" : "the oak"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.254693458,
+        "text" : "the oak is"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.225571083,
+        "text" : "the oak is ready"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "eou",
+        "t" : -0.1217105,
+        "text" : "the oak is ready"
+      }
+    ],
+    "finishSeconds" : 0.016009875,
+    "setupSeconds" : 4.6292e-05,
+    "transcript" : "the oak is ready"
+  },
+  {
+    "clip" : {
+      "duration" : 2.7668125,
+      "file" : "wake\/negative-4-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.087875,
+      "speech_start" : 0.005,
+      "text" : "The okra is ready.",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : -0.332939417,
+        "text" : "the"
+      },
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : -0.249412042,
+        "text" : "the algor"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.23268975,
+        "text" : "the algorith"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.216479459,
+        "text" : "the algorithm"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.182662125,
+        "text" : "the algorithm is"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.165166417,
+        "text" : "the algorithm is ready"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "eou",
+        "t" : 0.033312458,
+        "text" : "the algorithm is ready"
+      }
+    ],
+    "finishSeconds" : 0.012592084000000003,
+    "setupSeconds" : 5.7625e-05,
+    "transcript" : "the algorithm is ready"
+  },
+  {
+    "clip" : {
+      "duration" : 2.914875,
+      "file" : "wake\/negative-4-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 1.21525,
+      "speech_start" : 0.008125,
+      "text" : "The okra is ready.",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.6000000000000001,
+        "kind" : "partial",
+        "t" : -0.341403667,
+        "text" : "the"
+      },
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : -0.299520125,
+        "text" : "the oak"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.26940075,
+        "text" : "the oak r"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.255282334,
+        "text" : "the oak ray"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.240910209,
+        "text" : "the oak ray is"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.226385959,
+        "text" : "the oak ray is ready"
+      },
+      {
+        "audio" : 2.7,
+        "kind" : "eou",
+        "t" : 0.027203041,
+        "text" : "the oak ray is ready"
+      }
+    ],
+    "finishSeconds" : 0.013823166999999997,
+    "setupSeconds" : 5.8917e-05,
+    "transcript" : "the oak ray is ready"
+  },
+  {
+    "clip" : {
+      "duration" : 2.97025,
+      "file" : "wake\/negative-4-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.05975,
+      "speech_start" : 0.0005,
+      "text" : "The okra is ready.",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+
+    ],
+    "finishSeconds" : 0.015122208999999998,
+    "setupSeconds" : 6.5e-05,
+    "transcript" : ""
+  },
+  {
+    "clip" : {
+      "duration" : 2.9521875,
+      "file" : "wake\/negative-5-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.2461875,
+      "speech_start" : 0.0214375,
+      "text" : "Hey, look at this.",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : -0.302089166,
+        "text" : "hey"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.288488833,
+        "text" : "hey look"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.267204208,
+        "text" : "hey look at"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.245657333,
+        "text" : "hey look at this"
+      },
+      {
+        "audio" : 2.9521875,
+        "kind" : "eou",
+        "t" : -0.015703375,
+        "text" : "hey look at this"
+      }
+    ],
+    "finishSeconds" : 0.009932584,
+    "setupSeconds" : 5.325e-05,
+    "transcript" : "hey look at this"
+  },
+  {
+    "clip" : {
+      "duration" : 3.2346875,
+      "file" : "wake\/negative-5-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.522875,
+      "speech_start" : 0.0411875,
+      "text" : "Hey, look at this.",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.321756,
+        "text" : "hey"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.308500708,
+        "text" : "hey look"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.265376916,
+        "text" : "hey look at"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.240541416,
+        "text" : "hey look at this"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "eou",
+        "t" : -0.140819291,
+        "text" : "hey look at this"
+      }
+    ],
+    "finishSeconds" : 0.011318459,
+    "setupSeconds" : 5.1291e-05,
+    "transcript" : "hey look at this"
+  },
+  {
+    "clip" : {
+      "duration" : 2.976375,
+      "file" : "wake\/negative-5-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.257125,
+      "speech_start" : 0.0285625,
+      "text" : "Hey, look at this.",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.324650542,
+        "text" : "look"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.313434167,
+        "text" : "look at"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.294326459,
+        "text" : "look at this"
+      }
+    ],
+    "finishSeconds" : 0.008066041999999995,
+    "setupSeconds" : 5.2666e-05,
+    "transcript" : "look at this"
+  },
+  {
+    "clip" : {
+      "duration" : 2.4526875,
+      "file" : "wake\/negative-5-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.072875,
+      "speech_start" : 0.0228125,
+      "text" : "Hey, look at this.",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : -0.362805417,
+        "text" : "hey"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.354321375,
+        "text" : "hey look"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.346336417,
+        "text" : "hey look at"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.320685709,
+        "text" : "hey look at this"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "eou",
+        "t" : -0.270845375,
+        "text" : "hey look at this"
+      }
+    ],
+    "finishSeconds" : 0.009793250000000003,
+    "setupSeconds" : 5.15e-05,
+    "transcript" : "hey look at this"
+  },
+  {
+    "clip" : {
+      "duration" : 2.477875,
+      "file" : "wake\/negative-5-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.1080625,
+      "speech_start" : 0.022,
+      "text" : "Hey, look at this.",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.397430709,
+        "text" : "hey"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.37396125,
+        "text" : "hey look"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.36600975,
+        "text" : "hey look at"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.342614,
+        "text" : "hey look at this"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "eou",
+        "t" : -0.319602167,
+        "text" : "hey look at this"
+      }
+    ],
+    "finishSeconds" : 0.007433083000000007,
+    "setupSeconds" : 4.7292e-05,
+    "transcript" : "hey look at this"
+  },
+  {
+    "clip" : {
+      "duration" : 3.0799375,
+      "file" : "wake\/negative-5-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.4099375,
+      "speech_start" : 0.03125,
+      "text" : "Hey, look at this.",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.366921375,
+        "text" : "hey"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.349141584,
+        "text" : "hey look at"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.332668875,
+        "text" : "hey look at this"
+      }
+    ],
+    "finishSeconds" : 0.009796583999999997,
+    "setupSeconds" : 5.0542e-05,
+    "transcript" : "hey look at this"
+  },
+  {
+    "clip" : {
+      "duration" : 3.12,
+      "file" : "wake\/negative-5-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 1.4143125,
+      "speech_start" : 0.021125,
+      "text" : "Hey, look at this.",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.354999375,
+        "text" : "hey"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.327038875,
+        "text" : "hey look"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.309684333,
+        "text" : "hey look at"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.301207208,
+        "text" : "hey look at this"
+      }
+    ],
+    "finishSeconds" : 0.00919987500000001,
+    "setupSeconds" : 4.8167e-05,
+    "transcript" : "hey look at this"
+  },
+  {
+    "clip" : {
+      "duration" : 3.155125,
+      "file" : "wake\/negative-5-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.221875,
+      "speech_start" : 0.0008125,
+      "text" : "Hey, look at this.",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+
+    ],
+    "finishSeconds" : 0.012126,
+    "setupSeconds" : 4.925e-05,
+    "transcript" : ""
+  },
+  {
+    "clip" : {
+      "duration" : 3.5226875,
+      "file" : "wake\/negative-6-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.822125,
+      "speech_start" : 0.0055,
+      "text" : "Okay, so what's next?",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.30000000000000004,
+        "kind" : "partial",
+        "t" : -0.383612458,
+        "text" : "ok"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.229792958,
+        "text" : "ok so"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.172915625,
+        "text" : "ok so what"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.158311833,
+        "text" : "ok so what's next"
+      }
+    ],
+    "finishSeconds" : 0.010570458000000005,
+    "setupSeconds" : 4.825e-05,
+    "transcript" : "ok so what's next"
+  },
+  {
+    "clip" : {
+      "duration" : 3.6424375,
+      "file" : "wake\/negative-6-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.957125,
+      "speech_start" : 0.0148125,
+      "text" : "Okay, so what's next?",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : -0.388000208,
+        "text" : "ok"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.30575175,
+        "text" : "ok so"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : -0.2207825,
+        "text" : "ok so what's"
+      },
+      {
+        "audio" : 2,
+        "kind" : "partial",
+        "t" : -0.193984416,
+        "text" : "ok so what's next"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "eou",
+        "t" : -0.155924875,
+        "text" : "ok so what's next"
+      }
+    ],
+    "finishSeconds" : 0.007422125000000001,
+    "setupSeconds" : 5.4584e-05,
+    "transcript" : "ok so what's next"
+  },
+  {
+    "clip" : {
+      "duration" : 3.3565,
+      "file" : "wake\/negative-6-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.6269375,
+      "speech_start" : 0.0033125,
+      "text" : "Okay, so what's next?",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.5,
+        "kind" : "partial",
+        "t" : -0.410905792,
+        "text" : "ok"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.365110875,
+        "text" : "ok so"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.341041792,
+        "text" : "ok so what"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.31724125,
+        "text" : "ok so what's"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.300557334,
+        "text" : "ok so what's next"
+      }
+    ],
+    "finishSeconds" : 0.0076696249999999855,
+    "setupSeconds" : 4.9041e-05,
+    "transcript" : "ok so what's next"
+  },
+  {
+    "clip" : {
+      "duration" : 2.6733125,
+      "file" : "wake\/negative-6-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.331625,
+      "speech_start" : 0.00375,
+      "text" : "Okay, so what's next?",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.5,
+        "kind" : "partial",
+        "t" : -0.4149425,
+        "text" : "ok"
+      },
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : -0.384084459,
+        "text" : "ok so"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.353295334,
+        "text" : "ok so what"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.345310209,
+        "text" : "ok so what's"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.329106417,
+        "text" : "ok so what's next"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "eou",
+        "t" : -0.296340542,
+        "text" : "ok so what's next"
+      }
+    ],
+    "finishSeconds" : 0.007723583000000006,
+    "setupSeconds" : 4.5125e-05,
+    "transcript" : "ok so what's next"
+  },
+  {
+    "clip" : {
+      "duration" : 2.901,
+      "file" : "wake\/negative-6-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.55725,
+      "speech_start" : 0.0055,
+      "text" : "Okay, so what's next?",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.30000000000000004,
+        "kind" : "partial",
+        "t" : -0.4281745,
+        "text" : "ok"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.373971708,
+        "text" : "ok so"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.350621417,
+        "text" : "ok so what"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.325984375,
+        "text" : "ok so what's next"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "eou",
+        "t" : -0.282494875,
+        "text" : "ok so what's next"
+      }
+    ],
+    "finishSeconds" : 0.007949249999999991,
+    "setupSeconds" : 4.5917e-05,
+    "transcript" : "ok so what's next"
+  },
+  {
+    "clip" : {
+      "duration" : 3.6828125,
+      "file" : "wake\/negative-6-karen.wav",
+      "set" : "wake",
+      "speech_end" : 2.006625,
+      "speech_start" : 0.0181875,
+      "text" : "Okay, so what's next?",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.392229667,
+        "text" : "ok"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.340915042,
+        "text" : "okay"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.332080167,
+        "text" : "okay so"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : -0.259606875,
+        "text" : "okay so what"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.2389655,
+        "text" : "okay so what's"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "partial",
+        "t" : -0.217552667,
+        "text" : "okay so what's next"
+      },
+      {
+        "audio" : 3.4,
+        "kind" : "eou",
+        "t" : -0.053853292,
+        "text" : "okay so what's next"
+      }
+    ],
+    "finishSeconds" : 0.009760791,
+    "setupSeconds" : 4.725e-05,
+    "transcript" : "okay so what's next"
+  },
+  {
+    "clip" : {
+      "duration" : 3.631,
+      "file" : "wake\/negative-6-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 1.9103125,
+      "speech_start" : 0.0038125,
+      "text" : "Okay, so what's next?",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.5,
+        "kind" : "partial",
+        "t" : -0.384085208,
+        "text" : "ok"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.298155542,
+        "text" : "ok so"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.220686,
+        "text" : "ok so what"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : -0.210260833,
+        "text" : "ok so what's"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.188854167,
+        "text" : "ok so what's next"
+      },
+      {
+        "audio" : 2.6,
+        "kind" : "eou",
+        "t" : -0.103901292,
+        "text" : "ok so what's next"
+      }
+    ],
+    "finishSeconds" : 0.011072875000000003,
+    "setupSeconds" : 4.7791e-05,
+    "transcript" : "ok so what's next"
+  },
+  {
+    "clip" : {
+      "duration" : 3.5598125,
+      "file" : "wake\/negative-6-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.6543125,
+      "speech_start" : 0.000125,
+      "text" : "Okay, so what's next?",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.298508667,
+        "text" : "ok"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.282528167,
+        "text" : "ok so"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.240891042,
+        "text" : "ok so what"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.196824375,
+        "text" : "ok so what's"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.1648685,
+        "text" : "ok so what's next"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "eou",
+        "t" : -0.032634292,
+        "text" : "ok so what's next"
+      }
+    ],
+    "finishSeconds" : 0.015492290999999991,
+    "setupSeconds" : 4.6083e-05,
+    "transcript" : "ok so what's next"
+  },
+  {
+    "clip" : {
+      "duration" : 3.46725,
+      "file" : "wake\/negative-7-samantha.wav",
+      "set" : "wake",
+      "speech_end" : 1.770375,
+      "speech_start" : 0.0051875,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Samantha",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.30000000000000004,
+        "kind" : "partial",
+        "t" : -0.37694775,
+        "text" : "i"
+      },
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : -0.362641416,
+        "text" : "i need"
+      },
+      {
+        "audio" : 0.5,
+        "kind" : "partial",
+        "t" : -0.351831791,
+        "text" : "i need to"
+      },
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : -0.298552666,
+        "text" : "i need to call"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.241395208,
+        "text" : "i need to call yok"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.218441833,
+        "text" : "i need to call yoko"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.196737541,
+        "text" : "i need to call yoko to"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.177738875,
+        "text" : "i need to call yoko tomor"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : -0.167807041,
+        "text" : "i need to call yoko tomorrow"
+      }
+    ],
+    "finishSeconds" : 0.008600916,
+    "setupSeconds" : 5.2875e-05,
+    "transcript" : "i need to call yoko tomorrow"
+  },
+  {
+    "clip" : {
+      "duration" : 3.5229375,
+      "file" : "wake\/negative-7-daniel.wav",
+      "set" : "wake",
+      "speech_end" : 1.850625,
+      "speech_start" : 0.002125,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Daniel",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.30000000000000004,
+        "kind" : "partial",
+        "t" : -0.43007275,
+        "text" : "i"
+      },
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : -0.413300125,
+        "text" : "i need"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.379233375,
+        "text" : "i need to"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.343725334,
+        "text" : "i need to call"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.318273417,
+        "text" : "i need to call yok"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.300822084,
+        "text" : "i need to call yoko"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.283672709,
+        "text" : "i need to call yoko to"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.27470625,
+        "text" : "i need to call yoko tomor"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : -0.266277459,
+        "text" : "i need to call yoko tomorrow"
+      },
+      {
+        "audio" : 2.2,
+        "kind" : "eou",
+        "t" : -0.221268209,
+        "text" : "i need to call yoko tomorrow"
+      }
+    ],
+    "finishSeconds" : 0.008372375000000001,
+    "setupSeconds" : 5.8667e-05,
+    "transcript" : "i need to call yoko tomorrow"
+  },
+  {
+    "clip" : {
+      "duration" : 3.5890625,
+      "file" : "wake\/negative-7-rishi.wav",
+      "set" : "wake",
+      "speech_end" : 1.8868125,
+      "speech_start" : 0.0043125,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Rishi",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.30000000000000004,
+        "kind" : "partial",
+        "t" : -0.429500916,
+        "text" : "i"
+      },
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : -0.411287958,
+        "text" : "i need"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.382689958,
+        "text" : "i need to"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.336505583,
+        "text" : "i need to call"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.302159,
+        "text" : "i need to call y"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.293807541,
+        "text" : "i need to call yok"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.285165125,
+        "text" : "i need to call yoko"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.268408833,
+        "text" : "i need to call yoko to"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : -0.259723083,
+        "text" : "i need to call yoko tomor"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.251224125,
+        "text" : "i need to call yoko tomorrow"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "eou",
+        "t" : -0.20714025,
+        "text" : "i need to call yoko tomorrow"
+      }
+    ],
+    "finishSeconds" : 0.008504709000000006,
+    "setupSeconds" : 5.1958e-05,
+    "transcript" : "i need to call yoko tomorrow"
+  },
+  {
+    "clip" : {
+      "duration" : 2.773,
+      "file" : "wake\/negative-7-aman.wav",
+      "set" : "wake",
+      "speech_end" : 1.4246875,
+      "speech_start" : 0.0025625,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Aman",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.30000000000000004,
+        "kind" : "partial",
+        "t" : -0.428150083,
+        "text" : "i"
+      },
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : -0.408912083,
+        "text" : "i need"
+      },
+      {
+        "audio" : 0.6000000000000001,
+        "kind" : "partial",
+        "t" : -0.39126475,
+        "text" : "i need to"
+      },
+      {
+        "audio" : 0.8,
+        "kind" : "partial",
+        "t" : -0.364950291,
+        "text" : "i need to call"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.35620375,
+        "text" : "i need to call you"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.320662125,
+        "text" : "i need to call you a"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.300134041,
+        "text" : "i need to call you a cotora"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.28206875,
+        "text" : "i need to call you a cotora tom"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.272858916,
+        "text" : "i need to call you a cotora tomor"
+      },
+      {
+        "audio" : 1.7000000000000002,
+        "kind" : "partial",
+        "t" : -0.263228875,
+        "text" : "i need to call you a cotora tomorrow"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "eou",
+        "t" : -0.242788,
+        "text" : "i need to call you a cotora tomorrow"
+      }
+    ],
+    "finishSeconds" : 0.009632417000000004,
+    "setupSeconds" : 4.7666e-05,
+    "transcript" : "i need to call you a cotora tomorrow"
+  },
+  {
+    "clip" : {
+      "duration" : 2.8713125,
+      "file" : "wake\/negative-7-tara.wav",
+      "set" : "wake",
+      "speech_end" : 1.5361875,
+      "speech_start" : 0.0015,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Tara",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : -0.400739458,
+        "text" : "i need"
+      },
+      {
+        "audio" : 0.5,
+        "kind" : "partial",
+        "t" : -0.390184583,
+        "text" : "i need to"
+      },
+      {
+        "audio" : 0.8999999999999999,
+        "kind" : "partial",
+        "t" : -0.3332575,
+        "text" : "i need to call you"
+      },
+      {
+        "audio" : 1.3,
+        "kind" : "partial",
+        "t" : -0.273919083,
+        "text" : "i need to call you go"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.262542208,
+        "text" : "i need to call you go to"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.23983,
+        "text" : "i need to call you go tomor"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.228078417,
+        "text" : "i need to call you go tomorrow"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "eou",
+        "t" : -0.193812083,
+        "text" : "i need to call you go tomorrow"
+      }
+    ],
+    "finishSeconds" : 0.011745083,
+    "setupSeconds" : 4.9166e-05,
+    "transcript" : "i need to call you go tomorrow"
+  },
+  {
+    "clip" : {
+      "duration" : 3.5264375,
+      "file" : "wake\/negative-7-karen.wav",
+      "set" : "wake",
+      "speech_end" : 1.8705625,
+      "speech_start" : 0.001875,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Karen",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.5,
+        "kind" : "partial",
+        "t" : -0.361293375,
+        "text" : "i need"
+      },
+      {
+        "audio" : 0.6000000000000001,
+        "kind" : "partial",
+        "t" : -0.344463,
+        "text" : "i need to"
+      },
+      {
+        "audio" : 1,
+        "kind" : "partial",
+        "t" : -0.262560667,
+        "text" : "i need to call"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.211591417,
+        "text" : "i need to call yog"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.159553,
+        "text" : "i need to call yoga"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.124693459,
+        "text" : "i need to call yoga to"
+      },
+      {
+        "audio" : 1.7999999999999998,
+        "kind" : "partial",
+        "t" : -0.092837125,
+        "text" : "i need to call yoga tomor"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.074793459,
+        "text" : "i need to call yoga tomorrow"
+      },
+      {
+        "audio" : 3.2,
+        "kind" : "eou",
+        "t" : 0.190890583,
+        "text" : "i need to call yoga tomorrow"
+      }
+    ],
+    "finishSeconds" : 0.015841292000000007,
+    "setupSeconds" : 5.3458e-05,
+    "transcript" : "i need to call yoga tomorrow"
+  },
+  {
+    "clip" : {
+      "duration" : 3.7125,
+      "file" : "wake\/negative-7-tessa.wav",
+      "set" : "wake",
+      "speech_end" : 2.0216875,
+      "speech_start" : 0.00275,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Tessa",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.5,
+        "kind" : "partial",
+        "t" : -0.358068291,
+        "text" : "i need"
+      },
+      {
+        "audio" : 0.7,
+        "kind" : "partial",
+        "t" : -0.331396041,
+        "text" : "i need to"
+      },
+      {
+        "audio" : 1.1,
+        "kind" : "partial",
+        "t" : -0.277605666,
+        "text" : "i need to call you"
+      },
+      {
+        "audio" : 1.6,
+        "kind" : "partial",
+        "t" : -0.208157375,
+        "text" : "i need to call your"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.18186075,
+        "text" : "i need to call your to"
+      },
+      {
+        "audio" : 1.9,
+        "kind" : "partial",
+        "t" : -0.173131291,
+        "text" : "i need to call your tomor"
+      },
+      {
+        "audio" : 2,
+        "kind" : "partial",
+        "t" : -0.164002166,
+        "text" : "i need to call your tomorrow"
+      },
+      {
+        "audio" : 3.1,
+        "kind" : "eou",
+        "t" : -0.049442,
+        "text" : "i need to call your tomorrow"
+      }
+    ],
+    "finishSeconds" : 0.007292375,
+    "setupSeconds" : 5.6166e-05,
+    "transcript" : "i need to call your tomorrow"
+  },
+  {
+    "clip" : {
+      "duration" : 3.91825,
+      "file" : "wake\/negative-7-reed.wav",
+      "set" : "wake",
+      "speech_end" : 1.9888125,
+      "speech_start" : 0.000125,
+      "text" : "I need to call Yoko tomorrow.",
+      "voice" : "Reed",
+      "wake" : "negative"
+    },
+    "events" : [
+      {
+        "audio" : 0.4,
+        "kind" : "partial",
+        "t" : -0.4240465,
+        "text" : "i"
+      },
+      {
+        "audio" : 0.6000000000000001,
+        "kind" : "partial",
+        "t" : -0.406702042,
+        "text" : "i need"
+      },
+      {
+        "audio" : 1.2,
+        "kind" : "partial",
+        "t" : -0.348376625,
+        "text" : "i need a"
+      },
+      {
+        "audio" : 1.4,
+        "kind" : "partial",
+        "t" : -0.333866959,
+        "text" : "i need a to"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.326025042,
+        "text" : "i need a toile"
+      },
+      {
+        "audio" : 1.5,
+        "kind" : "partial",
+        "t" : -0.318721834,
+        "text" : "i need a toilet"
+      },
+      {
+        "audio" : 2,
+        "kind" : "partial",
+        "t" : -0.273736375,
+        "text" : "i need a toilet tomor"
+      },
+      {
+        "audio" : 2.1,
+        "kind" : "partial",
+        "t" : -0.265919417,
+        "text" : "i need a toilet tomorrow"
+      },
+      {
+        "audio" : 2.3,
+        "kind" : "eou",
+        "t" : -0.242069042,
+        "text" : "i need a toilet tomorrow"
+      }
+    ],
+    "finishSeconds" : 0.00894054200000001,
+    "setupSeconds" : 4.4125e-05,
+    "transcript" : "i need a toilet tomorrow"
+  }
+]
