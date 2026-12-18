@@ -37,6 +37,8 @@ Cutting in stops Oko's speech at once and does not stop the answer itself. The n
 
 A conversation's first turn and every push-to-talk recording still use the plain microphone. The two never run together: while the voice-processing unit is open, macOS gives every other client of the microphone a much quieter signal.
 
+To compare a conversation without it, `defaults write dev.macvoicecompanion.prototype LiveMode.listenWhileAnswering -bool NO` keeps the microphone closed while Oko answers, from the next send; deleting the key turns it back on.
+
 Measured on 18 December (MacBook speakers at 25% volume, nobody talking, a 7 s spoken sentence): the plain microphone heard the sentence at a median of -37 dBFS, and the turn detector counted 6.2 s of it as speech. Echo-cancelled, the level stayed at the room's own, with blips of at most -39 dBFS that reached -45 dBFS in 2 of 350 windows. `scripts/test-integration.sh native-mic` repeats this in the app's own microphone path: it speaks a sentence from the Mac and fails if that is heard as a person.
 
 Not measured: louder speaker volumes, other rooms and microphones, how well Parakeet reads voice-processed audio, and whether macOS lowers Oko's speech while that microphone is open (it is asked to lower other audio as little as it can). A cough or a loud noise of 0.16 s counts as talking and silences the answer.

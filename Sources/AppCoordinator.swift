@@ -584,6 +584,13 @@ final class AppCoordinator: NSObject, ObservableObject {
     /// Hands-free turns in a row that held no words; the second ends the conversation, so
     /// noise alone cannot keep the microphone open.
     private var liveWordlessTurns = 0
+    /// Whether a hands-free conversation keeps an echo-cancelled microphone open while Oko answers,
+    /// so it can be talked over. On unless turned off with
+    /// `defaults write <bundle id> LiveMode.listenWhileAnswering -bool NO`; read at each send.
+    var listensWhileAnswering: Bool {
+        get { Self.preferences.object(forKey: "LiveMode.listenWhileAnswering") as? Bool ?? true }
+        set { Self.preferences.set(newValue, forKey: "LiveMode.listenWhileAnswering") }
+    }
     #if DEBUG
     private(set) var testShortcutCues: [ShortcutSoundPlayer.Cue] = []
     private(set) var testStopAnswerCount = 0
@@ -1315,7 +1322,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         recordingGesture = nil
         voice.release()
         // The conversation's microphone stays open through the answer, so it can be talked over.
-        if live { voice.standBy(onSpeech: { [weak self] in self?.interruptedBySpeech() }) }
+        if live, listensWhileAnswering { voice.standBy(onSpeech: { [weak self] in self?.interruptedBySpeech() }) }
         refreshOverlay()
     }
 
