@@ -9,7 +9,7 @@ final class ConversationMicrophoneTests: XCTestCase {
         let microphone = ConversationMicrophone(plain: plain, stream: stream)
         let session = UUID()
         var heard = Data()
-        try await microphone.start(sessionID: session) { if case .frames(_, _, _, let pcm) = $0 { heard.append(pcm) } }
+        try await microphone.start(sessionID: session) { if case .frames(_, _, _, let pcm, _) = $0 { heard.append(pcm) } }
         plain.deliver(Self.audio(.loud, seconds: 0.2))
         microphone.halt(sessionID: session)
         let clip = await microphone.stop(sessionID: session)
@@ -40,7 +40,7 @@ final class ConversationMicrophoneTests: XCTestCase {
         var events = [MicrophoneEvent]()
         try await microphone.start(sessionID: session) { events.append($0) }
         XCTAssertEqual(plain.starts, 0, "No second microphone opens")
-        guard events.count == 2, case .captureStarted = events[0], case .frames(let duration, _, _, let opening) = events[1] else {
+        guard events.count == 2, case .captureStarted = events[0], case .frames(let duration, _, _, let opening, _) = events[1] else {
             return XCTFail("Expected the recording to open with the words already spoken")
         }
         XCTAssertEqual(opening, answer.suffix(Int(0.1 * 16_000) * 2) + talking + more)
@@ -48,7 +48,7 @@ final class ConversationMicrophoneTests: XCTestCase {
 
         heard = Data()
         stream.deliver(Self.audio(.loud, seconds: 0.2))
-        guard case .frames(let later, _, _, _) = try XCTUnwrap(events.last) else { return XCTFail("Expected frames") }
+        guard case .frames(let later, _, _, _, _) = try XCTUnwrap(events.last) else { return XCTFail("Expected frames") }
         XCTAssertEqual(later, 0.74, accuracy: 0.001, "Durations count the recording, not the answer before it")
         XCTAssertTrue(heard.isEmpty, "A recording is not talking over an answer")
 
@@ -74,7 +74,7 @@ final class ConversationMicrophoneTests: XCTestCase {
         stream.deliver(Self.audio(.leftover, seconds: 1))
         microphone.nextRecording(beginsAgo: 0)
         var recorded = Data()
-        try await microphone.start(sessionID: UUID()) { if case .frames(_, _, _, let pcm) = $0 { recorded.append(pcm) } }
+        try await microphone.start(sessionID: UUID()) { if case .frames(_, _, _, let pcm, _) = $0 { recorded.append(pcm) } }
         XCTAssertTrue(recorded.isEmpty, "Oko's last syllables are not the person's first")
         stream.deliver(Self.audio(.loud, seconds: 0.2))
         XCTAssertEqual(recorded, Self.audio(.loud, seconds: 0.2))

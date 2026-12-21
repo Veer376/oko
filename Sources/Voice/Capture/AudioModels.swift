@@ -36,10 +36,21 @@ enum MicrophoneError: Error, Equatable, Sendable {
     }
 }
 
+/// One scale for both kinds of microphone, so a voice is as loud in the next turn as in the last.
+enum MicrophoneScale {
+    /// The plain microphone delivers a voice this many dB louder than the voice-processing unit
+    /// does with its automatic gain off: 36 and 24 dB over the raw microphone (built-in, MacBook
+    /// Air, 21 Dec 2026). Other microphones may differ, so nothing may depend on it alone.
+    static let plainExcess: Float = 12
+}
+
 enum MicrophoneEvent: Sendable {
     /// First live converted samples are retained; silence also establishes readiness.
     case captureStarted(frameCount: Int)
-    case frames(duration: TimeInterval, rms: Float, hasSignal: Bool, pcm: Data = Data())
+    /// `rms` is for the display. `levels` is how loud each 20 ms was before Oko's boost, on the
+    /// `MicrophoneScale`: the boost makes someone across the room as loud as the person at the
+    /// Mac. It is nil when `pcm` was not boosted.
+    case frames(duration: TimeInterval, rms: Float, hasSignal: Bool, pcm: Data = Data(), levels: [Float]? = nil)
     case recovering
     case failure(MicrophoneError)
 }

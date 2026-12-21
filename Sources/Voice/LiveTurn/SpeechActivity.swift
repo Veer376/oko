@@ -56,25 +56,31 @@ struct SpeechActivity {
 /// not fill a window wait for the next chunk, so chunk sizes do not change the result.
 struct PCMLevels {
     static let sampleRate = 16_000
-    static let window = 320 // 20 ms
-    private var carry = [Int16]()
+    static let window = 320
+    static let duration = 0.02
+    private var energy = 0.0
+    private var filled = 0
 
     mutating func append(_ pcm: Data) -> [Float] {
-        var samples = carry
-        samples.reserveCapacity(carry.count + pcm.count / 2)
         pcm.withUnsafeBytes { raw in
-            for index in stride(from: 0, to: raw.count - 1, by: 2) {
-                samples.append(Int16(littleEndian: raw.loadUnaligned(fromByteOffset: index, as: Int16.self)))
-            }
+            append(stride(from: 0, to: raw.count - 1, by: 2).lazy.map {
+                Double(Int16(littleEndian: raw.loadUnaligned(fromByteOffset: $0, as: Int16.self))) / 32_768
+            })
         }
-        var levels = [Float](), start = 0
-        while start + Self.window <= samples.count {
-            let window = samples[start..<start + Self.window]
-            let energy = window.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(window.count)
-            levels.append(Float(10 * log10(max(energy, 1) / (32768.0 * 32768.0))))
-            start += Self.window
+    }
+
+    mutating func append(_ samples: UnsafeBufferPointer<Float>) -> [Float] { append(samples.lazy.map(Double.init)) }
+
+    private mutating func append(_ samples: some Sequence<Double>) -> [Float] {
+        var levels = [Float]()
+        for sample in samples {
+            energy += sample * sample
+            filled += 1
+            guard filled == Self.window else { continue }
+            levels.append(Float(10 * log10(max(energy / Double(Self.window), 1e-12))))
+            energy = 0
+            filled = 0
         }
-        carry = Array(samples[start...])
         return levels
     }
 }

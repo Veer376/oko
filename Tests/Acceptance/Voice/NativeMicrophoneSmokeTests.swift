@@ -105,7 +105,7 @@ final class NativeMicrophoneSmokeTests: XCTestCase {
         // The open microphone becomes the next recording without a gap.
         let session = UUID()
         var recorded = 0
-        try await microphone.start(sessionID: session) { if case .frames(_, _, _, let pcm) = $0 { recorded += pcm.count } }
+        try await microphone.start(sessionID: session) { if case .frames(_, _, _, let pcm, _) = $0 { recorded += pcm.count } }
         try await Task.sleep(for: .milliseconds(200))
         let clip = await microphone.stop(sessionID: session)
         XCTAssertGreaterThan(recorded, 0)

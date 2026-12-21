@@ -588,6 +588,26 @@ final class MicrophoneCaptureTests: XCTestCase {
                           "Built-in input with Bluetooth A2DP output must not wait for the 250 ms Bluetooth HFP settle window")
     }
 
+    func testTheLoudnessPassedOnIsFromBeforeTheBoost() async throws {
+        let engine = CaptureTestEngine()
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        let id = UUID()
+        var shown = [Float](), levels = [Float](), seconds = 0.0
+        try await recorder.start(sessionID: id) { event in
+            guard case .frames(let duration, let rms, _, _, let measured) = event else { return }
+            shown.append(rms); levels += measured ?? []; seconds = duration
+        }
+        for _ in 0..<20 {
+            engine.feed(frames: 1_600, amplitude: 0.01) // -40 dBFS
+            _ = await engine.worker?.capturedFrameCount()
+        }
+        await wait { seconds >= 1.9 }
+        XCTAssertGreaterThan(shown.last ?? 0, 0.05, "Boosted for the words and the display")
+        XCTAssertEqual(levels.count, Int((seconds / 0.02).rounded()), "One for each 20 ms that was passed on")
+        XCTAssertTrue(levels.allSatisfy { abs($0 - (-40 - MicrophoneScale.plainExcess)) < 0.5 }, "\(levels)")
+        recorder.abort(sessionID: id)
+    }
+
     func testSoftGainNormalizerLiftsQuietBluetoothSpeechWithoutBoostingSilence() {
         var normalizer = AudioInputGainNormalizer()
         // 1. Quiet room noise below -52 dBFS stays untouched.

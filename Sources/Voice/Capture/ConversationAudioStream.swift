@@ -12,8 +12,8 @@ struct ConversationAudioRoute: Codable, Equatable, Sendable {
     var echoCancelled: Bool
 }
 
-/// The microphone of a hands-free conversation as one continuous stream: 16 kHz mono PCM16,
-/// handed on in short chunks from the moment it opens until it is closed.
+/// The microphone of a hands-free conversation as one continuous stream: 16 kHz mono PCM16 on the
+/// `MicrophoneScale`, handed on in short chunks from the moment it opens until it is closed.
 @MainActor
 protocol ConversationAudioStreaming: AnyObject {
     /// The devices a stream opened now would use.
@@ -39,9 +39,15 @@ protocol ConversationAudioStreaming: AnyObject {
 /// From creation to disposal every other client of that microphone hears about 36 dB less, so
 /// no other recording may run beside it.
 ///
-/// On headphones it opens the plain input unit, with the boost push-to-talk uses. Voice
-/// processing between a built-in microphone and Bluetooth headphones gave recordings without
-/// words on 18 Dec 2026, and there is no echo to remove.
+/// On headphones it opens the plain input unit. Voice processing between a built-in microphone
+/// and Bluetooth headphones gave recordings without words on 18 Dec 2026, and there is no echo
+/// to remove.
+///
+/// The gain never changes by itself on either. macOS's automatic gain moved between +3 and +40 dB
+/// within one conversation on 21 Dec 2026 and brought people across the room up to the level of
+/// the person at the Mac, so neither the end of a turn nor an interruption could be told from the
+/// room. Without it a voice comes through at a steady +24 dB. Parakeet reads voices down to
+/// -60 dBFS as well as loud ones.
 @MainActor
 final class NativeConversationAudioStream: ConversationAudioStreaming {
     /// Audio in a chunk: short, so that talking over an answer is noticed quickly.
@@ -162,15 +168,14 @@ final class NativeConversationAudioStream: ConversationAudioStreaming {
         private var isAbandoned = false
         private var tap: Tap?
         private var converter: AVAudioConverter?
-        /// Voice processing levels the voice itself; the plain microphone needs Oko's own boost.
-        private var normalizer: AudioInputGainNormalizer?
+        private let gain: Float
         private var pending = Data()
         private static let spoken = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: Double(WAVEncoding.rate),
                                                   channels: 1, interleaved: false)!
 
         init(route: ConversationAudioRoute, queue: DispatchQueue) {
             self.route = route; self.queue = queue
-            normalizer = route.echoCancelled ? nil : AudioInputGainNormalizer()
+            gain = route.echoCancelled ? 1 : pow(10, -MicrophoneScale.plainExcess / 20)
         }
 
         deinit { close() }
@@ -240,12 +245,8 @@ final class NativeConversationAudioStream: ConversationAudioStreaming {
                 return given ? nil : buffer
             }
             guard error == nil, spoken.frameLength > 0, let samples = spoken.floatChannelData?[0] else { return }
-            let heard = UnsafeMutableBufferPointer(start: samples, count: Int(spoken.frameLength))
-            if normalizer != nil {
-                let energy = heard.reduce(0.0) { $0 + Double($1) * Double($1) }
-                _ = normalizer?.process(heard, rawRMS: Float(sqrt(energy / Double(heard.count))))
-            }
-            let samples16 = heard.map { Int16((max(-1, min(1, $0)) * 32_767).rounded()).littleEndian }
+            let heard = UnsafeBufferPointer(start: samples, count: Int(spoken.frameLength))
+            let samples16 = heard.map { Int16((max(-1, min(1, $0 * gain)) * 32_767).rounded()).littleEndian }
             samples16.withUnsafeBytes { pending.append(contentsOf: $0) }
             guard pending.count >= Int(NativeConversationAudioStream.chunk * Double(WAVEncoding.rate)) * 2 else { return }
             deliver(pending)
@@ -293,9 +294,10 @@ final class NativeConversationAudioStream: ConversationAudioStreaming {
                   set(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, output),
                   set(unit, kAudioUnitProperty_SetRenderCallback, kAudioUnitScope_Input, 0,
                       AURenderCallbackStruct(inputProc: silence, inputProcRefCon: nil)) else { return false }
-            // Best effort: the microphone still works where macOS refuses the setting.
+            // Best effort: the microphone still works where macOS refuses a setting.
             _ = set(unit, kAUVoiceIOProperty_OtherAudioDuckingConfiguration, kAudioUnitScope_Global, 0,
                     AUVoiceIOOtherAudioDuckingConfiguration(mEnableAdvancedDucking: false, mDuckingLevel: .min))
+            _ = set(unit, kAUVoiceIOProperty_VoiceProcessingEnableAGC, kAudioUnitScope_Global, 1, UInt32(0))
             return true
         }
 

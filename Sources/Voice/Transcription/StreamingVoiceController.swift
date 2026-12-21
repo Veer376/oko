@@ -321,7 +321,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         case .failure(let error):
             trace?.event(.microphoneInterrupted, failure: error.traceFailure)
             fail(id, error.message, reason: error.traceFailure)
-        case .frames(let duration, let rms, let signal, let pcm):
+        case .frames(let duration, let rms, let signal, let pcm, _):
             guard duration >= display.elapsed else { return }
             if display.warning == "Reconnecting microphone…" { display.warning = nil }
             if !loggedFirstFrames {

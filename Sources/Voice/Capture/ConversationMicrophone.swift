@@ -44,6 +44,8 @@ final class ConversationMicrophone: VoiceCapturing, ConversationListening {
         let session: UUID
         let onEvent: @MainActor @Sendable (MicrophoneEvent) -> Void
         var audio = Data()
+        /// Shows the voice as loud as push-to-talk does, which boosts what it records.
+        var shown = AudioInputGainNormalizer()
     }
 
     private let plain: any VoiceCapturing
@@ -120,11 +122,13 @@ final class ConversationMicrophone: VoiceCapturing, ConversationListening {
 
     private func deliver(_ pcm: Data) {
         guard !pcm.isEmpty, var recording else { return }
-        let first = recording.audio.isEmpty
+        let first = recording.audio.isEmpty, level = Self.rms(pcm)
         recording.audio.append(pcm)
+        recording.shown.follow(level)
         self.recording = recording
         if first { recording.onEvent(.captureStarted(frameCount: pcm.count / 2)) }
-        recording.onEvent(.frames(duration: Self.seconds(recording.audio.count), rms: Self.rms(pcm), hasSignal: true, pcm: pcm))
+        recording.onEvent(.frames(duration: Self.seconds(recording.audio.count), rms: min(1, level * recording.shown.currentGain),
+                                  hasSignal: true, pcm: pcm))
     }
 
     /// The stream ended by itself. The conversation can still take turns with the plain

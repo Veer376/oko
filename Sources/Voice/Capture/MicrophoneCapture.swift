@@ -55,10 +55,8 @@ struct AudioInputGainNormalizer: Sendable {
 
     private(set) var currentGain: Float = 1.0
 
-    /// Normalizes `samples` in place and returns the post-normalization RMS.
-    /// `rawRMS` must be computed before normalization so digital silence never triggers boost.
-    mutating func process(_ samples: UnsafeMutableBufferPointer<Float>, rawRMS: Float) -> Float {
-        guard !samples.isEmpty else { return 0 }
+    /// Moves the gain toward what a chunk this loud asks for.
+    mutating func follow(_ rawRMS: Float) {
         if rawRMS < Self.noiseFloorRMS {
             // Relax gain gently back toward unity during silence so background hiss is not amplified.
             currentGain += (1.0 - currentGain) * Self.idleReleaseAlpha
@@ -67,6 +65,13 @@ struct AudioInputGainNormalizer: Sendable {
             let alpha = desired < currentGain ? Self.attackAlpha : Self.releaseAlpha
             currentGain += (desired - currentGain) * alpha
         }
+    }
+
+    /// Normalizes `samples` in place and returns the post-normalization RMS.
+    /// `rawRMS` must be computed before normalization so digital silence never triggers boost.
+    mutating func process(_ samples: UnsafeMutableBufferPointer<Float>, rawRMS: Float) -> Float {
+        guard !samples.isEmpty else { return 0 }
+        follow(rawRMS)
         guard currentGain > 1.001 else { return rawRMS }
         var sumSquares = 0.0
         for i in 0..<samples.count {
@@ -95,6 +100,9 @@ final class AudioSampleWorker: @unchecked Sendable {
     private var pending = 0
     private var samples = [Float]()
     private var normalizer = AudioInputGainNormalizer()
+    /// Loudness before the boost, since the last streamed chunk.
+    private var meter = PCMLevels()
+    private var levels = [Float]()
     private var converter: AVAudioConverter
     private let outputFormat: AVAudioFormat
     private let onEvent: @MainActor @Sendable (MicrophoneEvent, Int) -> Void
@@ -259,6 +267,7 @@ final class AudioSampleWorker: @unchecked Sendable {
         let rawSquared = mutableChunk.reduce(0.0) { $0 + Double($1) * Double($1) }
         let rawRMS = Float(sqrt(rawSquared / Double(count)))
         if rawRMS > 0.00002 { lastSignal = true }
+        levels += meter.append(UnsafeBufferPointer(mutableChunk)).map { $0 - MicrophoneScale.plainExcess }
         let rms = normalizer.process(mutableChunk, rawRMS: rawRMS)
         let offset = samples.count
         samples.append(contentsOf: mutableChunk)
@@ -276,8 +285,10 @@ final class AudioSampleWorker: @unchecked Sendable {
                 duration: Double(samples.count) / Double(WAVEncoding.rate),
                 rms: rms,
                 hasSignal: lastSignal,
-                pcm: pcm
+                pcm: pcm,
+                levels: levels
             )
+            levels = []
             let epoch = generation
             Task { @MainActor in onEvent(event, epoch) }
         }
@@ -529,7 +540,7 @@ final class MicrophoneCapture: VoiceCapturing {
                 activeTrace?.event(.microphoneRecoverySucceeded, audio: diagnostics())
             }
             eventHandler?(event)
-        case .frames(let duration, _, _, _):
+        case .frames(let duration, _, _, _, _):
             let firstFrames = !reportedHealthFrames
             reportedHealthFrames = true
             capturedFrames = max(capturedFrames, Int(duration * Double(WAVEncoding.rate)))
