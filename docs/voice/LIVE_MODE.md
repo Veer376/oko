@@ -119,6 +119,14 @@ The trace records `liveListeningStarted`, `liveTurnEnded` (its frame count is th
 
 Requests of 45 s in the same rooms, 8 to 18 dB louder than the others, were never cut short (50 of them) and were sent 0.7–8 s after the last word.
 
+**What others say can still get into the request.** Two computer voices mixed at known levels and read by Parakeet:
+
+- At the same moment, 4 dB or more quieter than the person: only the person's words. 6 dB louder: the other's words instead.
+- In the person's pauses: the other's words as well, all of them at 18 dB quieter and 14 of 18 at 30 dB.
+- 12 dB louder for 1.5 s in mid-sentence (simulated): taken for the person, so the request can be sent before they finish.
+
+**How well the ending shows that someone will go on.** 20 half and 20 whole sentences in 4 computer voices, read by Parakeet: `RequestEnding` took all 80 whole ones as finished and gave 66 of the 80 half ones a longer wait. Apple's model judged 79 and 75 of them right, in about 0.8 s each.
+
 In the founder's room those voices reached -48 to -61 dBFS. When nobody at the Mac spoke, Oko answered them, which is why the built-in microphone has its lower limit.
 
 Waiting for the person instead of for silence can cut in on someone whose loudness wanders. In 10 minutes of one person talking on and on that never happened with swings of 3 dB, and 13 times with 5 dB. Someone who talks as loudly at the Mac as the person still counts as them; telling them apart needs the sound of the voice, not its loudness.
@@ -130,7 +138,7 @@ With Bluetooth headphones, the plain microphone opened in 70 ms, none of Oko's v
 **With a real person at the Mac.** The founder's test on the evening of 21 December, 18 turns:
 
 - Sent 0.60–1.24 s after the last word. The answer was heard 4.5 s after it on average, 3.2 s of that the model (13 spoken answers).
-- All 8 interruptions were given way to, about 0.6 s after they began. In the 10 other answers Oko never stopped for itself.
+- All 8 interruptions were given way to, about 0.6 s after they began: 3 while Oko spoke, 5 before it had said a word. In its 13 spoken answers Oko never stopped for itself.
 - The first question measured -45 dBFS, exactly the lower limit, on the plain microphone. The later ones had a median of -33.
 
 **With music.** A song from the Mac's own speakers came back at -68 dBFS at most (volume 19%), so Oko does not hear it. From another device it counts as any other voice. In a simulated room a song 12 dB quieter than the person changed nothing; one as loud as them cut answers and was sent as a request.
