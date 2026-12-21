@@ -1,97 +1,104 @@
 # Live mode: a hands-free conversation
 
-**Double-tap ⌘⌥** and talk. You can release the keys and pause mid-sentence; Oko sends when you have finished, answers, and then listens again, so the conversation goes on without the keys. The microphone stays on while Oko answers: start talking and Oko goes quiet and listens. A tap or hold of ⌘⌥ while it listens sends at once. Holding ⌘⌥ still works as push-to-talk, and a single tap still stops a running answer.
+**Double-tap ⌘⌥** and talk. Oko sends when you have finished, answers, and listens again, so the conversation goes on without the keys. The microphone stays on while Oko answers: say something and Oko goes quiet at once; if you said words, it listens to them, and if it was only a noise, it goes on from the same word.
 
-The conversation ends when you say nothing for 8 s after Oko starts listening again, when two turns in a row hold no words, when you tap ⌘⌥ while Oko is answering (Stop) or press Esc, when an answer fails, or when you start an ordinary recording.
+| To | Do |
+| --- | --- |
+| send now | tap or hold ⌘⌥ while it listens |
+| cut in | talk, or say "stop" |
+| leave | tap ⌘⌥ while Oko answers, tap before saying anything, press Esc, or say nothing for a minute |
 
-Hands-free turns send no screenshot: its upload was the largest wait between the end of speech and the answer (about 0.6 s of it with Claude, measured 18 December). Ask with a hold of ⌘⌥ when the screen matters.
+A failed answer or an ordinary recording also ends the conversation. Holding ⌘⌥ still works as push-to-talk.
 
-Deciding when you have finished runs on the Mac: Oko's own microphone audio, Parakeet Ultra for the words, and Apple's on-device model to judge whether the request is finished.
-
-## The conversation
+Hands-free turns send no screenshot: its upload was the largest wait before the answer (about 0.6 s of it with Claude, measured 18 December). Ask with a hold of ⌘⌥ when the screen matters.
 
 ```text
-double tap ─► listening ─► turn ends (judged or silence) ─► answering
-                  ▲                                             │ the answer and its speech finish,
-                  │                                             │ or the person talks over them
-                  └─────────────────── listening again ◄────────┘
-listening: nothing said for 8 s ─► over        answering: Stop, Esc or a failed answer ─► over
+double tap ─► listening ─► the turn ends ─► answering ─► the answer and its speech finish ─► listening again
+                  ▲                             │ a voice ─► Oko pauses ─► the words
+                  └──────── a person's ◄────────┴── nobody's ─► Oko goes on
 ```
 
-`AppCoordinator.liveConversation` holds the state (`listening`, `answering`). `scheduleLiveContinuation()` starts the next listening on the main actor after the callback that finished the answer, once the agent is idle, speech is done and no recording or submission is pending; it plays the press sound. Drawing that stays on screen does not hold the conversation.
+`AppCoordinator.liveConversation` holds the state (`listening`, `answering`). `scheduleLiveContinuation()` starts the next listening once the agent is idle, speech is done and nothing is being recorded or sent. Drawing that stays on screen does not hold the conversation.
+
+## One microphone for the whole conversation
+
+A conversation's first turn, like push-to-talk, uses the plain microphone. When that turn is sent, [ConversationMicrophone](../../Sources/Voice/Capture/ConversationMicrophone.swift) opens one stream in the background and keeps it open until the conversation ends. Every later turn is a stretch of that stream, so nothing opens or closes between turns and no first word is lost. Opening takes about a second, in which Oko is still thinking.
+
+| Output | Microphone | Why |
+| --- | --- | --- |
+| speakers | Apple's voice-processing unit | removes what the Mac plays, Oko's voice included |
+| headphones | the plain unit, with push-to-talk's boost | there is no echo; voice processing between a built-in microphone and Bluetooth headphones gave recordings without words |
+
+A Bluetooth speaker looks like headphones to macOS. If Oko reads its own words twice there, that output gets the voice-processing unit from the next answer on.
+
+Rules that are easy to break, all measured on 21 December ([NativeConversationAudioStream](../../Sources/Voice/Capture/ConversationAudioStream.swift)):
+
+- From creation to disposal, the voice-processing unit makes every other microphone client in the app about 36 dB quieter, and a second input unit does not open at all. So no other recording runs beside it, and it cannot be prepared during the first turn.
+- Creating it takes 0.6–1.1 s and disposing of it 0.1–0.5 s, each blocking its thread. None of it runs on the main actor.
+- Its speaker side needs a source, so it plays silence. Without one macOS reports an I/O fault on every cycle.
+- Its audio is not boosted. Boosting it also raises what is left of Oko's voice, which then passes for a person.
+- It lowers other sound by 4 dB while open, the least macOS allows. Oko does not lower other apps itself meanwhile.
 
 ## Talking over Oko
 
+[TalkOverDetector](../../Sources/Voice/LiveTurn/TalkOverDetector.swift) hears every chunk while Oko answers.
+
 ```text
-turn sent ─► echo-cancelled microphone opens (standby) ─► Oko thinks, then speaks
-                 │ 20 ms loudness windows of what is left after Oko's own voice is removed
-                 │ talking: 0.16 s within 0.3 s at -45 dBFS or more
-                 ▼
-             Parakeet: the talking so far, from 0.6 s before it was confirmed (latest 4 s)
-                 │ fewer than two words ─────────────► wait for the next 0.2 s
-                 │ a stretch of what Oko is saying ──► ignored (liveOwnVoiceIgnored)
-                 ▼ other words
-             Oko's speech stops ─► the same microphone becomes the next recording,
-                                   starting 0.6 s before the talking was confirmed
+0.12 s of voice within 0.2 s, at -40 dBFS or more ─► Oko pauses
+   0.3 s of quiet ─► Parakeet reads all of it ─┬─ no words, or only Oko's own ─► Oko goes on from the same word
+                                               └─ any others ──────────────────► Oko stops and listens
+   still talking ─► read again every 0.4 s; any word from after the pause is a person's
 ```
 
-From a hands-free turn's send until the conversation ends, one microphone stays open ([ConversationMicrophone](../../Sources/Voice/Capture/ConversationMicrophone.swift)). It is Apple's voice-processing unit, which removes from the microphone what the Mac is playing. While Oko answers it stands by and watches for a person's voice ([SpeechOnset](../../Sources/Voice/LiveTurn/SpeechOnset.swift)). The next recording, whether the person cut in or the answer simply finished, continues from that open microphone: closing one and opening another takes 0.1–0.3 s, which is a person's first word. When nobody cut in, the recording begins with the last 0.3 s heard.
+- **Whose words.** What is left of Oko's voice can still be read as words. [OwnVoice](../../Sources/Voice/LiveTurn/OwnVoice.swift) compares them with what Oko has been given to say: when every neighbouring pair is found there, with about a third of the letters different at most, they are Oko's. One word alone must be one of Oko's exactly, and not loud, so "stop" is a person.
+- **False alarms get rarer.** A noise that paused Oko has to be louder to do so again in that answer; Oko's own voice, for the rest of the conversation. Its first 1.5 s of speaking ask for -30 dBFS, because echo cancellation is still finding its place. Once it has read its own words three times, it stops pausing first and speaks on until it has read someone else's.
+- **On headphones** nothing removes typing, so Oko always reads the words first and speaks on through noises.
+- **Nothing is lost.** The next recording begins 0.15 s before the first loud sound.
+- A pause nobody ends ends by itself after 4 s.
 
-Echo cancellation does not remove all of Oko's voice. In the first real conversation on MacBook speakers (18 December), Oko cut itself off twice, each time about 0.6 s into a sentence, and sent its own words back as the person's: "Hey then" for its "Hey there!", and "I can explain" from its answer. So talking over the answer counts only once its words are known ([OwnVoice](../../Sources/Voice/LiveTurn/OwnVoice.swift)). Every pair of neighbouring words heard must appear in what Oko has handed its voice this turn, with at most a third of the letters different, for the talking to be Oko's own. One word alone is too little to tell a misheard echo from a person, so a lone "stop" waits for the next word; tap ⌘⌥ to stop at once. The check adds about 0.1 s for Parakeet, and more while the first words are still under two. Parakeet serves one session at a time, so a check waits for the last turn's final transcript, and the next recording waits for a running check.
-
-While that microphone is open, Oko does not lower other apps' audio itself: Apple's voice processing does, and Oko's own lowering failed within about a second beside it, at every send and every spoken answer.
-
-Cutting in stops Oko's speech at once and does not stop the answer itself. The new words reach the turn in progress, exactly as when ⌘⌥ is held during an answer. No sound plays, because the person is talking. Talking while the previous turn's words are still being transcribed or sent starts nothing; the microphone keeps reporting for as long as the person talks, so the interruption takes effect as soon as the answer is under way.
-
-A conversation's first turn and every push-to-talk recording still use the plain microphone. The two never run together: while the voice-processing unit is open, macOS gives every other client of the microphone a much quieter signal.
-
-To compare a conversation without it, `defaults write dev.macvoicecompanion.prototype LiveMode.listenWhileAnswering -bool NO` keeps the microphone closed while Oko answers, from the next send; deleting the key turns it back on.
-
-Measured on 18 December (MacBook speakers at 25% volume, nobody talking, a 7 s spoken sentence): the plain microphone heard the sentence at a median of -37 dBFS, and the turn detector counted 6.2 s of it as speech. Echo-cancelled, the level stayed at the room's own, with blips of at most -39 dBFS that reached -45 dBFS in 2 of 350 windows. `scripts/test-integration.sh native-mic` repeats this in the app's own microphone path: it speaks a sentence from the Mac and fails if that is heard as a person.
-
-Not measured: louder speaker volumes, other rooms and microphones, and whether macOS lowers Oko's speech while that microphone is open (it is asked to lower other audio as little as it can). Echo that Parakeet mishears badly, or a number Oko writes as digits and says as words, can still pass for a person.
+Cutting in stops the speech, not the answer: the new words reach the turn in progress, as when ⌘⌥ is held during an answer. Words spoken while the last turn is still being sent wait for it.
 
 ## How a turn ends
 
-```text
-double tap ─► recording (as for a hold) ─► keys up, still recording
-   frames every 200 ms ─► SpeechActivity (20 ms loudness windows)
-   pause ≥ 0.3 s after speech ─► Parakeet: all audio so far ─► Apple judge
-        SEND, no speech since ─────────────────────────────► send (judged)
-        WAIT, or no verdict ───────────────────────────────► keep listening
-   silence ≥ 2 s after speech ─────────────────────────────► send (silence)
-   no Apple model on this Mac: silence ≥ 1.2 s ────────────► send (silence)
-   8 s heard, under 0.25 s of it speech ───────────────────► stop quietly (nothing said)
-```
+[LiveTurnDetector](../../Sources/Voice/LiveTurn/LiveTurnDetector.swift) reads the words at each pause of 0.3 s. How they end ([RequestEnding](../../Sources/Voice/LiveTurn/RequestEnding.swift)) sets the quiet that ends the turn:
 
-To compare without the Apple judge, `defaults write dev.macvoicecompanion.prototype LiveMode.turnJudge -bool NO` ends every turn on 1.2 s of silence, from the next listening; deleting the key turns it back on.
+| The words so far | Quiet needed |
+| --- | --- |
+| "What does the red line mean?" | 0.6 s |
+| "Open the second tab." | 0.9 s |
+| "Set a timer for 10.", "Hey." | 1.2 s |
+| "Open Safari and search for" | 2 s |
+| none: a cough, typing | the turn goes on |
 
-Sending is the same path as releasing the keys (`keyUp()`): the recording stops, Parakeet transcribes the whole clip once more (or reuses the pause's text when no audio came after it), and the request goes to the model without a screenshot.
+None of these is certain. In 452 of the founder's requests a question was the end 64% of the time and a statement 48%. Short waits are still right, because ending early costs little: the answer takes about a second to be heard, and a person who goes on before then only adds to the request.
 
-| Piece | Owner | What it does |
+`LiveMode.turnJudge` also asks Apple's on-device model ([TurnJudge](../../Sources/Voice/LiveTurn/TurnJudge.swift)); a SEND ends the turn at once and anything else waits for 2 s. It is off: at pauses in the recordings of 18 December it was right 24 to 26 times in 30 and took 0.3–0.5 s a verdict.
+
+Sending is the same path as releasing the keys (`keyUp()`): Parakeet transcribes the whole recording once more, and the request goes to the model without a screenshot.
+
+## Switches
+
+Set with `defaults write dev.macvoicecompanion.prototype <key> -bool YES|NO`; deleting the key restores the default.
+
+| Key | Default | Read at |
 | --- | --- | --- |
-| [SpeechActivity](../../Sources/Voice/LiveTurn/SpeechActivity.swift) | speech or silence | Loudness per 20 ms against a learned noise floor: speech is 10 dB above it and above -55 dBFS, for two windows in a row. The floor starts no higher than -50 dBFS, falls at once to quieter windows and rises about 1 dB a second. Times are counted in samples (audio time). |
-| [TurnJudge](../../Sources/Voice/LiveTurn/TurnJudge.swift) | finished or not | Apple's on-device model with one-word answers (SEND or WAIT), greedy sampling, a fresh session per verdict that is warmed ahead of time. It sees bare lowercase words: punctuation made "Set a timer for 10." look finished. |
-| [LiveTurnDetector](../../Sources/Voice/LiveTurn/LiveTurnDetector.swift) | when to send | Joins the two. A verdict that returns after the person spoke again is ignored; the next pause asks again. |
-| `StreamingVoiceController.listenHandsFree` | the recording | Feeds the detector the same PCM it sends to Parakeet and asks the channel for the text so far, after the queued audio has reached it. |
-| `AppCoordinator.shortcutPressed(doubleTap:)` | the keys | Turns a double tap's recording into a hands-free one (`RecordingGesture.live`) and ends it on the detector's decision or the next press. |
-| `AppCoordinator.scheduleLiveContinuation()` | the conversation | Starts the next hands-free recording once the answer and its speech have finished. |
-| [ConversationMicrophone](../../Sources/Voice/Capture/ConversationMicrophone.swift) | the open microphone | Stands by, echo-cancelled, while Oko answers; becomes the next recording with the audio it already heard. |
-| [SpeechOnset](../../Sources/Voice/LiveTurn/SpeechOnset.swift) | a person over Oko's voice | 8 of the last 15 windows at -45 dBFS or more. |
-| [OwnVoice](../../Sources/Voice/LiveTurn/OwnVoice.swift) | a person, not Oko's echo | Every pair of heard words must run along what Oko is saying for the talking to be Oko's own. |
-| `StreamingVoiceController.standBy(saying:onHeard:)` | the check | Transcribes the talking over the answer in a Parakeet session between recordings and reports a person once. |
-| `AppCoordinator.interruptedBySpeech()` | cutting in | Stops the speech and starts the next hands-free recording. |
+| `LiveMode.listenWhileAnswering` | on | each send |
+| `LiveMode.turnJudge` | off | each listening |
 
-## Measured, and what is not yet
+## Seeing what happened
 
-From the 18 December measurements ([live-mode evaluation](../../evaluations/live-mode-2026-12-18/README.md), synthetic voices):
+The trace records `liveListeningStarted`, `liveTurnEnded` (its frame count is the quiet waited, in 16 kHz frames) and `liveInterrupted`. The diagnostics journal records `conversationMicrophoneOpened`, `…Closed` and `…Failed` with their duration and devices, and one `talkOver` event for each decision: what it was (`began`, `person`, `ownVoice`, `noWords`), its level, the level needed, its length and the number of words. `listened` sums up each answer, so a voice that was missed can be explained.
 
-- Parakeet Ultra on all audio so far: 0.7% word errors, 65 ms median a pass.
-- Apple judge: 0.3–0.5 s a verdict; on Parakeet's text without punctuation it cut nobody off and made 6 of 30 people wait for the fallback.
-- Expected stop → send: about 0.3 s pause + up to 0.2 s for the next audio batch + 0.07 s Parakeet + 0.3–0.5 s judge ≈ 0.7–1.1 s. A WAIT costs up to 2 s.
+## Measured, and not yet
 
-First in-app turns, 18 December (one real voice, Claude Haiku 5.5 at low effort, with a screenshot): the detector decided 0.70–0.96 s after the last speech; the answer's first word came about 3.8 s after the person stopped. Of that, sending the request took 1.55 s (a new connection to the Claude API plus the 238 KB screenshot), the model 1.19 s. Since then the screenshot is left out of hands-free turns and the connection opens as the recording starts ([Claude provider](../agent/CLAUDE_PROVIDER.md)); the new total is not yet measured.
+21 December, MacBook speakers and microphone at 25–75% volume, as the level six of ten 20 ms windows hold:
 
-The trace records `liveListeningStarted` and `liveTurnEnded`; the latter's frame count is the silence waited after the last speech, in 16 kHz frames. A turn that began with the person cutting in also records `liveInterrupted`; one that then ends in `transcriptionNoSpeech` was a false alarm.
+- A person talking over Oko: -22 dBFS (one real sentence). Oko would have paused 0.12 s after its first loud sound and read it correctly 0.67 s in.
+- What is left of Oko's voice: at most -47 dBFS in 28 of 29 takes, -42 in the other. After someone else had talked in the room, its next sentence came back at -31 dBFS.
+- Parakeet reads a sentence in about 80 ms, and in about 280 ms after a minute of quiet before it. Its process stops 30 s after its last reading; starting it again adds about 0.4 s.
 
-Not built yet: a short spoken acknowledgement at the send, the "Hey Oko" wake word, and sending speculatively at the pause.
+`scripts/test-integration.sh native-mic` speaks a sentence from the Mac and fails if that is heard as a person. It skips where the room is not quiet beforehand.
+
+Not measured: a whole conversation with a real person on this build, headphones on real hardware, other Macs and rooms, and the wait from the end of speech to the first sound of the answer.
+
+Not built: a short spoken acknowledgement at the send, the "Hey Oko" wake word, and sending at the pause before the turn has ended.

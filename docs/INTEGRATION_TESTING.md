@@ -28,7 +28,7 @@ From the project root, with Xcode and XcodeGen installed. On the CUA branch, pre
 swift test --package-path Packages/Island
 swift test --package-path Packages/DynamicNotchKit
 python3 scripts/generate-design-tokens.py --check
-./scripts/test-integration.sh native-mic # explicitly opt in to a real mic capture; signed, and speaks one sentence aloud (stay quiet)
+./scripts/test-integration.sh native-mic # explicitly opt in to a real mic capture; signed, speaks one sentence aloud, and skips if the room is not quiet
 ```
 
 Tests do not share the signed application's build directory. The automated run disables signing and doesn't start any real agent, call external APIs, modify TCC permissions, or move the pointer. Hosted controls receive synthetic events directly in their fixture windows. Normal runs never order those windows on screen. Visible UI checks require `native-ui`, which injects `OKO_RUN_NATIVE_UI_TESTS=1` into the isolated test host and runs the three package control/lifecycle checks serially.
