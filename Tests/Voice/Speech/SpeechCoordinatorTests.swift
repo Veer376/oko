@@ -521,6 +521,8 @@ final class SpeechCoordinatorTests: XCTestCase {
             }
             tap(at: 1.3)
             XCTAssertEqual([voice.presses, voice.releases, voice.handsFree], [2, 1, 1], "The second tap's release keeps listening")
+            tap(at: 1.6); tap(at: 1.9)
+            XCTAssertEqual([voice.presses, voice.releases, voice.handsFree], [2, 1, 1], "Neither do more quick taps send an empty request")
             XCTAssertTrue(coordinator.isRecordingHeld)
             switch ending {
             case .judged: voice.endTurn(.init(reason: .judged, afterSpeech: 0.3))

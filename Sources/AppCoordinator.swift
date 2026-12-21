@@ -578,7 +578,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     )
     private var manualRecording: Bool { recordingGesture == .manual || recordingGesture == .composer || recordingGesture == .handoff }
     private var wasWorkingAtShortcutDown = false
-    /// The press that began hands-free listening; its release must not end it.
+    /// The press that began hands-free listening, or an extra tap right after it: its release
+    /// must not end the listening.
     private var liveArmingPress = false
     /// A hands-free conversation, begun by a double tap. `.listening` while its recording runs,
     /// `.answering` from the send until Oko has finished answering, speech included; then it
@@ -1235,6 +1236,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     ///
     ///   tap ──► tiny recording, ends quietly ──► press within 0.4 s (double tap)
     ///       ──► new recording ──► hands-free ──► turn detector or another tap ──► keyUp (send)
+    ///                               └─ taps within 1.5 s of the double tap change nothing
     private func shortcutPressed(doubleTap: Bool) {
         guard !isQuitting else { return }
         if recordingGesture == .handoff {
@@ -1243,6 +1245,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             keyUp()
             return
         }
+        if recordingGesture == .live { liveArmingPress = shortcut.pressIsExtraTap }
         guard !manualRecording, recordingGesture != .live else { return }
         guard onboarding.shown && onboarding.step == .keys || permitRegularInteraction() else { return }
         let workingAtDown = isWorking

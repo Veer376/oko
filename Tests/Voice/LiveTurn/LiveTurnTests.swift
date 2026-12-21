@@ -451,6 +451,24 @@ final class LiveTurnTests: XCTestCase {
         XCTAssertEqual(gestures("222220000022222000002222200"), double + ["down", "tap"], "Three taps are a double tap and a tap")
     }
 
+    func testTapsRightAfterADoubleTapBelongToIt() {
+        let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
+        var latch = ModifierHotkeyLatch()
+        func tap(at start: TimeInterval) -> Bool {
+            _ = latch.sample(flags: pair, at: start)
+            _ = latch.sample(flags: pair, at: start + 0.05)
+            let extra = latch.pressIsExtraTap
+            XCTAssertEqual(latch.sample(flags: 0, at: start + 0.1), .up(.tap))
+            return extra
+        }
+        _ = latch.sample(flags: 0, at: 0)
+        XCTAssertEqual([1.0, 1.3, 1.6, 1.9].map(tap), [false, false, true, true], "Four quick taps are one double tap")
+        XCTAssertFalse(tap(at: 3.0), "Later than 1.5 s after the double tap it is a press of its own")
+        XCTAssertFalse(tap(at: 5.0))
+        XCTAssertFalse(tap(at: 5.3), "A new double tap")
+        XCTAssertTrue(tap(at: 6.7))
+    }
+
     private var double: [String] { ["down", "tap", "double", "tap"] }
 
     func testOkosOwnWordsHeardOverItsAnswerAreNotAPersonTalking() {

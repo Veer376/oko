@@ -32,11 +32,16 @@ enum ModifierHotkeyEvent: Equatable {
 ///   both ▔▔▔▂▂▂▔▔▔   the same: together again before `tapLimit`
 ///   both ▔▁▁▁▔▔▔     .down .up(.tap), and that press follows a tap
 ///
+/// They also add a tap: presses within `extraTapWindow` of a double tap set `pressIsExtraTap`.
+///
 /// Using a monotonic clock makes press/release and sleep timing deterministic.
 struct ModifierHotkeyLatch {
     private(set) var held = false
     /// True for a press that began within `doubleTapWindow` of a tap's release.
     private(set) var pressFollowsTap = false
+    /// True for a press so soon after a double tap that it belongs to it, not to what it started.
+    private(set) var pressIsExtraTap = false
+    private var doubleTapAt: TimeInterval?
     private var requireNeutral = true
     private var candidateSince: TimeInterval?
     private var pressedAt: TimeInterval?
@@ -60,6 +65,8 @@ struct ModifierHotkeyLatch {
     static let tapLimit: TimeInterval = 0.25
     /// From a tap's release to the next press, for the two to count as a double tap.
     static let doubleTapWindow: TimeInterval = 0.4
+    /// From a double tap's second press. Nobody has asked for anything and pressed again by then.
+    static let extraTapWindow: TimeInterval = 1.5
 
     static func isExactChord(_ flags: UInt64) -> Bool {
         let pair = command | option
@@ -126,6 +133,8 @@ struct ModifierHotkeyLatch {
             candidateSince = nil
             pressedAt = since
             pressFollowsTap = followsTap
+            pressIsExtraTap = doubleTapAt.map { since - $0 <= Self.extraTapWindow } ?? false
+            if followsTap, !pressIsExtraTap { doubleTapAt = since }
             parted = false
             lastTap = nil
             held = true
@@ -155,6 +164,7 @@ struct ModifierHotkeyLatch {
         candidateSince = nil
         pressedAt = nil
         pressFollowsTap = false
+        pressIsExtraTap = false
         chordKeyDownCount = nil
         requireNeutral = Self.isEitherHeld(currentFlags)
         return wasHeld
@@ -304,6 +314,9 @@ final class ModifierHotkeyMonitor {
     func refreshAuthorization() {
         if status != .ready || pollingTask == nil { start() }
     }
+
+    /// Whether the press in progress is one tap too many after a double tap.
+    var pressIsExtraTap: Bool { latch.pressIsExtraTap }
 
     func resetHeldState() {
         _ = latch.cancel(currentFlags: latestFlags)
