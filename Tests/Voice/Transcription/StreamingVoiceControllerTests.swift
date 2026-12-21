@@ -36,34 +36,36 @@ final class StreamingVoiceControllerTests: XCTestCase {
         }
     }
 
-    func testTalkingOverTheAnswerIsReportedOnlyWhenItsWordsAreNotOkosOwn() async {
-        let script = TalkOverScript(["Hey then", "uh", "wait what about tomorrow"])
-        let interruptions = InterruptionsFixture()
-        let voice = StreamingVoiceController(recorder: CaptureFixture(), interruptions: interruptions,
+    func testTalkingOverTheAnswerIsReadByParakeetAndOpensTheNextRecording() async {
+        let script = TalkOverScript(["Hey then", "wait what about tomorrow"])
+        let conversation = ConversationFixture()
+        let voice = StreamingVoiceController(recorder: CaptureFixture(), conversation: conversation,
                                              provider: TalkOverTranscriber(script: script), publish: { _ in })
         var heard = [TalkOver]()
-        voice.standBy(saying: { "Hey there! What can I help you with? " }, onHeard: { heard.append($0) })
-        interruptions.talk(Data(count: 3_200))
-        await wait { heard == [.ownVoice("Hey then")] }
-        interruptions.talk(Data(count: 6_400))
-        interruptions.talk(Data(count: 9_600)) // Waits for the running check, then is checked itself.
-        await wait { heard.count == 2 }
-        XCTAssertEqual(heard, [.ownVoice("Hey then"), .person], "One unclear word reports nothing")
-        interruptions.talk(Data(count: 12_800))
-        for _ in 0..<20 { await Task.yield() }
+        voice.standBy(oko: { .init(text: "Hey there! What can I help you with? ") }, onHeard: { heard.append($0) })
+        conversation.hear(.echo, 0.3); conversation.hear(.quiet, 0.4)
+        await wait { heard == [.began, .nobody] }
+        conversation.hear(.loud, 0.4); conversation.hear(.quiet, 0.4)
+        await wait { heard.contains(.person) }
         let checked = await script.checked
-        XCTAssertEqual(checked, [3_200, 6_400, 9_600], "A person is reported once; later talking belongs to the next recording")
-        XCTAssertEqual(heard.count, 2)
+        XCTAssertEqual(checked.count, 2)
+        XCTAssertNil(conversation.beginsAgo)
+        voice.press()
+        // The 0.8 s since the voice began and its lead-in: the words are part of the recording.
+        XCTAssertEqual(conversation.beginsAgo ?? 0, 0.95, accuracy: 0.05)
+        let events = heard.count
+        conversation.hear(.loud, 0.4)
+        XCTAssertEqual(heard.count, events, "Later talking belongs to the recording")
+        voice.cancel()
     }
 
-    func testTheNextRecordingWaitsForARunningCheckBecauseParakeetServesOneSession() async {
+    func testTheNextRecordingWaitsForARunningReadingBecauseParakeetServesOneSession() async {
         let script = TalkOverScript(["Hey then"], finishDelayMillis: 80)
-        let interruptions = InterruptionsFixture()
-        let microphone = CaptureFixture()
-        let voice = StreamingVoiceController(recorder: microphone, interruptions: interruptions,
+        let conversation = ConversationFixture()
+        let voice = StreamingVoiceController(recorder: CaptureFixture(), conversation: conversation,
                                              provider: TalkOverTranscriber(script: script), publish: { _ in })
-        voice.standBy(saying: { "Hey there! " }, onHeard: { _ in })
-        interruptions.talk(Data(count: 3_200))
+        voice.standBy(oko: { .init(text: "Hey there! ") }, onHeard: { _ in })
+        conversation.hear(.echo, 0.3); conversation.hear(.quiet, 0.4)
         await wait { await script.steps == ["connect"] }
         voice.press()
         await wait { await script.steps.count == 3 }
@@ -638,13 +640,18 @@ private actor FakeLiveChannel: LiveTranscriptionChannel {
     func finishCount() -> Int { finishes }
 }
 
-/// A standby that reports whatever talking the test gives it.
+/// A conversation's open microphone that hears what the test plays.
 @MainActor
-private final class InterruptionsFixture: SpeechInterruptionListening {
-    private var onSpeech: (@MainActor (Data) -> Void)?
-    func standBy(onSpeech: @escaping @MainActor (Data) -> Void) { self.onSpeech = onSpeech }
-    func standDown() { onSpeech = nil }
-    func talk(_ audio: Data) { onSpeech?(audio) }
+private final class ConversationFixture: ConversationListening {
+    private var onAudio: (@MainActor (Data) -> Void)?
+    private(set) var beginsAgo: TimeInterval?
+    func standBy(onAudio: @escaping @MainActor (Data) -> Void) { self.onAudio = onAudio }
+    func standDown() { onAudio = nil }
+    func nextRecording(beginsAgo seconds: TimeInterval) { beginsAgo = seconds }
+    func hear(_ loudness: LiveTurnAudio.Loudness, _ seconds: Double) {
+        let audio = LiveTurnAudio.pcm(loudness, seconds: seconds)
+        for start in stride(from: 0, to: audio.count, by: 1_280) { onAudio?(audio[start..<min(start + 1_280, audio.count)]) }
+    }
 }
 
 /// Answers each Parakeet session with the next scripted text, and records the order of

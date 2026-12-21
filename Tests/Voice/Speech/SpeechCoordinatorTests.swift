@@ -75,6 +75,23 @@ final class SpeechCoordinatorTests: XCTestCase {
         XCTAssertFalse(setup.speech.isHeld)
     }
 
+    func testOkosOwnVoiceIsWhatAMicrophoneCouldHearOfTheAnswer() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        setup.speech.complete(finalText: "Good to know.")
+        await wait { setup.provider.sessions.count == 1 }
+        XCTAssertEqual(setup.speech.ownVoice, .init(text: "Good to know. "), "Handed to the voice, not audible yet")
+        await setup.provider.sessions[0].emitAudio()
+        try? await Task.sleep(for: .milliseconds(30))
+        XCTAssertGreaterThan(setup.speech.ownVoice.speakingFor ?? 0, 0.02)
+        setup.players[0].completePlayback() // A short gap between two phrases.
+        XCTAssertNil(setup.speech.ownVoice.speakingFor)
+        await setup.provider.sessions[0].emitAudio()
+        XCTAssertGreaterThan(setup.speech.ownVoice.speakingFor ?? 0, 0.02, "It is still the same stretch of speaking")
+        setup.speech.cancel()
+        XCTAssertNil(setup.speech.ownVoice.speakingFor)
+    }
+
     func testAPauseThatNobodyEndsEndsByItself() async {
         let provider = FakeSpeechProvider()
         let speech = SpeechCoordinator(makeProvider: { provider }, onPlaying: { _ in }, onWarning: { _ in }, longestHold: 0.05)
@@ -532,13 +549,15 @@ final class SpeechCoordinatorTests: XCTestCase {
             voice.endTurn(.init(reason: .judged, afterSpeech: 0.5))
             XCTAssertTrue(voice.standingBy, "The microphone stays open from the send, so the answer can be talked over")
             app.testVoiceDisplay(VoiceDisplay(phase: .finalizing))
-            voice.talk()
-            XCTAssertEqual(voice.presses, 2, "Talking while the turn's words are still being read starts nothing")
+            voice.hear(.person)
+            XCTAssertEqual(voice.presses, 2, "Talking while the turn's words are still being read starts nothing yet")
             deliverFinalTranscript("What is on my screen", recordingID: try XCTUnwrap(voice.recordingID), to: app)
             await wait { worker.started }
 
             if ending == .stopWhileAnswering {
+                voice.hear(.began)
                 tap(at: 5.0)
+                XCTAssertFalse(setup.speech.isHeld, "Stop leaves no pause behind")
                 XCTAssertEqual(worker.stops, 1, "A tap while Oko answers is Stop")
                 for _ in 0..<10 { await Task.yield() }
                 XCTAssertFalse(app.isRecordingHeld, "Stop ends the conversation: nothing listens again")
@@ -559,18 +578,23 @@ final class SpeechCoordinatorTests: XCTestCase {
             if ending == .talkedOver {
                 let cues = app.testShortcutCues.count
                 XCTAssertTrue(setup.speech.isBusy)
-                XCTAssertEqual(voice.saying?(), "A spoken answer. ", "The check hears against what Oko has said")
-                voice.echo("a spoken")
-                XCTAssertTrue(setup.speech.isBusy, "Oko's own words do not stop it")
+                XCTAssertEqual(voice.oko?(), .init(text: "A spoken answer. "), "Handed to the voice, not audible yet")
+                voice.hear(.began)
+                XCTAssertTrue(setup.speech.isHeld, "Oko goes quiet the moment it hears a voice")
+                voice.hear(.nobody)
+                XCTAssertFalse(setup.speech.isHeld, "and goes on when it was nobody's")
+                XCTAssertTrue(setup.speech.isBusy)
                 XCTAssertEqual(voice.presses, 2)
-                voice.talk()
-                XCTAssertFalse(setup.speech.isBusy, "Oko goes quiet the moment the person talks")
+                voice.hear(.began)
+                voice.hear(.person)
+                XCTAssertFalse(setup.speech.isBusy, "A person's words end the answer")
+                XCTAssertFalse(setup.speech.isHeld, "The next answer is not held")
                 XCTAssertEqual([voice.presses, voice.handsFree], [3, 2], "and listens, still hands-free")
                 XCTAssertTrue(app.isRecordingHeld)
                 XCTAssertEqual(app.sceneContextMessage, "Hands-free: no screenshot")
                 XCTAssertEqual(app.testShortcutCues.count, cues, "No cue plays over the person's words")
                 XCTAssertEqual(worker.stops, 0, "Their words go to the turn in progress")
-                voice.talk()
+                voice.hear(.person)
                 XCTAssertEqual(voice.presses, 3, "A recording is not interrupted by its own speaker")
 
                 // A turn without words listens again; a second one in a row ends the conversation.
@@ -1317,16 +1341,14 @@ private final class HandsFreeVoice: VoiceInteractionHandling {
     }
     func endTurn(_ end: LiveTurnEnd) { turnEnd?(end) }
     private var onHeard: (@MainActor (TalkOver) -> Void)?
-    private(set) var saying: (@MainActor () -> String)?
+    private(set) var oko: (@MainActor () -> OkosVoice)?
     var standingBy: Bool { onHeard != nil }
-    func standBy(saying: @escaping @MainActor () -> String, onHeard: @escaping @MainActor (TalkOver) -> Void) {
-        self.saying = saying; self.onHeard = onHeard
+    func standBy(oko: @escaping @MainActor () -> OkosVoice, onHeard: @escaping @MainActor (TalkOver) -> Void) {
+        self.oko = oko; self.onHeard = onHeard
     }
-    func standDown() { onHeard = nil; saying = nil }
-    /// A person talks while the microphone stands by.
-    func talk() { onHeard?(.person) }
-    /// Oko's own voice gets past echo cancellation.
-    func echo(_ words: String) { onHeard?(.ownVoice(words)) }
+    func standDown() { onHeard = nil; oko = nil }
+    /// What the open microphone hears while it stands by.
+    func hear(_ heard: TalkOver) { onHeard?(heard) }
 }
 
 private final class ShortcutStopVoice: VoiceInteractionHandling {

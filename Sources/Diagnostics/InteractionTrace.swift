@@ -27,9 +27,8 @@ enum TraceEvent: String, Codable, Sendable {
     case shortcutPollingUnavailable
     /// A double tap continued the recording hands-free; `liveTurnEnded` carries the silence
     /// waited after the last speech, as 16 kHz frames. `liveInterrupted` marks a turn that
-    /// began with the person talking over the answer; `liveOwnVoiceIgnored`, talking over it
-    /// whose words were Oko's own.
-    case liveListeningStarted, liveTurnEnded, liveInterrupted, liveOwnVoiceIgnored
+    /// began with the person talking over the answer.
+    case liveListeningStarted, liveTurnEnded, liveInterrupted
 }
 
 enum TraceFailure: String, Codable, Sendable {

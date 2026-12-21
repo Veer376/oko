@@ -51,27 +51,33 @@ final class NativeMicrophoneSmokeTests: XCTestCase {
             throw XCTSkip("The test-host app is not already authorized for microphone use; no prompt will be requested")
         }
 
-        let microphone = ConversationMicrophone(
-            plain: MicrophoneCapture(),
-            echoCancelled: MicrophoneCapture(engine: NativeMicrophoneAudioEngine(echoCancelled: true)))
-        var reports = 0
-        microphone.standBy { _ in reports += 1 }
+        let microphone = ConversationMicrophone(plain: MicrophoneCapture(), stream: NativeConversationAudioStream())
         defer { microphone.standDown() }
-        try await Task.sleep(for: .seconds(1))
-
+        var heard = 0, events = [TalkOver](), reports = [TalkOverDetector.Report]()
         let synthesizer = AVSpeechSynthesizer()
+        var spokenSince: ContinuousClock.Instant?
+        let detector = TalkOverDetector(oko: {
+            if synthesizer.isSpeaking, spokenSince == nil { spokenSince = .now }
+            return .init(speakingFor: spokenSince.map { $0.duration(to: .now) / .seconds(1) })
+        }, transcribe: { _ in "" }, onReport: { reports.append($0) }, onEvent: { events.append($0) })
+        microphone.standBy { heard += $0.count; detector.receive($0) }
+        for _ in 0..<150 where heard == 0 { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertGreaterThan(heard, 0, "The echo-cancelled microphone delivered no audio")
+
         synthesizer.speak(AVSpeechUtterance(string: "Sure. The quickest way to do that is to open the settings, pick the second tab, and turn on the option near the bottom."))
         for _ in 0..<100 where !synthesizer.isSpeaking { try await Task.sleep(for: .milliseconds(20)) }
         XCTAssertTrue(synthesizer.isSpeaking, "Nothing was spoken, so nothing was proven")
         while synthesizer.isSpeaking { try await Task.sleep(for: .milliseconds(100)) }
-        XCTAssertEqual(reports, 0, "The Mac's own voice was heard as a person talking")
+        detector.cancel()
+        XCTAssertEqual(events, [], "The Mac's own voice was heard as someone talking: \(reports)")
 
-        // The open microphone becomes the next recording, and it has been hearing all along.
+        // The open microphone becomes the next recording without a gap.
         let session = UUID()
-        var opening = 0
-        try await microphone.start(sessionID: session) { if case .frames(_, _, _, let pcm) = $0 { opening += pcm.count } }
-        XCTAssertGreaterThan(opening, 0, "The echo-cancelled microphone delivered no audio")
+        var recorded = 0
+        try await microphone.start(sessionID: session) { if case .frames(_, _, _, let pcm) = $0 { recorded += pcm.count } }
+        try await Task.sleep(for: .milliseconds(200))
         let clip = await microphone.stop(sessionID: session)
-        XCTAssertGreaterThan(clip?.frameCount ?? 0, 0)
+        XCTAssertGreaterThan(recorded, 0)
+        XCTAssertEqual(clip?.frameCount, recorded / 2)
     }
 }

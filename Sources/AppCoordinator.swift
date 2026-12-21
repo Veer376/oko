@@ -32,16 +32,21 @@ final class AppCoordinator: NSObject, ObservableObject {
 
         }
     )
-    private func makeMicrophoneCapture(echoCancelled: Bool = false) -> MicrophoneCapture {
-        MicrophoneCapture(engine: NativeMicrophoneAudioEngine(echoCancelled: echoCancelled), onNativeCapture: { [weak self] id, active in
+    /// Push-to-talk records with the plain microphone. A hands-free conversation keeps one open
+    /// of its own; Apple's voice processing lowers other audio itself while that one cancels
+    /// echo, and Oko's own lowering cannot run beside it: it failed within about a second, at
+    /// every send and every spoken answer (18 Dec 2026).
+    private func makeMicrophone() -> ConversationMicrophone {
+        let recording: @MainActor (UUID, Bool) -> Void = { [weak self] id, active in
             guard let self else { return }
-            if echoCancelled {
-                // Apple's voice processing lowers other audio itself while this microphone is open,
-                // and Oko's own lowering cannot run beside it: it failed within about a second, at
-                // every send and every spoken answer (18 Dec 2026).
+            if active { audioDucking.acquire(id, reason: .recording) } else { audioDucking.release(id) }
+        }
+        return ConversationMicrophone(
+            plain: MicrophoneCapture(onNativeCapture: recording), stream: NativeConversationAudioStream(),
+            onNativeCapture: recording, onEchoCancellation: { [weak self] active in
+                guard let self else { return }
                 audioDucking.setEnabled(!active && audioDuckingSupported && !Self.isTestHost)
-            } else if active { audioDucking.acquire(id, reason: .recording) } else { audioDucking.release(id) }
-        })
+            })
     }
     @Published private(set) var selectedOpenAIModel = AppCoordinator.preferences.string(forKey: "Agent.openAIModel") ?? AgentRuntimeSettings.model
     @Published private(set) var selectedReasoningEffort = AppCoordinator.savedReasoning(
@@ -577,12 +582,13 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var liveArmingPress = false
     /// A hands-free conversation, begun by a double tap. `.listening` while its recording runs,
     /// `.answering` from the send until Oko has finished answering, speech included; then it
-    /// listens again. The microphone stays open through the answer, and talking over it starts
-    /// the next listening at once. Saying nothing, Stop, Esc, a failed answer or another
-    /// recording ends it.
+    /// listens again. The microphone stays open through the answer: Oko goes quiet when it hears
+    /// a voice, and once that is a person's it listens to them at once. Saying nothing, Stop,
+    /// Esc, a failed answer or another recording ends it.
     ///
     ///   double tap ─► listening ─ turn ends ─► answering ─ answer and speech done ─► listening …
-    ///                                             └─ the person talks ─► Oko goes quiet ─► listening …
+    ///                                             └─ a voice ─► Oko pauses ─┬─ a person ─► listening …
+    ///                                                                       └─ nobody ─► Oko goes on
     private enum LiveConversation { case listening, answering }
     private var liveConversation: LiveConversation?
     private var liveContinuation: Task<Void, Never>?
@@ -784,11 +790,10 @@ final class AppCoordinator: NSObject, ObservableObject {
         let transcriptReady: @MainActor (String, UUID) -> Void = { [weak self] text, id in
             self?.receiveVoiceTranscript(text, recordingID: id)
         }
-        let microphone = ConversationMicrophone(plain: makeMicrophoneCapture(),
-                                                echoCancelled: makeMicrophoneCapture(echoCancelled: true))
+        let microphone = makeMicrophone()
         nonisolated(unsafe) let preferences = Self.preferences // UserDefaults is thread-safe.
         let controller = StreamingVoiceController(
-            recorder: microphone, interruptions: microphone,
+            recorder: microphone, conversation: microphone,
             provider: ParakeetTranscriber(runtime: parakeetRuntime),
             // `defaults write <bundle id> LiveMode.turnJudge -bool NO` turns the judge off: every
             // hands-free turn then ends on silence alone, from the next listening.
@@ -1144,6 +1149,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         // Stop local audio at the very start of the shortcut callback: overlay
         // layout and other work must never delay audible interruption.
         stopSpeech()
+        speech.resume() // A pause belonged to the answer that just ended; the next one speaks.
         // Freeze the external window before presenting Oko or starting
         // asynchronous audio/transcription. Capture never delays mic startup.
         voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil
@@ -1278,7 +1284,15 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
 
-    /// The person is talking over a hands-free answer: Oko goes quiet and listens. Their words
+    private func heardOverAnswer(_ heard: TalkOver) {
+        switch heard {
+        case .began: speech.hold()
+        case .nobody: speech.resume()
+        case .person: interruptedBySpeech()
+        }
+    }
+
+    /// The person is talking over a hands-free answer: Oko stays quiet and listens. Their words
     /// reach the turn in progress, as they do when the keys are held during an answer.
     private func interruptedBySpeech() {
         let answering = [agent.display.phase, agentDisplay.phase].contains { $0.isRunning } || speech.isBusy
@@ -1303,6 +1317,7 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     private func endLiveConversation() {
         liveConversation = nil
+        speech.resume()
         liveContinuation?.cancel(); liveContinuation = nil
         liveWordlessTurns = 0
         voiceController?.standDown()
@@ -1332,12 +1347,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         voice.release()
         // The conversation's microphone stays open through the answer, so it can be talked over.
         if live, listensWhileAnswering {
-            voice.standBy(saying: { [weak self] in self?.speech.voicedText ?? "" }, onHeard: { [weak self] heard in
-                switch heard {
-                case .person: self?.interruptedBySpeech()
-                case .ownVoice: self?.activeTrace?.event(.liveOwnVoiceIgnored)
-                }
-            })
+            voice.standBy(oko: { [weak self] in self?.speech.ownVoice ?? .init() },
+                          onHeard: { [weak self] heard in self?.heardOverAnswer(heard) })
         }
         refreshOverlay()
     }

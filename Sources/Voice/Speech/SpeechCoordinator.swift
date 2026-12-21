@@ -34,8 +34,14 @@ final class SpeechCoordinator {
     private(set) var failure: SpeechFailure?
     private var omittedPrefix = ""
     private(set) var turnID: UUID?
-    /// What this turn has handed to the voice so far. Heard over the answer, it is Oko's own voice.
-    private(set) var voicedText = ""
+    /// What this turn has handed to the voice so far.
+    private var voicedText = ""
+    private var audibleSince: ContinuousClock.Instant?
+    private var quietSince: ContinuousClock.Instant?
+    /// What a microphone may hear of this answer.
+    var ownVoice: OkosVoice {
+        .init(text: voicedText, speakingFor: playbackActive ? audibleSince.map { $0.duration(to: .now) / .seconds(1) } : nil)
+    }
     private var input: AsyncStream<SpeechCommand>.Continuation?
     private var senderTask: Task<Void, Never>?
     private var wordTimer: Task<Void, Never>?
@@ -355,7 +361,7 @@ final class SpeechCoordinator {
                 playbackGain,
                 { [weak self] active in
                     guard let self, self.turnID == id else { return }
-                    self.playbackActive = active
+                    self.setAudible(active)
                     self.diagnostic(active ? "playbackStarted" : "playbackDrained")
                     if !active && self.synthesisCompleted { self.endTurn(completed: true) }
                     self.onPlaying(active)
@@ -471,7 +477,7 @@ final class SpeechCoordinator {
         player = nil
         pendingBeatMarks.removeAll()
         if playbackActive {
-            playbackActive = false
+            setAudible(false)
             onPlaying(false)
         }
         firstPhraseSent = false
@@ -483,6 +489,17 @@ final class SpeechCoordinator {
                                 outcome: completed ? .completed : .cancelled) }
         diagnosticContext = nil
         if wasBusy { onFinished() }
+    }
+
+    /// Phrases follow each other with short gaps; those do not begin a new stretch of speaking.
+    private func setAudible(_ active: Bool) {
+        playbackActive = active
+        if active {
+            if audibleSince == nil || (quietSince?.duration(to: .now) ?? .zero) > .seconds(1) { audibleSince = .now }
+            quietSince = nil
+        } else {
+            quietSince = .now
+        }
     }
 
     private func handleOutputRouteChange(to nextRoute: AudioOutputRouteKind?, id: UUID) {

@@ -11,7 +11,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     private var loggedFirstInterim = false
     private var loggedFirstFinal = false
     private let recorder: any VoiceCapturing
-    private let interruptions: (any SpeechInterruptionListening)?
+    private let conversation: (any ConversationListening)?
     private let capture: VoiceCaptureLifecycle
     private let provider: any LiveTranscriptionProvider
     private let publish: @MainActor (VoiceDisplay) -> Void
@@ -42,17 +42,16 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     private let turnTiming: LiveTurnDetector.Timing
     /// Present while the current recording continues hands-free.
     private var handsFree: LiveTurnDetector?
-    /// Present while Oko answers in a conversation: what it is saying, and who to tell.
-    private var talkOver: (saying: @MainActor () -> String, onHeard: @MainActor (TalkOver) -> Void)?
-    /// The running check of talking over the answer, and the newer audio waiting for it.
-    private var talkOverCheck: Task<Void, Never>?
-    private var talkOverWaiting: Data?
-    /// The most talking a check transcribes: the latest 4 s.
-    private static let checkedBytes = 4 * WAVEncoding.rate * 2
+    /// Present while Oko answers in a conversation.
+    private var talkOver: TalkOverDetector?
+    /// How Oko's own voice has come back in this conversation; its next answer starts from it.
+    private var echo = TalkOverDetector.Echo()
+    /// The words being read from talking over the answer.
+    private var talkOverReading: Task<String, Never>?
 
     init(
         recorder: any VoiceCapturing,
-        interruptions: (any SpeechInterruptionListening)? = nil,
+        conversation: (any ConversationListening)? = nil,
         provider: any LiveTranscriptionProvider,
         maxPendingBytes: Int = 120 * 16_000 * 2,
         turnJudge: any TurnJudging = AppleTurnJudge(),
@@ -61,7 +60,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         onFinalTranscript: @escaping @MainActor (String, UUID) -> Void = { _, _ in }
     ) {
         self.recorder = recorder
-        self.interruptions = interruptions
+        self.conversation = conversation
         self.capture = VoiceCaptureLifecycle(recorder: recorder)
         self.provider = provider
         self.maxPendingBytes = maxPendingBytes
@@ -92,52 +91,47 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         return true
     }
 
-    /// While Oko answers: reports talking over it once its words show whose it is. Oko's voice
-    /// can get past echo cancellation, and only a person's words should stop the answer.
+    /// While Oko answers:
     ///
-    ///   talking ─► its audio so far (latest 4 s) ─► Parakeet, between recordings ─► words
-    ///        fewer than two words ───────────► wait for the next chunk
-    ///        a stretch of what Oko is saying ─► .ownVoice, keep standing by
-    ///        anything else ──────────────────► .person, once
+    ///   open microphone ─► chunks ─► TalkOverDetector ─► .began / .person / .nobody ─► onHeard
+    ///                                   └─ whose voice is it? ─► Parakeet, between recordings
     ///
-    /// Parakeet serves one session at a time, so a check waits for the last recording's final
-    /// transcript, and the next recording waits for a running check (about 0.1 s).
-    func standBy(saying: @escaping @MainActor () -> String, onHeard: @escaping @MainActor (TalkOver) -> Void) {
-        talkOver = (saying, onHeard)
-        interruptions?.standBy(onSpeech: { [weak self] heard in self?.checkTalkOver(heard) })
+    /// Parakeet serves one session at a time, so a reading waits for the last recording's final
+    /// transcript, and the next recording waits for a running reading (about 0.1 s).
+    func standBy(oko: @escaping @MainActor () -> OkosVoice, onHeard: @escaping @MainActor (TalkOver) -> Void) {
+        endTalkOver()
+        let detector = TalkOverDetector(echo: echo, oko: oko, transcribe: { [weak self] audio in
+            await self?.readTalkOver(audio) ?? ""
+        }, onReport: { [weak self] report in
+            self?.trace?.diagnosticStore?.emit("talkOver", subsystem: .microphone, context: self?.trace?.diagnosticContext,
+                                               details: .init(talkOver: report))
+        }, onEvent: onHeard)
+        talkOver = detector
+        conversation?.standBy(onAudio: { [weak detector] pcm in detector?.receive(pcm) })
     }
 
     func standDown() {
-        talkOver = nil
-        talkOverWaiting = nil
-        interruptions?.standDown()
+        endTalkOver()
+        echo = .init()
+        conversation?.standDown()
     }
 
-    private func checkTalkOver(_ heard: Data) {
-        guard talkOver != nil else { return }
-        guard talkOverCheck == nil else { talkOverWaiting = heard; return }
-        let audio = heard.count > Self.checkedBytes ? Data(heard.suffix(Self.checkedBytes)) : heard
-        let finishing = finishingTask
-        talkOverCheck = Task { [weak self, provider] in
-            await finishing?.value
-            let words = await Self.transcribe(audio, with: provider)
-            guard let self else { return }
-            talkOverCheck = nil
-            guard let talkOver else { return }
-            switch OwnVoice.verdict(heard: words, saying: talkOver.saying()) {
-            case .person:
-                self.talkOver = nil
-                talkOverWaiting = nil
-                talkOver.onHeard(.person)
-                return
-            case .ownVoice: talkOver.onHeard(.ownVoice(words))
-            case .unclear: break
-            }
-            if let waiting = talkOverWaiting {
-                talkOverWaiting = nil
-                checkTalkOver(waiting)
-            }
+    private func endTalkOver() {
+        guard let talkOver else { return }
+        echo = talkOver.echo
+        self.talkOver = nil
+        talkOver.cancel()
+    }
+
+    private func readTalkOver(_ audio: Data) async -> String {
+        let reading = Task { [finishingTask, provider] in
+            await finishingTask?.value
+            return await Self.transcribe(audio, with: provider)
         }
+        talkOverReading = reading
+        let words = await reading.value
+        if !words.isEmpty { trace?.captureText(words, kind: .transcript) }
+        return words
     }
 
     /// The words in a short stretch of audio, from a Parakeet session of their own. It is never
@@ -161,9 +155,10 @@ final class StreamingVoiceController: VoiceInteractionHandling {
 
     func press() {
         guard !held else { return }
-        talkOver = nil
-        talkOverWaiting = nil
-        let check = talkOverCheck
+        // Words already spoken over the answer open this recording.
+        if let talkOver { conversation?.nextRecording(beginsAgo: talkOver.voiceBegan) }
+        endTalkOver()
+        let reading = talkOverReading
         cancelCurrent()
         loggedFirstFrames = false
         loggedFirstSignal = false
@@ -189,7 +184,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         })
         connectTask = Task { [weak self] in
             guard let self else { return nil }
-            await check?.value // Parakeet serves one session at a time.
+            _ = await reading?.value // Parakeet serves one session at a time.
             do {
                 let opened = try await provider.connect(sessionID: id) { [weak self] event in
                     Task { @MainActor [weak self] in self?.receiveTranscript(event, id: id) }

@@ -109,6 +109,8 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var turn: AgentTurnDiagnostic?
     var signal: AgentSignalDiagnostic?
     var playback: PlaybackDiagnostic?
+    var conversationMicrophone: ConversationAudioRoute?
+    var talkOver: TalkOverDetector.Report?
     var modelConnection: ModelConnection?
     var modelCall: ModelCallDiagnostic?
     var canvas: CanvasDiagnostic?

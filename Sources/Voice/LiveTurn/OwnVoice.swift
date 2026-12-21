@@ -7,26 +7,33 @@ import Foundation
 ///   heard "Hey then"          Oko "Hey there! What can I help you with?"      ownVoice
 ///   heard "I can explain"     Oko "I can explain what's on your screen, …"    ownVoice
 ///   heard "What you can do?"  Oko "… tell me what you'd like to do, or …"     person
-///   heard "stop"              Oko "… step by step."                           unclear
+///   heard "stop"              Oko "… step by step."                           person
+///   heard "step"              Oko "… step by step."                           ownVoice, unless it is loud
 ///
 /// Every pair of neighbouring heard words must be found in Oko's words, with at most a third
-/// of its letters different, for the talking to be Oko's own. One word alone is too little
-/// to tell a misheard echo from a person, so it waits for the next.
+/// of its letters different, for the talking to be Oko's own. A word alone must be one of
+/// Oko's exactly, or a misheard long one; said loudly, it is a person's.
 enum OwnVoice {
-    enum Verdict: Equatable { case unclear, ownVoice, person }
+    enum Verdict: Equatable { case noWords, ownVoice, person }
 
-    /// The share of a heard pair's letters that may differ from the closest stretch of Oko's words.
+    /// The share of the heard letters that may differ from the closest stretch of Oko's words.
     static let tolerance = 0.35
+    /// A word this short differs from another by too few letters to allow for mishearing.
+    static let shortWord = 5
 
-    static func verdict(heard: String, saying: String) -> Verdict {
-        let heard = words(heard)
-        guard heard.count >= 2 else { return .unclear }
-        let text = Array((" " + words(saying).joined(separator: " ") + " ").unicodeScalars)
-        let own = zip(heard, heard.dropFirst()).allSatisfy { first, second in
-            let pair = Array("\(first) \(second)".unicodeScalars)
-            return Double(fewestEdits(pair, toAStretchOf: text)) <= tolerance * Double(pair.count)
+    static func verdict(heard: [String], saying: String, loud: Bool = false) -> Verdict {
+        guard let first = heard.first else { return .noWords }
+        let okos = words(saying)
+        let text = Array((" " + okos.joined(separator: " ") + " ").unicodeScalars)
+        func isOkos(_ stretch: String) -> Bool {
+            let letters = Array(stretch.unicodeScalars)
+            return Double(fewestEdits(letters, toAStretchOf: text)) <= tolerance * Double(letters.count)
         }
-        return own ? .ownVoice : .person
+        if heard.count == 1 {
+            let own = first.count <= shortWord ? okos.contains(first) : isOkos(first)
+            return own && !loud ? .ownVoice : .person
+        }
+        return zip(heard, heard.dropFirst()).allSatisfy { isOkos("\($0) \($1)") } ? .ownVoice : .person
     }
 
     /// Lowercase words, punctuation dropped: "What's on your screen?" -> ["what's", "on", "your", "screen"]
