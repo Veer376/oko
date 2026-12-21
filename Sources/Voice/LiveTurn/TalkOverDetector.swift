@@ -22,19 +22,22 @@ struct OkosVoice: Equatable, Sendable {
 /// Oko goes quiet as soon as it hears a voice; the words then settle whose voice it was.
 ///
 ///   level (dBFS) per 20 ms window
-///   listening ─ 6 of the last 10 windows at -40 dBFS or more ─► .began
+///   listening ─ 6 of the last 10 windows about as loud as the person was ─► .began
 ///   from then on, whichever comes first:
 ///     0.3 s of quiet ─► words in all of it ─┬─ none, or only Oko's own ─► .nobody, and listening again
 ///                                           └─ any others ──────────────► .person
 ///     still talking ──► the same words, every 0.4 s. Oko has been quiet since .began, so any
 ///                       word from after that is .person; 2 s without one is .nobody
 ///
-/// Measured on 21 Dec 2026 (MacBook speakers and microphone, volume 25–75%), as the level six
-/// of ten windows hold: a person talking over Oko -22 dBFS; what is left of Oko's voice at
-/// most -47 dBFS in 28 of 29 takes, -42 in the other. But after someone else had talked in the
-/// room, echo cancellation lost its place, and Oko's next sentence came back at -31 dBFS,
-/// loudest as it began. So its first words ask for a louder voice, and whatever paused it for
-/// nothing has to get louder to do so again.
+/// Someone much quieter than the person at the Mac is not talking to Oko and does not count.
+///
+/// Measured on 21 Dec 2026 (MacBook speakers and microphone, volume 25–75%, macOS's automatic
+/// gain on), as the level six of ten windows hold: a person talking over Oko -22 dBFS; what is
+/// left of Oko's voice at most -47 dBFS in 28 of 29 takes, -42 in the other. But after someone
+/// else had talked in the room, echo cancellation lost its place, and Oko's next sentence came
+/// back at -31 dBFS, loudest as it began. So its first words ask for a louder voice, and whatever
+/// paused it for nothing has to get louder to do so again. Neither ever asks for more than the
+/// person's own loudness.
 ///
 /// On headphones the microphone cannot hear Oko, but nothing removes typing and other noises
 /// either. There, and where Oko keeps hearing itself, it speaks on until it has read words
@@ -78,6 +81,7 @@ final class TalkOverDetector {
         var words = 0
     }
 
+    /// What a voice has to reach while the person has not been heard yet.
     nonisolated static let ordinaryLevel: Float = -40
     nonisolated static let firstWordsLevel: Float = -30
     /// However loud Oko's own voice comes back, a person this loud still interrupts it.
@@ -108,8 +112,9 @@ final class TalkOverDetector {
     private let onReport: @MainActor (Report) -> Void
 
     private(set) var echo: Echo
-    /// The level a voice has to reach to be the person's rather than someone's across the room.
-    private let voice: Float
+    /// What a voice has to reach: to be the person's rather than someone's across the room; over
+    /// Oko's first words, and at most after a noise; at most over Oko's echo.
+    private let voice: Float, overFirstWords: Float, overEcho: Float
     /// The level louder than the sounds without words so far, for this answer only.
     private var noise: Float = -120
     private var needed = TalkOverDetector.ordinaryLevel
@@ -131,7 +136,10 @@ final class TalkOverDetector {
          onReport: @escaping @MainActor (Report) -> Void = { _ in },
          onEvent: @escaping @MainActor (TalkOver) -> Void) {
         voice = person.map(SpeechActivity.threshold) ?? Self.ordinaryLevel
+        overFirstWords = min(Self.firstWordsLevel, person.map { $0 - 4 } ?? 0)
+        overEcho = min(Self.highestLevel, person.map { $0 - 2 } ?? 0)
         self.echo = echo
+        self.echo.level = min(echo.level, overEcho)
         self.pausesFirst = pausesFirst && !echo.isTooStrong
         self.timing = timing
         self.oko = oko
@@ -154,7 +162,7 @@ final class TalkOverDetector {
         heard += pcm.count
         audio.append(pcm)
         let first = pausesFirst && oko().speakingFor.map { $0 < timing.firstWords } ?? false
-        needed = max(voice, echo.level, noise, first ? Self.firstWordsLevel : -120)
+        needed = max(voice, echo.level, noise, first ? overFirstWords : -120)
         for level in levels.append(pcm) { measure(level) }
         // A voice is noticed within its first 0.2 s; once it is, only its last 4 s are read.
         let extra = audio.count - Self.bytes(talk == nil ? 1 : Self.readable)
@@ -238,10 +246,10 @@ final class TalkOverDetector {
         guard over || Self.seconds(heard - talk.began) >= timing.wordless else { return }
         report(verdict == .ownVoice ? .ownVoice : .noWords, words: words)
         if verdict == .ownVoice {
-            echo.level = min(Self.highestLevel, max(echo.level, talk.level + 4))
+            echo.level = min(overEcho, max(echo.level, talk.level + 4))
             echo.timesHeard += 1
         } else {
-            noise = min(Self.firstWordsLevel, max(noise, talk.level + 4))
+            noise = min(overFirstWords, max(noise, talk.level + 4))
         }
         self.talk = nil
         recent = []

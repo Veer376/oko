@@ -134,6 +134,17 @@ final class LiveTurnTests: XCTestCase {
         XCTAssertEqual(listener.detector.voiceBegan, 0, "Nobody's words would open a recording now")
     }
 
+    func testASoftSpokenPersonGetsThroughOkosFirstWordsAndItsEcho() {
+        let echo = TalkOverDetector.Echo(level: -26, timesHeard: 1)
+        for listener in [TalkOverListener(person: -36), TalkOverListener(person: -36, echo: echo)] {
+            listener.speakingFor = 0.5
+            listener.hear(talk: -44, 1)
+            XCTAssertEqual(listener.events, [])
+            listener.hear(talk: -36, 0.3)
+            XCTAssertEqual(listener.events, [.began])
+        }
+    }
+
     func testAPersonIsHeardAtOnceAndRecognisedByTheirWords() async {
         let listener = TalkOverListener(words: ["wait, what about"], saying: "I can point at things and walk you through tasks. ")
         listener.hear(.leftover, 1)
