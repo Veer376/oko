@@ -81,7 +81,7 @@ The nearer the rest of the room comes to the person's loudness, the longer the p
 - **The person's loudness** is what the loudest 0.6 s of their speech reach. It carries over to the next turns of the conversation, in which a voice opens the turn only within 8 dB of it (`PersonsVoice`).
 - **Nobody at the Mac.** Into the built-in microphone, a voice fainter than -45 dBFS is never the person's. How loud a near voice is on other microphones is not known, so there any voice that stands out of the room may be.
 - **What is sent** is the person's part: up to 0.4 s after their last loud sound and, once their voice is known, from 3 s before their first.
-- **Limits.** 20 s of sound without one pause, or two minutes in all, ends the turn and sends it. A minute without the person ends the conversation. Words that take over 3 s to read count as unsure.
+- **Limits.** 20 s of sound without one breath (0.3 s in which everything stays 9 dB below the person), or two minutes in all, ends the turn and sends it. A minute without the person ends the conversation. Words that take over 3 s to read count as unsure.
 
 None of these is certain. In 452 of the founder's requests a question was the end 64% of the time and a statement 48%. Short waits are still right, because ending early costs little: the answer takes about a second to be heard, and a person who goes on before then only adds to the request.
 
@@ -114,8 +114,10 @@ The trace records `liveListeningStarted`, `liveTurnEnded` (its frame count is th
 
 | Others are quieter by | quiet room | 18 dB | 12 dB | 8 dB | 4 dB |
 | --- | --- | --- | --- | --- | --- |
-| Sent after | 0.6–0.9 | 0.9–1.5 | 1.4–3.4 | 2.1–5.9 | the 20 s limit |
+| Sent after | 0.6–0.9 | 0.9–1.5 | 1.4–3.4 | 2.1–5.9 | mostly not by itself: tap ⌘⌥ |
 | They interrupt an answer | – | no | no | yes | yes |
+
+Requests of 45 s in the same rooms, 8 to 18 dB louder than the others, were never cut short (50 of them) and were sent 0.7–8 s after the last word.
 
 In the founder's room, people across it reached -48 to -61 dBFS. When nobody at the Mac spoke, Oko answered them, which is why the built-in microphone has its lower limit.
 

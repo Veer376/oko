@@ -38,7 +38,9 @@ struct SpeechActivity {
         /// Where their voice was last heard.
         let end: TimeInterval
         let quiet: TimeInterval
-        /// How long it has to last, with the room as loud as it is.
+        /// How far below their voice everything has stayed since, in dB, and how long that has to
+        /// last.
+        let below: Float
         let enough: TimeInterval
     }
 
@@ -109,7 +111,7 @@ struct SpeechActivity {
             let loud = windows[...last].lastIndex { $0.level >= max(near, $0.audible) } ?? last
             let end = Self.seconds(first + loud + 1)
             guard end < heard else { continue }
-            pauses.append(.init(end: end, quiet: heard - end, enough: step.enough))
+            pauses.append(.init(end: end, quiet: heard - end, below: step.below, enough: step.enough))
         }
         return pauses
     }

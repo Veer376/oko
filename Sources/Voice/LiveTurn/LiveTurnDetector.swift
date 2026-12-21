@@ -33,7 +33,7 @@ struct LiveTurnEnd: Codable, Sendable, Equatable {
 ///                  question 0.6 s · statement 0.9 s · unsure 1.2 s · unfinished 2 s
 ///                or more in a room that is not quiet itself (`SpeechActivity.Pause.enough`)
 ///                with a judge: SEND ends the turn at once, anything else waits for 2 s
-///   20 s without a single pause, or 120 s in all ──► end (endless)
+///   20 s without a single breath, or 120 s in all ──► end (endless)
 ///   60 s without the person ──► end (nothing said)
 ///
 /// The waits can be short because ending a turn early costs little: the answer takes about a
@@ -51,7 +51,7 @@ final class LiveTurnDetector {
         var unsure: TimeInterval = 1.2
         var unfinished: TimeInterval = 2.0
         var reading: TimeInterval = 3
-        /// People stop for breath more often than this: sound without a pause is the room.
+        /// People stop for breath more often than this: a voice that never does is the room.
         var unbroken: TimeInterval = 20
         /// A room that does pause, but never for long enough, must not keep the microphone open.
         var longest: TimeInterval = 120
@@ -73,6 +73,8 @@ final class LiveTurnDetector {
     private static let sameEnd: TimeInterval = 0.3
     /// A long pause is read this much before it is enough, so its words are there in time.
     private static let ahead: TimeInterval = 0.6
+    /// While the person takes a breath, even a loud room is this much softer than they are, in dB.
+    private static let breath: Float = 9
 
     private let timing: Timing
     private let judge: any TurnJudging
@@ -132,8 +134,9 @@ final class LiveTurnDetector {
             if activity.heard >= timing.nothingSaid { finish(.nothingSaid, afterSpeech: activity.heard) }
             return
         }
-        let pauses = activity.pauses.filter { $0.quiet >= max(timing.pause, $0.enough - Self.ahead) }
-        if let first = pauses.first, first.enough == 0 { lastPause = activity.heard }
+        let stops = activity.pauses.filter { $0.quiet >= timing.pause }
+        if stops.contains(where: { $0.below >= Self.breath }) { lastPause = activity.heard }
+        let pauses = stops.filter { $0.quiet >= $0.enough - Self.ahead }
         // They spoke again: words being read for an earlier pause are no longer the end.
         if let running, !pauses.contains(where: { Self.same($0.end, running.end) }) {
             running.task.cancel()

@@ -103,6 +103,15 @@ final class LiveTurnTests: XCTestCase {
         }
     }
 
+    func testALongRequestIsNotCutShortWhereOthersFillItsPauses() async {
+        let turn = Turn(words: Array(repeating: "and then", count: 80))
+        for _ in 0..<30 { turn.hear(talk: -26, 1.6); turn.hear(talk: -36, 0.4); await turn.settle() }
+        XCTAssertTrue(turn.ends.isEmpty, "A minute of talking, with breaths but no quiet")
+        for _ in 0..<60 where turn.ends.isEmpty { turn.hear(talk: -36, 0.08); await turn.settle() }
+        XCTAssertEqual(turn.ends.map(\.reason), [.silence])
+        XCTAssertEqual(turn.ends.first?.words?.upperBound ?? 0, 60, accuracy: 0.2)
+    }
+
     func testSoundThatNeverPausesIsSentRatherThanKeptWaiting() async {
         let turn = Turn(words: [])
         turn.hear(talk: -30, 19.9)
