@@ -86,6 +86,9 @@ protocol SpeechAudioPlaying: AnyObject {
     func appendPCM(_ bytes: Data) async throws
     func finish() throws
     func stop()
+    /// Goes quiet and keeps its place until `resume`.
+    func hold()
+    func resume()
     func setDiagnosticContext(_ context: DiagnosticContext?)
     /// Records where a `say()` beat starts in the 24 kHz audio timeline.
     func markBeatStart(_ beatIndex: Int, estimatedDuration: Double)

@@ -57,6 +57,8 @@ private final class LatencyPlayer: SpeechAudioPlaying {
     }
     func finish() throws { onPlaying(false) }
     func stop() {}
+    func hold() {}
+    func resume() {}
 }
 
 @MainActor

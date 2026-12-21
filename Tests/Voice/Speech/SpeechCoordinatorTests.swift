@@ -56,6 +56,33 @@ final class SpeechCoordinatorTests: XCTestCase {
         setup.speech.cancel()
     }
 
+    func testHoldingPausesTheAnswerAndSpeechThatBeginsMeanwhileWaits() async {
+        let setup = setupSpeech()
+        setup.speech.hold() // Someone talks while Oko is still thinking.
+        setup.speech.begin()
+        await wait { setup.provider.sessions.count == 1 }
+        await setup.provider.sessions[0].emitAudio()
+        XCTAssertEqual(setup.players[0].calls, ["hold", "append"], "Its first audio waits in the player")
+        setup.speech.resume()
+        setup.speech.resume()
+        setup.speech.hold()
+        await setup.provider.sessions[0].emitAudio()
+        XCTAssertEqual(setup.players[0].calls, ["hold", "append", "resume", "hold", "append"])
+        XCTAssertTrue(setup.speech.isBusy, "A held answer is not over")
+        setup.speech.cancel()
+        XCTAssertTrue(setup.speech.isHeld, "The pause belongs to the listening, not to one answer")
+        setup.speech.resume()
+        XCTAssertFalse(setup.speech.isHeld)
+    }
+
+    func testAPauseThatNobodyEndsEndsByItself() async {
+        let provider = FakeSpeechProvider()
+        let speech = SpeechCoordinator(makeProvider: { provider }, onPlaying: { _ in }, onWarning: { _ in }, longestHold: 0.05)
+        speech.hold()
+        XCTAssertTrue(speech.isHeld)
+        await wait { !speech.isHeld }
+    }
+
     func testLiveCommentaryIsVoiceOnlyAndFinalRemainsSeparate() async throws {
         for voiceOrigin in [false, true] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
@@ -1424,13 +1451,17 @@ private final class FakeSpeechPlayer: SpeechAudioPlaying {
     var appended = 0
     var stopCount = 0
     var finishCount = 0
+    var calls = [String]()
     init(onPlaying: @escaping @MainActor (Bool) -> Void,
          onFailure: @escaping @MainActor (SpeechFailure) -> Void) {
         self.onPlaying = onPlaying
         self.onFailure = onFailure
     }
+    func hold() { calls.append("hold") }
+    func resume() { calls.append("resume") }
     func appendPCM(_ bytes: Data) async throws {
         appended += 1
+        calls.append("append")
         if !active { active = true; onPlaying(true) }
     }
     func finish() throws { finishCount += 1 }

@@ -95,4 +95,6 @@ private final class PhononTestPlayer: SpeechAudioPlaying {
     }
     func finish() throws { onPlaying(false) }
     func stop() {}
+    func hold() {}
+    func resume() {}
 }

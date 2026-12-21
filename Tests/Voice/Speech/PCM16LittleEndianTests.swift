@@ -145,6 +145,38 @@ final class SpeechPlaybackGainTests: XCTestCase {
         }
     }
 
+    func testAHeldPlayerGoesQuietAndGoesOnFromTheSameSample() async throws {
+        let engine = AVAudioEngine()
+        var states: [Bool] = []
+        let player = StreamingPCMPlayer(engine: engine, onPlaying: { states.append($0) }, onFailure: { XCTFail("\($0)") })
+        try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 512)
+        func ramp(_ range: Range<Int>) -> Data {
+            range.map { Int16($0).littleEndian }.withUnsafeBytes { Data($0) }
+        }
+        func render(_ frames: AVAudioFrameCount = 512) throws -> [Int] {
+            let output = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames))
+            _ = try engine.renderOffline(frames, to: output)
+            return UnsafeBufferPointer(start: output.floatChannelData![0], count: Int(frames)).map { Int(($0 * 32_768).rounded()) }
+        }
+        // Speech that arrives while it is held waits, and nothing says it is playing.
+        player.hold()
+        try await player.appendPCM(ramp(1..<4_801))
+        XCTAssertEqual(try render(), Array(repeating: 0, count: 512))
+        XCTAssertEqual(states, [])
+        player.resume()
+        XCTAssertEqual(states, [true])
+        XCTAssertEqual(try render(), Array(1...512))
+        player.hold()
+        XCTAssertEqual(try render(), Array(repeating: 0, count: 512))
+        try await player.appendPCM(ramp(4_801..<7_201))
+        XCTAssertEqual(try render(), Array(repeating: 0, count: 512))
+        XCTAssertEqual(states, [true], "A pause is not the end of the speech")
+        player.resume()
+        XCTAssertEqual(try render(), Array(513...1_024), "It goes on from the sample where it stopped")
+        player.stop()
+        XCTAssertEqual(states, [true, false])
+    }
+
     func testJuniperComparisonWhenExplicitlyRequested() throws {
         guard let directory = ProcessInfo.processInfo.environment["COMPANION_GAIN_FIXTURE_ROOT"] else {
             throw XCTSkip("Set COMPANION_GAIN_FIXTURE_ROOT to regenerate the existing Juniper sample")

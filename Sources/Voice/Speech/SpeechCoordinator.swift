@@ -58,6 +58,12 @@ final class SpeechCoordinator {
     private var diagnosticContext: DiagnosticContext?
     private var playbackGain: Float = 1
     private var firstAudioTimeout: Double?
+    /// Set while someone may be talking over the answer. It belongs to the listening, not to one
+    /// turn, so speech that begins meanwhile waits too.
+    private(set) var isHeld = false
+    private var holdLimit: Task<Void, Never>?
+    /// Nothing stays held longer than this, so a listener that never answers cannot silence Oko.
+    private let longestHold: Double
     /// Buffers beat marks queued before the first PCM chunk constructs `StreamingPCMPlayer`.
     private var pendingBeatMarks: [(beat: Int, estimatedDuration: Double)] = []
     var onBeatStarted: (@MainActor (Int, Double) -> Void)?
@@ -82,6 +88,7 @@ final class SpeechCoordinator {
         onWarning: @escaping @MainActor (String?) -> Void,
         onFinished: @escaping @MainActor () -> Void = {},
         firstAudioWait: @escaping @MainActor (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) },
+        longestHold: Double = 4,
         diagnostics: DiagnosticStore = .shared
     ) {
         self.diagnostics = diagnostics
@@ -92,6 +99,7 @@ final class SpeechCoordinator {
         self.onWarning = onWarning
         self.onFinished = onFinished
         self.firstAudioWait = firstAudioWait
+        self.longestHold = longestHold
     }
 
     func begin(context: DiagnosticContext? = nil, preload: Bool = false, automaticSubmissionID: UUID? = nil, omittingPrefix: String = "") {
@@ -160,6 +168,26 @@ final class SpeechCoordinator {
                 fail(error as? SpeechFailure ?? .connection, id: id)
             }
         }
+    }
+
+    /// Oko goes quiet where it is. Its answer keeps arriving, and `resume` goes on from the
+    /// same word; `cancel` ends it instead.
+    func hold() {
+        guard !isHeld else { return }
+        isHeld = true
+        player?.hold()
+        holdLimit = Task { [weak self, longestHold] in
+            do { try await Task.sleep(for: .seconds(longestHold)) } catch { return }
+            self?.resume()
+        }
+    }
+
+    func resume() {
+        guard isHeld else { return }
+        isHeld = false
+        holdLimit?.cancel()
+        holdLimit = nil
+        player?.resume()
     }
 
     func receive(delta: String) {
@@ -334,6 +362,7 @@ final class SpeechCoordinator {
                 },
                 { [weak self] reason in self?.fail(reason, id: id) }
             )
+            if isHeld { player?.hold() }
             player?.setDiagnosticContext(diagnosticContext)
             player?.observeBeats(
                 onStarted: { [weak self] beat, duration in

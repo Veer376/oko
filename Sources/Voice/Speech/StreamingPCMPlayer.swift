@@ -322,6 +322,7 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
     private var onBeatStarted: (@MainActor (Int, Double) -> Void)?
     private var onBeatDurationUpdated: (@MainActor (Int, Double) -> Void)?
     private var played = false
+    private var held = false
     private var finishedInput = false
     private var stopped = false
     private var generation = 0
@@ -479,13 +480,29 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
                 }
             }
         }
-        if !played {
-            played = true
-            onNativePlayback(playbackID, true)
-            player.play()
-            onPlaying(true)
-            checkBeatTriggers()
-        }
+        if !played, !held { beginPlaying() }
+    }
+
+    private func beginPlaying() {
+        played = true
+        onNativePlayback(playbackID, true)
+        player.play()
+        onPlaying(true)
+        checkBeatTriggers()
+    }
+
+    /// Goes quiet and keeps its place; audio that arrives meanwhile waits in the queue.
+    func hold() {
+        guard !stopped, !held else { return }
+        held = true
+        if played { player.pause() }
+    }
+
+    /// Goes on from the sample where `hold` stopped it, or starts what was queued meanwhile.
+    func resume() {
+        guard !stopped, held else { return }
+        held = false
+        if played { player.play() } else if queuedFrames > 0 { beginPlaying() }
     }
 
     private func checkBeatTriggers() {
