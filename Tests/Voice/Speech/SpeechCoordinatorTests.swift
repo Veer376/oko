@@ -490,8 +490,8 @@ final class SpeechCoordinatorTests: XCTestCase {
     }
 
     func testDoubleTapListensHandsFreeUntilTheTurnEndsOrAnotherTap() async {
-        enum Ending { case judged, tap, nothingSaid }
-        for ending in [Ending.judged, .tap, .nothingSaid] {
+        enum Ending { case judged, tap, nothingSaid, otherShortcut }
+        for ending in [Ending.judged, .tap, .nothingSaid, .otherShortcut] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = HandsFreeVoice()
             let suite = "double-tap-\(UUID())"
             let defaults = UserDefaults(suiteName: suite)!
@@ -509,6 +509,16 @@ final class SpeechCoordinatorTests: XCTestCase {
             coordinator.testShortcutSample(flags: 0, at: 0)
             tap(at: 1.0)
             XCTAssertEqual([voice.presses, voice.releases, voice.handsFree], [1, 1, 0], "A single tap is a tiny recording that ends at once")
+            if ending == .otherShortcut {
+                coordinator.testShortcutSample(flags: pair, at: 1.3)
+                coordinator.testShortcutSample(flags: pair, at: 1.35)
+                XCTAssertTrue(coordinator.isRecordingHeld)
+                coordinator.testShortcutSample(flags: pair, at: 1.4, keyDownCount: 1)
+                XCTAssertFalse(coordinator.isRecordingHeld, "Another key: the second press was some other shortcut")
+                XCTAssertEqual(voice.cancellations, 1)
+                coordinator.testShortcutSample(flags: 0, at: 1.5, keyDownCount: 1)
+                await agent.shutdown(); continue
+            }
             tap(at: 1.3)
             XCTAssertEqual([voice.presses, voice.releases, voice.handsFree], [2, 1, 1], "The second tap's release keeps listening")
             XCTAssertTrue(coordinator.isRecordingHeld)
@@ -516,6 +526,7 @@ final class SpeechCoordinatorTests: XCTestCase {
             case .judged: voice.endTurn(.init(reason: .judged, afterSpeech: 0.3))
             case .tap: tap(at: 3.0)
             case .nothingSaid: voice.endTurn(.init(reason: .nothingSaid, afterSpeech: 0))
+            case .otherShortcut: break
             }
             XCTAssertFalse(coordinator.isRecordingHeld)
             XCTAssertEqual(voice.presses, 2)
@@ -526,8 +537,8 @@ final class SpeechCoordinatorTests: XCTestCase {
     }
 
     func testLiveConversationListensAgainAfterEachSpokenAnswerUntilStopped() async throws {
-        enum Ending { case nothingSaid, tapBeforeSpeaking, stopWhileAnswering, talkedOver }
-        for ending in [Ending.nothingSaid, .tapBeforeSpeaking, .stopWhileAnswering, .talkedOver] {
+        enum Ending { case nothingSaid, tapBeforeSpeaking, stopWhileAnswering, doubleTapWhileAnswering, talkedOver }
+        for ending in [Ending.nothingSaid, .tapBeforeSpeaking, .stopWhileAnswering, .doubleTapWhileAnswering, .talkedOver] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = HandsFreeVoice()
             let suite = "live-conversation-\(UUID())"
             let defaults = UserDefaults(suiteName: suite)!
@@ -564,6 +575,13 @@ final class SpeechCoordinatorTests: XCTestCase {
                 XCTAssertEqual(voice.handsFree, 1)
                 XCTAssertFalse(voice.standingBy, "The microphone closes with the conversation")
                 await agent.shutdown(); continue
+            }
+            if ending == .doubleTapWhileAnswering {
+                tap(at: 5.0); tap(at: 5.2)
+                XCTAssertEqual(worker.stops, 1, "The first tap is Stop")
+                XCTAssertEqual(voice.handsFree, 2, "and the second begins a new conversation")
+                XCTAssertTrue(app.isRecordingHeld)
+                app.stopAnswer(); await agent.shutdown(); continue
             }
 
             worker.answerItem("answer", text: "A spoken answer.", completed: false)

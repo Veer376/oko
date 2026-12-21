@@ -21,9 +21,17 @@ enum ModifierHotkeyEvent: Equatable {
 /// held for `startConfirmation` to emit `.down`; once active, capture continues
 /// as long as either key stays held and ends only when both are released,
 /// reporting `.up(.tap)` if released within `tapLimit` of chord start or
-/// `.up(.hold)` otherwise. A press that starts within `doubleTapWindow` of a tap's
-/// release sets `pressFollowsTap`. An extra modifier or non-modifier key press during
+/// `.up(.hold)` otherwise. An extra modifier or non-modifier key press during
 /// the chord invalidates it.
+///
+/// A press that starts within `doubleTapWindow` of a tap's release sets `pressFollowsTap`.
+/// Fingers are quick and uneven, so the first tap may be too brief to start anything alone,
+/// and one key may stay down between the two:
+///
+///   both ▔▔▔▁▁▁▔▔▔   .down .up(.tap) .down .up(.tap)
+///   both ▔▔▔▂▂▂▔▔▔   the same: together again before `tapLimit`
+///   both ▔▁▁▁▔▔▔     .down .up(.tap), and that press follows a tap
+///
 /// Using a monotonic clock makes press/release and sleep timing deterministic.
 struct ModifierHotkeyLatch {
     private(set) var held = false
@@ -32,13 +40,23 @@ struct ModifierHotkeyLatch {
     private var requireNeutral = true
     private var candidateSince: TimeInterval?
     private var pressedAt: TimeInterval?
+    /// One key came up while the other stayed down.
+    private var parted = false
     private var chordKeyDownCount: UInt32?
-    private var tapReleasedAt: TimeInterval?
+    private var lastTap: Tap?
+
+    private struct Tap {
+        let releasedAt: TimeInterval
+        /// A key typed after the tap makes the next press a new one.
+        let keyDownCount: UInt32
+    }
 
     static let command = CGEventFlags.maskCommand.rawValue
     static let option = CGEventFlags.maskAlternate.rawValue
     static let forbidden = CGEventFlags.maskShift.rawValue | CGEventFlags.maskControl.rawValue
     static let startConfirmation: TimeInterval = 0.04
+    /// Right after a tap a second press is hardly in doubt: two readings of the keys confirm it.
+    static let secondPressConfirmation: TimeInterval = 0.01
     static let tapLimit: TimeInterval = 0.25
     /// From a tap's release to the next press, for the two to count as a double tap.
     static let doubleTapWindow: TimeInterval = 0.4
@@ -64,19 +82,29 @@ struct ModifierHotkeyLatch {
                 pressedAt = nil
                 chordKeyDownCount = nil
                 requireNeutral = Self.isEitherHeld(flags)
-                tapReleasedAt = nil
+                lastTap = nil
                 return .invalidated
             }
+            let stillATap = pressedAt.map { time - $0 < Self.tapLimit } ?? false
+            // A double tap is two taps; a tap that itself finished a double tap starts no third.
+            let tap = stillATap && !pressFollowsTap ? Tap(releasedAt: time, keyDownCount: keyDownCount) : nil
             if !Self.isEitherHeld(flags) {
-                let release: ModifierHotkeyRelease = (pressedAt.map { time - $0 < Self.tapLimit } ?? false) ? .tap : .hold
-                // A double tap is two taps; a tap that itself finished a double tap starts no third.
-                tapReleasedAt = release == .tap && !pressFollowsTap ? time : nil
+                lastTap = tap
                 held = false
                 pressedAt = nil
                 chordKeyDownCount = nil
-                return .up(release)
+                return .up(stillATap ? .tap : .hold)
             }
-            return .none
+            guard Self.isExactChord(flags) else { parted = true; return .none }
+            guard parted else { return .none }
+            parted = false
+            // Together again: the second tap if the first press is still short, a finger that slipped if not.
+            guard let tap else { return .none }
+            lastTap = tap
+            held = false
+            pressedAt = nil
+            candidateSince = time
+            return .up(.tap)
         }
         if Self.isExactChord(flags) {
             guard let since = candidateSince else {
@@ -88,17 +116,24 @@ struct ModifierHotkeyLatch {
                 candidateSince = nil
                 chordKeyDownCount = nil
                 requireNeutral = true
+                lastTap = nil
                 return .none
             }
-            guard time - since >= Self.startConfirmation else { return .none }
+            let followsTap = lastTap.map {
+                since - $0.releasedAt <= Self.doubleTapWindow && $0.keyDownCount == keyDownCount
+            } ?? false
+            guard time - since >= (followsTap ? Self.secondPressConfirmation : Self.startConfirmation) else { return .none }
             candidateSince = nil
             pressedAt = since
-            pressFollowsTap = tapReleasedAt.map { since - $0 <= Self.doubleTapWindow } ?? false
-            tapReleasedAt = nil
+            pressFollowsTap = followsTap
+            parted = false
+            lastTap = nil
             held = true
             return .down
         }
         if candidateSince != nil {
+            let untouched = keyDownCount == chordKeyDownCount && flags & Self.forbidden == 0
+            lastTap = untouched ? Tap(releasedAt: time, keyDownCount: keyDownCount) : nil
             candidateSince = nil
             chordKeyDownCount = nil
             requireNeutral = Self.isEitherHeld(flags)
@@ -110,13 +145,15 @@ struct ModifierHotkeyLatch {
         return .none
     }
 
+    /// Gives up the press in progress. A tap that has ended still counts as the first of two:
+    /// it may have stopped an answer, which cancels its own recording.
     @discardableResult
     mutating func cancel(currentFlags: UInt64) -> Bool {
         let wasHeld = held || candidateSince != nil
+        if wasHeld { lastTap = nil }
         held = false
         candidateSince = nil
         pressedAt = nil
-        tapReleasedAt = nil
         pressFollowsTap = false
         chordKeyDownCount = nil
         requireNeutral = Self.isEitherHeld(currentFlags)
@@ -154,13 +191,23 @@ struct ModifierHotkeyDiagnostics: Equatable {
 ///
 /// The operating system maintains the flags state and key-down counter globally.
 /// No text, key codes, mouse activity or user input contents are requested or recorded.
-/// Polling uses a cancellable task rather than a default-mode Timer so it
-/// continues to work while an AppKit menu is tracking.
+///
+/// The keys are read off the main actor, each reading with its time. A press starts the
+/// microphone, which holds the main actor for about 0.1 s, just when the second press of a
+/// double tap comes: the main actor may hear of a press late, but never misses one.
+///
+///   any thread, every 15 ms: flags, key count, time ─► stream ─► main actor: latch ─► callbacks
 @MainActor
 final class ModifierHotkeyMonitor {
+    private struct Reading: Sendable {
+        let flags: UInt64
+        let keyDownCount: UInt32
+        let time: TimeInterval
+        let number: Int
+    }
+
     private var pollingTask: Task<Void, Never>?
     private var latch = ModifierHotkeyLatch()
-    private var sampleCount = 0
     private var latestFlags: UInt64 = 0
     private let readFlags: @Sendable () -> UInt64
     private let readKeyDownCount: @Sendable () -> UInt32
@@ -215,17 +262,41 @@ final class ModifierHotkeyMonitor {
         let initialFlags = readFlags()
         latestFlags = initialFlags
         _ = latch.cancel(currentFlags: initialFlags)
-        sampleCount = 0
         diagnostics = ModifierHotkeyDiagnostics()
         status = .ready
         // Starts asynchronously; first sample establishes a neutral state.
+        let readings = Self.readings(flags: readFlags, keyDownCount: readKeyDownCount, clock: clock)
         pollingTask = Task { [weak self] in
-            while !Task.isCancelled {
+            for await reading in readings {
                 guard let self else { return }
-                self.poll()
-                do { try await Task.sleep(for: .milliseconds(15)) }
-                catch { return }
+                self.receive(reading)
             }
+        }
+    }
+
+    /// Ends when its reader stops. While neither key is down and nothing changes, only every
+    /// 40th reading is sent, as a sign of life.
+    private nonisolated static func readings(
+        flags readFlags: @escaping @Sendable () -> UInt64,
+        keyDownCount readKeyDownCount: @escaping @Sendable () -> UInt32,
+        clock: @escaping @Sendable () -> TimeInterval
+    ) -> AsyncStream<Reading> {
+        AsyncStream { continuation in
+            let polling = Task.detached(priority: .high) {
+                var number = 0
+                var sent: UInt64?
+                while !Task.isCancelled {
+                    let flags = readFlags()
+                    number += 1
+                    if flags != sent || ModifierHotkeyLatch.isEitherHeld(flags) || number.isMultiple(of: 40) {
+                        continuation.yield(Reading(flags: flags, keyDownCount: readKeyDownCount(), time: clock(), number: number))
+                        sent = flags
+                    }
+                    do { try await Task.sleep(for: .milliseconds(15), tolerance: .milliseconds(1)) }
+                    catch { return }
+                }
+            }
+            continuation.onTermination = { _ in polling.cancel() }
         }
     }
 
@@ -246,15 +317,10 @@ final class ModifierHotkeyMonitor {
         if wasHeld { onCancelled() }
     }
 
-    private func poll() {
-        let flags = readFlags()
-        let keyDownCount = readKeyDownCount()
-        sampleCount += 1
-        if sampleCount.isMultiple(of: 40) {
-            diagnostics.samples = sampleCount
-        }
-        let next = sample(flags: flags, at: clock(), keyDownCount: keyDownCount)
-        let label = Self.describe(flags: flags)
+    private func receive(_ reading: Reading) {
+        if reading.number.isMultiple(of: 40) { diagnostics.samples = reading.number }
+        let next = sample(flags: reading.flags, at: reading.time, keyDownCount: reading.keyDownCount)
+        let label = Self.describe(flags: reading.flags)
         if diagnostics.heldModifiers != label || next != .none {
             diagnostics.heldModifiers = label
             diagnostics.lastEventAt = Date()

@@ -646,7 +646,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         onInvalidated: { [weak self] in
             guard let self else { return }
             self.wasWorkingAtShortcutDown = false
-            guard self.recordingGesture == .hold else { return }
+            // Another key: the press was some other shortcut, even as the second of a double tap.
+            guard self.recordingGesture == .hold || self.liveArmingPress else { return }
+            self.liveArmingPress = false
             self.shortcutSounds.play(.cancel)
             self.cancelVoiceInput()
         },

@@ -309,6 +309,32 @@ final class ModifierHotkeyMonitorTests: XCTestCase {
         monitor.stop()
     }
 
+    /// Starting and stopping the microphone holds the main actor for about 0.1 s and 0.03 s, just
+    /// when a double tap's second press comes.
+    func testADoubleTapIsHeardWhileItsFirstPressIsStartingTheMicrophone() async {
+        let pair = CGEventFlags.maskCommand.rawValue | CGEventFlags.maskAlternate.rawValue
+        for (press, gap) in [(0.07, 0.07), (0.06, 0.09), (0.09, 0.06), (0.12, 0.14)] {
+            let start = ProcessInfo.processInfo.systemUptime + 0.1
+            var events = [String]()
+            let monitor = ModifierHotkeyMonitor(
+                readFlags: {
+                    let t = ProcessInfo.processInfo.systemUptime - start
+                    return (0..<press).contains(t) || (press + gap..<2 * press + gap).contains(t) ? pair : 0
+                },
+                readKeyDownCount: { 0 },
+                onDown: { events.append("down"); Thread.sleep(forTimeInterval: 0.1) },
+                onDoubleTap: { events.append("double tap"); Thread.sleep(forTimeInterval: 0.1) },
+                onUp: { events.append($0 == .tap ? "tap" : "hold"); Thread.sleep(forTimeInterval: 0.03) },
+                onCancelled: {},
+                onStatus: { _ in }
+            )
+            monitor.start()
+            try? await Task.sleep(for: .milliseconds(900))
+            monitor.stop()
+            XCTAssertEqual(events, ["down", "tap", "double tap", "tap"], "Pressed for \(press) s, \(gap) s apart")
+        }
+    }
+
     @MainActor
     func testShortcutSoundPlayerPreloadsCachesAndRespectsEnabledFlag() {
         var requested: [NSSound.Name] = []
