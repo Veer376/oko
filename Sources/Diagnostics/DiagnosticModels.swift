@@ -111,6 +111,7 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var playback: PlaybackDiagnostic?
     var conversationMicrophone: ConversationAudioRoute?
     var talkOver: TalkOverDetector.Report?
+    var liveTurn: LiveTurnEnd?
     var modelConnection: ModelConnection?
     var modelCall: ModelCallDiagnostic?
     var canvas: CanvasDiagnostic?

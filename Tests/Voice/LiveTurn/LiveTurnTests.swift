@@ -11,12 +11,17 @@ final class LiveTurnTests: XCTestCase {
         activity.append(Self.audio(.quiet, seconds: 0.5))
         activity.append(Self.audio(.loud, seconds: 0.02)) // one 20 ms click
         activity.append(Self.audio(.quiet, seconds: 0.3))
-        XCTAssertNil(activity.lastSpeech)
+        XCTAssertNil(activity.began)
+        XCTAssertNil(activity.person)
         activity.append(Self.audio(.loud, seconds: 0.6))
+        XCTAssertEqual(activity.pauses, [], "They are talking")
         activity.append(Self.audio(.quiet, seconds: 0.4))
         XCTAssertEqual(activity.heard, 1.82, accuracy: 0.001)
-        XCTAssertEqual(activity.speech, 0.6, accuracy: 0.001)
-        XCTAssertEqual(activity.silence ?? -1, 0.4, accuracy: 0.001)
+        XCTAssertEqual(activity.began ?? -1, 0.82, accuracy: 0.081)
+        XCTAssertEqual(activity.person ?? 0, -15, accuracy: 1)
+        XCTAssertEqual(activity.pauses.first?.end ?? -1, 1.42, accuracy: 0.001)
+        XCTAssertEqual(activity.pauses.first?.quiet ?? -1, 0.4, accuracy: 0.001)
+        XCTAssertEqual(activity.pauses.first?.enough, 0, "A quiet room adds nothing to the wait")
     }
 
     func testOddSizedChunksAreMeasuredAcrossTheirBoundaries() {
@@ -24,11 +29,101 @@ final class LiveTurnTests: XCTestCase {
         let audio = Self.audio(.quiet, seconds: 0.3) + Self.audio(.loud, seconds: 0.5) + Self.audio(.quiet, seconds: 0.3)
         whole.append(audio)
         for start in stride(from: 0, to: audio.count, by: 1_002) { pieces.append(audio[start..<min(start + 1_002, audio.count)]) }
-        XCTAssertEqual(whole.speech, pieces.speech, accuracy: 0.001)
-        XCTAssertEqual(whole.lastSpeech ?? -1, pieces.lastSpeech ?? -2, accuracy: 0.001)
+        XCTAssertEqual(whole.began, pieces.began)
+        XCTAssertEqual(whole.pauses, pieces.pauses)
+        XCTAssertFalse(whole.pauses.isEmpty)
+    }
+
+    func testOneShoutIsNotHowLoudThePersonIs() {
+        var activity = SpeechActivity()
+        activity.append(levels: Array(repeating: -10, count: 15) + Array(repeating: -26, count: 100))
+        XCTAssertEqual(activity.person ?? 0, -26, accuracy: 0.1)
+    }
+
+    // MARK: A room with other people in it
+
+    func testOthersInTheRoomDoNotKeepTheTurnOpen() async {
+        // The nearer the others come to the person's own loudness, the longer the pause has to last.
+        for (others, words, wait) in [
+            (Float(-48), "Play a song.", 0.9), (-44, "Play a song.", 1.0), (-40, "Play a song.", 1.5),
+            (-36, "Play a song.", 2.2), (-33, "Play a song.", 3.5), (-31, "Play a song.", 6),
+            (-48, "Play a song by the", 2.0), (-40, "Play a song by the", 3.5), // They may only have got softer.
+        ] {
+            let turn = Turn(words: [words])
+            turn.hear(talk: -26, 1.52)
+            for _ in 0..<90 where turn.ends.isEmpty { turn.hear(talk: others, 0.08); await turn.settle() }
+            XCTAssertEqual(turn.ends.map(\.reason), [.silence], "Others at \(others) dBFS")
+            XCTAssertEqual(turn.ends.first?.afterSpeech ?? 0, wait, accuracy: 0.11, "Others at \(others) dBFS")
+            XCTAssertEqual(turn.ends.first?.words?.lowerBound, 0)
+            XCTAssertEqual(turn.ends.first?.words?.upperBound ?? 0, 1.88, accuracy: 0.07, "Only the person's words are the request")
+            XCTAssertEqual(turn.ends.first?.person ?? 0, -26, accuracy: 0.1)
+        }
+    }
+
+    func testWhoeverIsMuchQuieterThanThePersonIsNotTalkingToOko() async {
+        let turn = Turn(person: -26, words: ["What's next?"])
+        turn.hear(talk: -38, 20)
+        await turn.settle()
+        XCTAssertEqual(turn.readings, 0, "Nobody reads what others say")
+        turn.hear(talk: -26, 1)
+        for _ in 0..<30 where turn.ends.isEmpty { turn.hear(talk: -38, 0.08); await turn.settle() }
+        XCTAssertEqual(turn.ends.map(\.reason), [.silence])
+        XCTAssertEqual(turn.ends.first?.words?.lowerBound ?? 0, 17, accuracy: 0.1, "From 3 s before they began")
+        XCTAssertEqual(turn.ends.first?.words?.upperBound ?? 0, 21.4, accuracy: 0.1)
+
+        let nobody = Turn(person: -26, words: [])
+        nobody.hear(talk: -38, 60)
+        XCTAssertEqual(nobody.ends.map(\.reason), [.nothingSaid], "Others talking for a minute do not keep the microphone open")
+    }
+
+    func testAPersonMaySpeakSofterThanLastTimeAndALoudVoiceAlwaysCounts() async {
+        for (last, now) in [(Float(-26), Float(-33)), (-10, -33), (-50, -54), (-70, -50)] {
+            let turn = Turn(person: last, words: ["What's next?"])
+            turn.hear(talk: now, 1)
+            turn.hear(.quiet, 0.32)
+            await turn.settle()
+            turn.hear(.quiet, 1)
+            XCTAssertEqual(turn.ends.map(\.reason), [.silence], "\(last), then \(now) dBFS")
+        }
+    }
+
+    func testSoundThatNeverPausesIsSentRatherThanKeptWaiting() async {
+        let turn = Turn(words: [])
+        turn.hear(talk: -30, 19.9)
+        XCTAssertTrue(turn.ends.isEmpty)
+        turn.hear(talk: -30, 0.2)
+        XCTAssertEqual(turn.ends.map(\.reason), [.endless])
+        XCTAssertEqual(turn.ends.first?.words?.lowerBound, 0)
+        XCTAssertEqual(turn.ends.first?.words?.upperBound ?? 0, 20, accuracy: 0.1, "All of it: nobody knows where the request is")
+
+        let long = Turn(words: Array(repeating: "and then", count: 80))
+        for _ in 0..<59 { long.hear(talk: -30, 1.6); long.hear(.quiet, 0.4); await long.settle() }
+        XCTAssertTrue(long.ends.isEmpty, "Someone may talk for a long time")
+        for _ in 0..<2 where long.ends.isEmpty { long.hear(talk: -30, 1.6); long.hear(.quiet, 0.4); await long.settle() }
+        XCTAssertEqual(long.ends.map(\.reason), [.endless], "Two minutes is the longest turn")
+    }
+
+    func testAReadingThatNeverComesBackDoesNotHoldTheTurn() async {
+        let turn = Turn(words: nil, stuck: true)
+        turn.hear(.loud, 1)
+        turn.hear(.quiet, 0.32)
+        await turn.settle()
+        turn.hear(.quiet, 2.9)
+        XCTAssertTrue(turn.ends.isEmpty)
+        turn.hear(.quiet, 0.2)
+        XCTAssertEqual(turn.ends.map(\.reason), [.silence])
     }
 
     // MARK: Talking over Oko
+
+    func testSomeoneAcrossTheRoomDoesNotInterruptButThePersonDoes() async {
+        let listener = TalkOverListener(person: -26, words: ["Stop."])
+        listener.hear(talk: -38, 20)
+        await listener.settle()
+        XCTAssertEqual(listener.events, [], "Much quieter than the person was")
+        listener.hear(talk: -30, 0.6)
+        XCTAssertEqual(listener.events.first, .began, "A little softer than before is still them")
+    }
 
     func testWhatIsLeftOfOkosVoiceIsNotAVoice() {
         let listener = TalkOverListener()
@@ -163,7 +258,7 @@ final class LiveTurnTests: XCTestCase {
     func testAFinishedRequestIsSentAtTheFirstPause() async {
         let judge = TurnJudgeFixture(verdicts: [.send])
         var ends: [LiveTurnEnd] = [], asked = 0
-        let detector = LiveTurnDetector(judge: judge, transcribe: { asked += 1; return "Open Safari." }) { ends.append($0) }
+        let detector = LiveTurnDetector(judge: judge, transcribe: { _ in asked += 1; return "Open Safari." }) { ends.append($0) }
         detector.receive(Self.audio(.quiet, seconds: 0.2) + Self.audio(.loud, seconds: 0.8))
         for _ in 0..<3 { detector.receive(Self.audio(.quiet, seconds: 0.1)) }
         await wait { !ends.isEmpty }
@@ -176,20 +271,21 @@ final class LiveTurnTests: XCTestCase {
     func testAWaitKeepsListeningUntilTheTwoSecondFallback() async {
         let judge = TurnJudgeFixture(verdicts: [.wait])
         var ends: [LiveTurnEnd] = []
-        let detector = LiveTurnDetector(judge: judge, transcribe: { "set a timer for" }) { ends.append($0) }
+        let detector = LiveTurnDetector(judge: judge, transcribe: { _ in "set a timer for" }) { ends.append($0) }
         detector.receive(Self.audio(.loud, seconds: 0.8))
         detector.receive(Self.audio(.quiet, seconds: 0.4))
         await wait { judge.heard.count == 1 }
         XCTAssertTrue(ends.isEmpty)
         for _ in 0..<16 { detector.receive(Self.audio(.quiet, seconds: 0.1)) }
-        XCTAssertEqual(ends, [.init(reason: .silence, afterSpeech: 2.0)])
+        XCTAssertEqual(ends.map(\.reason), [.silence])
+        XCTAssertEqual(ends.first?.afterSpeech ?? 0, 2, accuracy: 0.001)
         XCTAssertEqual(judge.heard.count, 1, "One pause is judged once")
     }
 
     func testAVerdictThatReturnsAfterNewSpeechIsIgnored() async {
         let judge = TurnJudgeFixture(verdicts: [.send, .send], delay: .milliseconds(150))
         var ends: [LiveTurnEnd] = []
-        let detector = LiveTurnDetector(judge: judge, transcribe: { "I have two questions" }) { ends.append($0) }
+        let detector = LiveTurnDetector(judge: judge, transcribe: { _ in "I have two questions" }) { ends.append($0) }
         detector.receive(Self.audio(.loud, seconds: 0.8) + Self.audio(.quiet, seconds: 0.3))
         await wait { judge.started == 1 }
         detector.receive(Self.audio(.loud, seconds: 0.5)) // They go on while the judge thinks.
@@ -445,10 +541,11 @@ private final class Turn {
     private(set) var readings = 0
     private(set) var detector: LiveTurnDetector!
 
-    init(words: [String]?) {
+    init(person: Float? = nil, words: [String]?, stuck: Bool = false) {
         var words = words
-        detector = LiveTurnDetector(judge: TurnJudgeFixture(verdicts: [], available: false), transcribe: { [weak self] in
+        detector = LiveTurnDetector(person: person, judge: TurnJudgeFixture(verdicts: [], available: false), transcribe: { [weak self] _ in
             self?.readings += 1
+            if stuck { try await Task.sleep(for: .seconds(60)) }
             guard words != nil else { throw TranscriptionError.localInference }
             return words?.isEmpty == false ? words!.removeFirst() : ""
         }) { [weak self] in self?.ends.append($0) }
@@ -460,6 +557,11 @@ private final class Turn {
     func hear(_ loudness: LiveTurnAudio.Loudness, _ seconds: Double) {
         let audio = LiveTurnAudio.pcm(loudness, seconds: seconds)
         for start in stride(from: 0, to: audio.count, by: 1_280) { detector.receive(audio[start..<min(start + 1_280, audio.count)]) }
+    }
+
+    /// Someone talking this loud, in dBFS: syllables with short gaps between them.
+    func hear(talk level: Float, _ seconds: Double) {
+        for chunk in 0..<Int((seconds * 25).rounded()) { detector.receive(levels: [level, chunk.isMultiple(of: 2) ? -65 : level]) }
     }
 }
 
@@ -474,9 +576,9 @@ private final class TalkOverListener {
 
     var speakingFor: TimeInterval?
 
-    init(words: [String] = [], saying: String = "", pausesFirst: Bool = true, echo: TalkOverDetector.Echo = .init()) {
+    init(person: Float? = nil, words: [String] = [], saying: String = "", pausesFirst: Bool = true, echo: TalkOverDetector.Echo = .init()) {
         var words = words
-        detector = TalkOverDetector(pausesFirst: pausesFirst, echo: echo, oko: { [weak self] in .init(text: saying, speakingFor: self?.speakingFor) }, transcribe: { [weak self] audio in
+        detector = TalkOverDetector(person: person, pausesFirst: pausesFirst, echo: echo, oko: { [weak self] in .init(text: saying, speakingFor: self?.speakingFor) }, transcribe: { [weak self] audio in
             self?.read.append(Double(audio.count / 2) / 16_000)
             await Task.yield()
             return words.isEmpty ? "" : words.removeFirst()
@@ -487,8 +589,12 @@ private final class TalkOverListener {
     func settle() async { for _ in 0..<20 { await Task.yield() } }
 
     /// In 40 ms chunks, as the microphone delivers them.
-    func hear(_ loudness: LiveTurnAudio.Loudness, _ seconds: Double) {
-        let audio = LiveTurnAudio.pcm(loudness, seconds: seconds)
+    func hear(_ loudness: LiveTurnAudio.Loudness, _ seconds: Double) { hear(LiveTurnAudio.pcm(loudness, seconds: seconds)) }
+
+    /// Someone talking this loud, in dBFS.
+    func hear(talk level: Float, _ seconds: Double) { hear(LiveTurnAudio.talk(level, seconds: seconds)) }
+
+    private func hear(_ audio: Data) {
         for start in stride(from: 0, to: audio.count, by: 1_280) { detector.receive(audio[start..<min(start + 1_280, audio.count)]) }
     }
 }
@@ -509,6 +615,15 @@ enum LiveTurnAudio {
             case .echo: Int16(600 * sin(Double(index) * 2 * .pi * 220 / 16_000))
             case .quiet: Int16(index % 7 - 3)
             }
+        }
+        return samples.withUnsafeBytes { Data($0) }
+    }
+
+    /// A tone this loud, in dBFS, with short gaps as between syllables.
+    static func talk(_ level: Float, seconds: Double) -> Data {
+        let peak = 32_768 * pow(10, Double(level) / 20) * 2.squareRoot()
+        let samples = (0..<Int((seconds * 16_000).rounded())).map { index in
+            (index / 320) % 4 == 3 ? Int16(index % 7 - 3) : Int16(peak * sin(Double(index) * 2 * .pi * 220 / 16_000))
         }
         return samples.withUnsafeBytes { Data($0) }
     }

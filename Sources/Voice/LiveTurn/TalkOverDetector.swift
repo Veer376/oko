@@ -57,8 +57,8 @@ final class TalkOverDetector {
     /// How Oko's own voice has come back to the microphone in this conversation. Each answer's
     /// detector starts from what the last one learned.
     struct Echo: Equatable, Sendable {
-        /// The level a voice must reach to be louder than it.
-        var level = TalkOverDetector.ordinaryLevel
+        /// The level a voice must reach to be louder than it; none while it has not been heard.
+        var level: Float = -120
         /// How many times Oko has read its own words.
         var timesHeard = 0
         /// Pausing for a voice would mean pausing for itself, again and again.
@@ -108,6 +108,8 @@ final class TalkOverDetector {
     private let onReport: @MainActor (Report) -> Void
 
     private(set) var echo: Echo
+    /// The level a voice has to reach to be the person's rather than someone's across the room.
+    private let voice: Float
     /// The level louder than the sounds without words so far, for this answer only.
     private var noise: Float = -120
     private var needed = TalkOverDetector.ordinaryLevel
@@ -122,11 +124,13 @@ final class TalkOverDetector {
     private var reading: Task<Void, Never>?
     private var ended = false
 
-    init(pausesFirst: Bool = true, echo: Echo = .init(), timing: Timing = .init(),
+    /// `person` is how loud the person's voice was in their last turn, if there was one.
+    init(person: Float? = nil, pausesFirst: Bool = true, echo: Echo = .init(), timing: Timing = .init(),
          oko: @escaping @MainActor () -> OkosVoice,
          transcribe: @escaping @MainActor (Data) async -> String,
          onReport: @escaping @MainActor (Report) -> Void = { _ in },
          onEvent: @escaping @MainActor (TalkOver) -> Void) {
+        voice = person.map(SpeechActivity.threshold) ?? Self.ordinaryLevel
         self.echo = echo
         self.pausesFirst = pausesFirst && !echo.isTooStrong
         self.timing = timing
@@ -150,7 +154,7 @@ final class TalkOverDetector {
         heard += pcm.count
         audio.append(pcm)
         let first = pausesFirst && oko().speakingFor.map { $0 < timing.firstWords } ?? false
-        needed = max(echo.level, noise, first ? Self.firstWordsLevel : -120)
+        needed = max(voice, echo.level, noise, first ? Self.firstWordsLevel : -120)
         for level in levels.append(pcm) { measure(level) }
         // A voice is noticed within its first 0.2 s; once it is, only its last 4 s are read.
         let extra = audio.count - Self.bytes(talk == nil ? 1 : Self.readable)
@@ -179,7 +183,7 @@ final class TalkOverDetector {
         loudest = max(loudest, held)
         if var talk {
             talk.level = max(talk.level, held)
-            if level >= echo.level - 6 { talk.lastLoud = measured } // A voice has softer parts.
+            if level >= max(voice, echo.level) - 6 { talk.lastLoud = measured } // A voice has softer parts.
             self.talk = talk
         } else if held >= needed {
             talk = Talk(start: firstLoud, began: heard, lastLoud: measured, lastRead: heard, level: held)
@@ -209,7 +213,7 @@ final class TalkOverDetector {
             guard let transcribe = self?.transcribe else { return }
             var words = OwnVoice.words(await transcribe(all))
             guard let self, !ended else { return }
-            var verdict = OwnVoice.verdict(heard: words, saying: oko().text, loud: talk.level >= echo.level + 10)
+            var verdict = OwnVoice.verdict(heard: words, saying: oko().text, loud: talk.level >= max(voice, echo.level) + 10)
             if verdict != .person, sinceQuiet.count >= Self.bytes(0.3) {
                 let since = OwnVoice.words(await transcribe(sinceQuiet))
                 guard !ended else { return }

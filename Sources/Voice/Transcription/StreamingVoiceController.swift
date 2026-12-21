@@ -42,6 +42,12 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     private let turnTiming: LiveTurnDetector.Timing
     /// Present while the current recording continues hands-free.
     private var handsFree: LiveTurnDetector?
+    /// The part of the current recording that is the person's request, once a hands-free turn
+    /// has ended by itself. Without it the whole recording is.
+    private var request: Range<TimeInterval>?
+    /// How loud the person's voice was in the last turn of this conversation. Whoever is much
+    /// quieter is someone else in the room.
+    private var person: Float?
     /// Present while Oko answers in a conversation.
     private var talkOver: TalkOverDetector?
     /// How Oko's own voice has come back in this conversation; its next answer starts from it.
@@ -71,21 +77,29 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     }
 
     /// Hands-free: the recording goes on after the keys are released, and the detector
-    /// decides when the person has finished. Its transcript at each pause comes from the
-    /// same channel, after the audio queued so far has reached it.
+    /// decides when the person has finished. Its words at each pause come from the same
+    /// channel, after the audio queued so far has reached it.
     ///
     ///   frames ─► enqueue ─► channel            (as when the keys are held)
-    ///          └► detector ─ pause ─► transcriptSoFar ─► judge ─► onTurnEnd
+    ///          └► detector ─ pause ─► words up to it ─► judge ─► onTurnEnd
     func listenHandsFree(onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool {
         guard held, let id = sessionID, display.phase != .failed, handsFree == nil else { return false }
-        handsFree = LiveTurnDetector(timing: turnTiming, judge: turnJudge, transcribe: { [weak self] in
+        let before = Double(queuedAudioBytes / 2) / Double(WAVEncoding.rate) // The detector counts from here.
+        func inRecording(_ part: Range<TimeInterval>) -> Range<TimeInterval> {
+            (part.lowerBound > 0 ? part.lowerBound + before : 0)..<(part.upperBound + before)
+        }
+        handsFree = LiveTurnDetector(person: person, timing: turnTiming, judge: turnJudge, transcribe: { [weak self] part in
             guard let self, sessionID == id, let open = channel else { throw TranscriptionError.localInference }
             await senderTask?.value
             guard sessionID == id else { throw CancellationError() }
-            return try await open.transcriptSoFar()
+            return try await open.transcriptSoFar(in: inRecording(part))
         }, onEnd: { [weak self] end in
             guard let self, sessionID == id else { return }
+            person = end.person ?? person
             handsFree = nil
+            request = end.words.map(inRecording)
+            trace?.diagnosticStore?.emit("liveTurn", subsystem: .microphone, context: trace?.diagnosticContext,
+                                         details: .init(liveTurn: end))
             onTurnEnd(end)
         })
         return true
@@ -105,7 +119,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
             echo = .init() // Learned from the microphone that is being replaced.
         }
         conversation?.standBy(onAudio: { [weak self] pcm in self?.talkOver?.receive(pcm) })
-        talkOver = TalkOverDetector(pausesFirst: conversation?.cancelsEcho ?? true, echo: echo, oko: oko, transcribe: { [weak self] audio in
+        talkOver = TalkOverDetector(person: person, pausesFirst: conversation?.cancelsEcho ?? true, echo: echo, oko: oko, transcribe: { [weak self] audio in
             await self?.readTalkOver(audio) ?? ""
         }, onReport: { [weak self] report in
             self?.trace?.diagnosticStore?.emit("talkOver", subsystem: .microphone, context: self?.trace?.diagnosticContext,
@@ -116,6 +130,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     func standDown() {
         endTalkOver()
         echo = .init()
+        person = nil
         conversation?.standDown()
     }
 
@@ -215,6 +230,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
 
     func release() {
         guard held, let id = sessionID else { return }
+        person = handsFree?.person ?? person
         stopHandsFree()
         trace?.event(.transcriptionFinalizing)
         guard capture.release(id: id) else {
@@ -256,7 +272,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
             guard sessionID == id, !Task.isCancelled else { return }
             if sentAudioBytes > 0 { trace?.event(.transcriptionBufferedAudioFlushed) }
             do {
-                let result = try await open.finish()
+                let result = try await open.finish(request)
                 guard sessionID == id, !Task.isCancelled else { return }
                 let text = switch result {
                 case .transcript(let finalText): finalText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -321,7 +337,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         case .failure(let error):
             trace?.event(.microphoneInterrupted, failure: error.traceFailure)
             fail(id, error.message, reason: error.traceFailure)
-        case .frames(let duration, let rms, let signal, let pcm, _):
+        case .frames(let duration, let rms, let signal, let pcm, let levels):
             guard duration >= display.elapsed else { return }
             if display.warning == "Reconnecting microphone…" { display.warning = nil }
             if !loggedFirstFrames {
@@ -341,7 +357,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
                 display.warning = nil
             }
             enqueue(pcm, id: id)
-            handsFree?.receive(pcm)
+            if let levels { handsFree?.receive(levels: levels) } else { handsFree?.receive(pcm) }
         }
     }
 
@@ -459,5 +475,6 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         queuedAudioBytes = 0
         sentAudioBytes = 0
         transcriptRevision = 0
+        request = nil
     }
 }

@@ -258,7 +258,7 @@ private actor IntegrationLiveChannel: LiveTranscriptionChannel {
     var totalBytes: Int { byteCount }
     init(final: String) { self.finalText = final }
     func sendPCM(_ bytes: Data) async throws { byteCount += bytes.count }
-    func finish() async throws -> LiveTranscriptionResult { .transcript(finalText) }
+    func finish(_ part: Range<TimeInterval>?) async throws -> LiveTranscriptionResult { .transcript(finalText) }
     func cancel() async {}
 }
 

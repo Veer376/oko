@@ -177,7 +177,7 @@ final class VoiceModelInstallerTests: XCTestCase {
             let channel = try await ParakeetTranscriber(runtime: runtime).connect(sessionID: UUID(), onEvent: { _ in })
             let first = await runtime.runningPID()
             try await channel.sendPCM(Data(count: 3_200))
-            async let soFar = channel.transcriptSoFar()
+            async let soFar = channel.transcriptSoFar(in: 0..<0.05)
             let result = try await channel.finish()
             XCTAssertEqual(result, .transcript("Play a song."), failure)
             _ = try? await soFar
@@ -194,6 +194,33 @@ final class VoiceModelInstallerTests: XCTestCase {
             XCTAssertEqual(kept, second)
             await runtime.shutdown()
         }
+    }
+
+    func testOnlyThePersonsPartOfARecordingIsReadAndOnlyOnce() async throws {
+        let fixture = try ModelFixture()
+        defer { fixture.remove() }
+        let fetcher = ModelFetchFixture([Data("listen".utf8), Data("speak".utf8)], root: fixture.root)
+        try await VoiceModelInstaller(paths: fixture.paths, fetch: { try await fetcher.fetch($0, progress: $1) }).prepare { _ in }
+        // Answers with how many readings it has done and how long the audio is.
+        try fixture.writeHelper(.parakeet, script: """
+        echo '{"ready":true}'
+        readings=0
+        while IFS= read -r line; do
+          readings=$((readings + 1))
+          id=$(printf '%s' "$line" | /usr/bin/sed -E 's/.*"id":"([^"]*)".*/\\1/')
+          file=$(printf '%s' "$line" | /usr/bin/sed -E 's/.*"path":"([^"]*)".*/\\1/; s/\\\\//g')
+          printf '{"id":"%s","text":"%s: %s bytes"}\\n' "$id" "$readings" "$(($(/usr/bin/stat -f %z "$file") - 44))"
+        done
+        """)
+        let runtime = ParakeetWorkerRuntime(paths: fixture.paths)
+        for (part, expected) in [(0.1..<0.2, "1: 3200 bytes"), (nil, "3: 16000 bytes")] as [(Range<TimeInterval>?, String)] {
+            let channel = try await ParakeetTranscriber(runtime: runtime).connect(sessionID: UUID(), onEvent: { _ in })
+            try await channel.sendPCM(Data(count: 16_000))
+            _ = try await channel.transcriptSoFar(in: 0.1..<0.2)
+            let result = try await channel.finish(part)
+            XCTAssertEqual(result, .transcript(expected))
+        }
+        await runtime.shutdown()
     }
 
     func testQuitRelaunchResumesButExplicitPauseStaysPaused() async throws {

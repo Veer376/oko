@@ -43,14 +43,16 @@ enum LiveTranscriptionResult: Sendable, Equatable {
 /// Session-specific and strictly ordered. The provider owns transport.
 protocol LiveTranscriptionChannel: Sendable {
     func sendPCM(_ bytes: Data) async throws
-    /// The text of all audio sent so far, while the recording goes on.
-    func transcriptSoFar() async throws -> String
-    func finish() async throws -> LiveTranscriptionResult
+    /// The words in a part of the audio sent so far, in seconds, while the recording goes on.
+    func transcriptSoFar(in part: Range<TimeInterval>) async throws -> String
+    /// The words of the whole recording, or of the part that is the person's request.
+    func finish(_ part: Range<TimeInterval>?) async throws -> LiveTranscriptionResult
     func cancel() async
 }
 
 extension LiveTranscriptionChannel {
-    func transcriptSoFar() async throws -> String { throw TranscriptionError.localInference }
+    func transcriptSoFar(in part: Range<TimeInterval>) async throws -> String { throw TranscriptionError.localInference }
+    func finish() async throws -> LiveTranscriptionResult { try await finish(nil) }
 }
 
 protocol LiveTranscriptionProvider: Sendable {

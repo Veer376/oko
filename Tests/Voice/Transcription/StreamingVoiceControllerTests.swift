@@ -513,6 +513,26 @@ final class StreamingVoiceControllerTests: XCTestCase {
         controller.release()
         await wait { controller.display.phase == .ready }
         XCTAssertEqual(delivered, ["Final local transcript"])
+        let part = await channel.finished.first ?? nil
+        XCTAssertEqual(part?.lowerBound, 0)
+        XCTAssertEqual(part?.upperBound ?? 0, 1.4, accuracy: 0.001, "Up to just after the last word, counted from the start of the recording")
+        controller.cancel()
+    }
+
+    func testWhenTheKeysEndAHandsFreeTurnEverythingRecordedIsTheRequest() async {
+        let recorder = CaptureFixture()
+        let channel = FakeLiveChannel()
+        let controller = StreamingVoiceController(recorder: recorder, provider: TranscriberFixture(channel: channel),
+                                                  turnJudge: TurnJudgeFixture(verdicts: [], available: false)) { _ in }
+        controller.press()
+        await wait { recorder.didStart }
+        recorder.emit(.frames(duration: 0.4, rms: 0.4, hasSignal: true, pcm: LiveTurnAudio.pcm(.loud, seconds: 0.4)))
+        XCTAssertTrue(controller.listenHandsFree { _ in XCTFail("The keys ended it") })
+        recorder.emit(.frames(duration: 1, rms: 0.4, hasSignal: true, pcm: LiveTurnAudio.pcm(.loud, seconds: 0.6)))
+        controller.release()
+        await wait { controller.display.phase == .ready }
+        let parts = await channel.finished
+        XCTAssertEqual(parts, [nil])
         controller.cancel()
     }
 
@@ -644,11 +664,14 @@ private actor FakeLiveChannel: LiveTranscriptionChannel {
         self.finalText = finalText
     }
     private var soFar = 0
+    /// The part each finish asked for; nil for the whole recording.
+    private(set) var finished = [Range<TimeInterval>?]()
     func sendPCM(_ data: Data) { bytes += data.count }
-    func transcriptSoFar() async throws -> String { soFar += 1; return "Text so far" }
+    func transcriptSoFar(in part: Range<TimeInterval>) async throws -> String { soFar += 1; return "Text so far" }
     func soFarCount() -> Int { soFar }
-    func finish() async throws -> LiveTranscriptionResult {
+    func finish(_ part: Range<TimeInterval>?) async throws -> LiveTranscriptionResult {
         finishes += 1
+        finished.append(part)
         // Deliberately return even after cancellation to exercise the controller's guard.
         if finishDelayMillis > 0 { try? await Task.sleep(for: .milliseconds(finishDelayMillis)) }
         if let finishFailure { throw finishFailure }
@@ -707,7 +730,7 @@ private actor TalkOverChannel: LiveTranscriptionChannel {
     private var bytes = 0
     init(script: TalkOverScript) { self.script = script }
     func sendPCM(_ data: Data) { bytes += data.count }
-    func finish() async throws -> LiveTranscriptionResult {
+    func finish(_ part: Range<TimeInterval>?) async throws -> LiveTranscriptionResult {
         let text = await script.finish(bytes: bytes)
         return text.isEmpty ? .noSpeech : .transcript(text)
     }

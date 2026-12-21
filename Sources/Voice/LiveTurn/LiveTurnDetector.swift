@@ -1,32 +1,44 @@
 import Foundation
 
-/// Why a hands-free turn ended, and how long after the last speech that was decided.
-struct LiveTurnEnd: Sendable, Equatable {
-    enum Reason: Sendable, Equatable {
+/// Why a hands-free turn ended, and how long after the last speech that was decided. Recorded in
+/// the diagnostics as it is: numbers, never words.
+struct LiveTurnEnd: Codable, Sendable, Equatable {
+    enum Reason: String, Codable, Sendable {
         /// The judge heard a finished request at a pause.
         case judged
-        /// It stayed quiet for as long as the words asked for.
+        /// The person stayed quiet for as long as their words and the room asked for.
         case silence
+        /// The sound never let up. What was heard is sent rather than kept waiting.
+        case endless
         /// Nothing was said; the listening ends without a request.
         case nothingSaid
     }
     let reason: Reason
     /// Audio time from the end of the last speech to the decision.
     let afterSpeech: TimeInterval
+    /// The part of the recording that holds the person's words. What others said before and
+    /// after them is not part of the request.
+    var words: Range<TimeInterval>?
+    /// How loud the person was, in dBFS, and how long a pause the room asked for: together with
+    /// `afterSpeech` they explain a wait.
+    var person: Float?
+    var room: TimeInterval?
 }
 
 /// Decides when a person talking hands-free has finished, from the audio they send it.
 ///
-///   speech … quiet ≥ 0.3 s ──► the words so far
+///   the person's voice … a pause ≥ 0.3 s ──► the words up to it
 ///     ├─ none ─► it was a noise: keep listening
 ///     └─ some ─► how they end sets the quiet that ends the turn
 ///                  question 0.6 s · statement 0.9 s · unsure 1.2 s · unfinished 2 s
+///                or more in a room that is not quiet itself (`SpeechActivity.Pause.enough`)
 ///                with a judge: SEND ends the turn at once, anything else waits for 2 s
-///   60 s without words ──► end (nothing said)
+///   20 s without a single pause, or 120 s in all ──► end (endless)
+///   60 s without the person ──► end (nothing said)
 ///
 /// The waits can be short because ending a turn early costs little: the answer takes about a
 /// second to be heard, and a person who goes on before then only adds to their request.
-/// Speech after a reading makes it stale; the next pause is read again. Times are audio time,
+/// When they speak again after a reading, the next pause is read anew. Times are audio time,
 /// so a slow reading never shortens a pause.
 @MainActor
 final class LiveTurnDetector {
@@ -35,35 +47,55 @@ final class LiveTurnDetector {
         var pause: TimeInterval = 0.3
         var question: TimeInterval = 0.6
         var statement: TimeInterval = 0.9
-        /// Also where the words could not be read.
+        /// Also where the words could not be read, or not within `reading`.
         var unsure: TimeInterval = 1.2
         var unfinished: TimeInterval = 2.0
-        /// Less speech than this is not read.
-        var minimumSpeech: TimeInterval = 0.25
+        var reading: TimeInterval = 3
+        /// People stop for breath more often than this: sound without a pause is the room.
+        var unbroken: TimeInterval = 20
+        /// A room that does pause, but never for long enough, must not keep the microphone open.
+        var longest: TimeInterval = 120
         var nothingSaid: TimeInterval = 60
     }
 
-    /// The words at the current pause: being read, or read and asking for this much quiet.
+    /// The words up to one pause.
     private struct Reading {
-        let lastSpeech: TimeInterval
-        let task: Task<Void, Never>
+        let end: TimeInterval
+        let part: Range<TimeInterval>
+        let asked: TimeInterval
+        /// The quiet they ask for, once they have been read.
         var quietNeeded: TimeInterval?
     }
+
+    /// Audio kept around the person's words. They may begin much softer than they go on.
+    private static let leadIn: TimeInterval = 3, tail: TimeInterval = 0.4
+    /// Pauses that begin this close together are the same one.
+    private static let sameEnd: TimeInterval = 0.3
+    /// A long pause is read this much before it is enough, so its words are there in time.
+    private static let ahead: TimeInterval = 0.6
 
     private let timing: Timing
     private let judge: any TurnJudging
     private let judged: Bool
-    private let transcribe: @MainActor () async throws -> String
+    /// The words in a part of the recording.
+    private let transcribe: @MainActor (Range<TimeInterval>) async throws -> String
     private let onEnd: @MainActor (LiveTurnEnd) -> Void
-    private var activity = SpeechActivity()
-    /// How much of the speech heard so far turned out to hold no words.
-    private var noise: TimeInterval = 0
-    private var reading: Reading?
+    /// Whether the person's voice was known before this turn, so that others can be told apart
+    /// even before they speak.
+    private let knowsPerson: Bool
+    private var activity: SpeechActivity
+    private var readings = [Reading]()
+    /// The reading in progress, with the judge's verdict on it.
+    private var running: (end: TimeInterval, task: Task<Void, Never>)?
+    private var lastPause: TimeInterval = 0
     private var ended = false
 
-    init(timing: Timing = .init(), judge: any TurnJudging,
-         transcribe: @escaping @MainActor () async throws -> String,
+    /// `person` is how loud the person's voice was in their last turn, on the same scale.
+    init(person: Float? = nil, timing: Timing = .init(), judge: any TurnJudging,
+         transcribe: @escaping @MainActor (Range<TimeInterval>) async throws -> String,
          onEnd: @escaping @MainActor (LiveTurnEnd) -> Void) {
+        activity = SpeechActivity(person: person)
+        knowsPerson = person != nil
         self.timing = timing
         self.judge = judge
         judged = judge.isAvailable
@@ -72,6 +104,9 @@ final class LiveTurnDetector {
         if judged { Task { await judge.prepare() } }
     }
 
+    /// How loud the person's voice was in this turn; nil until they spoke.
+    var person: Float? { activity.person }
+
     /// Feeds the next microphone PCM (16 kHz mono PCM16) and decides whether the turn is over.
     func receive(_ pcm: Data) {
         guard !ended else { return }
@@ -79,45 +114,90 @@ final class LiveTurnDetector {
         evaluate()
     }
 
+    /// The same for audio whose loudness has been measured already, in dBFS per 20 ms.
+    func receive(levels: [Float]) {
+        guard !ended else { return }
+        activity.append(levels: levels)
+        evaluate()
+    }
+
     func cancel() {
         ended = true
-        forgetReading()
+        running?.task.cancel()
+        running = nil
     }
 
     private func evaluate() {
         guard !ended else { return }
-        guard let last = activity.lastSpeech, let quiet = activity.silence,
-              activity.speech - noise >= timing.minimumSpeech else {
-            if activity.heard >= timing.nothingSaid { finish(.nothingSaid, afterSpeech: activity.silence ?? 0) }
+        guard let began = activity.began else {
+            if activity.heard >= timing.nothingSaid { finish(.nothingSaid, afterSpeech: activity.heard) }
             return
         }
-        // They spoke again: those words are no longer the end.
-        if let reading, reading.lastSpeech != last { forgetReading() }
-        guard quiet >= timing.pause else { return }
-        guard let reading else { read(upTo: last); return }
-        if let needed = reading.quietNeeded, quiet >= needed { finish(.silence, afterSpeech: quiet) }
+        let pauses = activity.pauses.filter { $0.quiet >= max(timing.pause, $0.enough - Self.ahead) }
+        if let first = pauses.first, first.enough == 0 { lastPause = activity.heard }
+        // They spoke again: words being read for an earlier pause are no longer the end.
+        if let running, !pauses.contains(where: { Self.same($0.end, running.end) }) {
+            running.task.cancel()
+            self.running = nil
+            readings.removeAll { $0.end == running.end }
+        }
+        for pause in pauses {
+            guard let reading = readings.last(where: { Self.same($0.end, pause.end) }) else {
+                if running == nil { read(upTo: pause.end) }
+                continue
+            }
+            let late = activity.heard - reading.asked >= timing.reading
+            guard let needed = reading.quietNeeded ?? (late ? timing.unsure : nil),
+                  pause.quiet >= quiet(for: needed, in: pause) else { continue }
+            finish(.silence, afterSpeech: pause.quiet, words: reading.part, room: pause.enough)
+            return
+        }
+        if activity.heard - max(lastPause, began) >= timing.unbroken || activity.heard - began >= timing.longest {
+            finish(.endless, afterSpeech: pauses.first?.quiet ?? 0, words: words(upTo: activity.heard))
+        }
     }
 
-    private func read(upTo last: TimeInterval) {
-        let task = Task { [weak self, judge, judged, transcribe] in
-            let text = try? await transcribe()
+    /// What the words ask for or what the room does, whichever is longer. Words that break off
+    /// ask for both: the person may only have gone on softer.
+    private func quiet(for words: TimeInterval, in pause: SpeechActivity.Pause) -> TimeInterval {
+        words >= timing.unfinished ? words + pause.enough : max(words, pause.enough)
+    }
+
+    private static func same(_ one: TimeInterval, _ other: TimeInterval) -> Bool { abs(one - other) < sameEnd }
+
+    /// From just before the person began to just after `end`.
+    private func words(upTo end: TimeInterval) -> Range<TimeInterval> {
+        let start = knowsPerson ? max(0, (activity.began ?? 0) - Self.leadIn) : 0
+        return start..<max(start, min(end + Self.tail, activity.heard))
+    }
+
+    private func read(upTo end: TimeInterval) {
+        let part = words(upTo: end)
+        readings.append(.init(end: end, part: part, asked: activity.heard))
+        if readings.count > 8 { readings.removeFirst() }
+        running = (end, Task { [weak self, judge, judged, transcribe] in
+            let text = try? await transcribe(part)
             guard let self, !Task.isCancelled else { return }
             let ending = text.map(RequestEnding.init) ?? .unsure
             guard ending != .nothing else {
-                noise = activity.speech
-                forgetReading()
+                activity.forget(upTo: end)
+                readings = []
+                running = nil
+                evaluate()
                 return
             }
-            settle(for: judged ? timing.unfinished : wait(after: ending))
-            guard judged, let text, await judge.verdict(on: text) == .send, !Task.isCancelled else { return }
-            finish(.judged, afterSpeech: activity.silence ?? 0)
-        }
-        reading = Reading(lastSpeech: last, task: task)
-    }
-
-    private func settle(for quiet: TimeInterval) {
-        reading?.quietNeeded = quiet
-        evaluate()
+            readings[readings.count - 1].quietNeeded = judged ? timing.unfinished : wait(after: ending)
+            if judged, let text {
+                let verdict = await judge.verdict(on: text)
+                guard !Task.isCancelled else { return }
+                if verdict == .send {
+                    finish(.judged, afterSpeech: activity.heard - end, words: part)
+                    return
+                }
+            }
+            running = nil
+            evaluate()
+        })
     }
 
     private func wait(after ending: RequestEnding) -> TimeInterval {
@@ -129,14 +209,10 @@ final class LiveTurnDetector {
         }
     }
 
-    private func forgetReading() {
-        reading?.task.cancel()
-        reading = nil
-    }
-
-    private func finish(_ reason: LiveTurnEnd.Reason, afterSpeech: TimeInterval) {
+    private func finish(_ reason: LiveTurnEnd.Reason, afterSpeech: TimeInterval, words: Range<TimeInterval>? = nil,
+                        room: TimeInterval? = nil) {
         guard !ended else { return }
         cancel()
-        onEnd(.init(reason: reason, afterSpeech: afterSpeech))
+        onEnd(.init(reason: reason, afterSpeech: afterSpeech, words: words, person: person, room: room))
     }
 }

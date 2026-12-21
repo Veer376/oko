@@ -16,14 +16,14 @@ struct ParakeetTranscriber: LiveTranscriptionProvider {
 
 /// Buffers all 16 kHz mono PCM for the active session and runs one full-recording
 /// recognition pass on `finish()`, giving Parakeet complete audio context without
-/// intermediate preview passes. Hands-free listening also asks for the text so far at
-/// each pause; `finish()` reuses that text when no audio has arrived since.
+/// intermediate preview passes. Hands-free listening also asks for the words so far at
+/// each pause; `finish` reuses them when they are of the same part of the recording.
 private actor ParakeetChannel: LiveTranscriptionChannel {
     private let session: UUID
     private let runtime: ParakeetWorkerRuntime
     private var audio = Data()
-    /// The latest text so far and how many audio bytes it covers.
-    private var latest: (bytes: Int, text: String)?
+    /// The latest words read and the bytes of audio they are in.
+    private var latest: (part: Range<Int>, text: String)?
     private var finished = false
     private var cancelled = false
     private var released = false
@@ -44,17 +44,12 @@ private actor ParakeetChannel: LiveTranscriptionChannel {
         audio.append(bytes)
     }
 
-    func transcriptSoFar() async throws -> String {
+    func transcriptSoFar(in part: Range<TimeInterval>) async throws -> String {
         guard !cancelled, !finished else { throw CancellationError() }
-        if let latest, latest.bytes == audio.count { return latest.text }
-        let heard = audio
-        let text = try await read(heard)
-        guard !cancelled else { throw CancellationError() }
-        if heard.count >= (latest?.bytes ?? 0) { latest = (heard.count, text) }
-        return text
+        return try await words(in: bytes(of: part))
     }
 
-    func finish() async throws -> LiveTranscriptionResult {
+    func finish(_ part: Range<TimeInterval>?) async throws -> LiveTranscriptionResult {
         guard !finished, !cancelled else { throw CancellationError() }
         finished = true
         guard !cancelled, !Task.isCancelled else { throw CancellationError() }
@@ -63,9 +58,7 @@ private actor ParakeetChannel: LiveTranscriptionChannel {
             return .noSpeech
         }
         do {
-            let text: String
-            if let latest, latest.bytes == audio.count { text = latest.text }
-            else { text = try await read(audio) }
+            let text = try await words(in: part.map(bytes) ?? 0..<audio.count)
             guard !cancelled, !Task.isCancelled else { throw CancellationError() }
             await release(keepWarm: true)
             guard !cancelled, !Task.isCancelled else { throw CancellationError() }
@@ -75,6 +68,21 @@ private actor ParakeetChannel: LiveTranscriptionChannel {
             await release(keepWarm: false)
             throw error
         }
+    }
+
+    private func bytes(of part: Range<TimeInterval>) -> Range<Int> {
+        func byte(_ seconds: TimeInterval) -> Int {
+            min(audio.count, max(0, Int((seconds * Double(WAVEncoding.rate)).rounded()) * 2))
+        }
+        return byte(part.lowerBound)..<byte(part.upperBound)
+    }
+
+    private func words(in part: Range<Int>) async throws -> String {
+        if let latest, latest.part == part { return latest.text }
+        let text = part.isEmpty ? "" : try await read(audio[part])
+        guard !cancelled else { throw CancellationError() }
+        latest = (part, text)
+        return text
     }
 
     /// The words in `audio`. A worker that dies or gets stuck is replaced and asked once more:
