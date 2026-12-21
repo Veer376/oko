@@ -215,6 +215,15 @@ final class NativeConversationAudioStream: ConversationAudioStreaming {
             return noErr
         }
 
+        private static let silence: AURenderCallback = { _, flags, _, _, _, buffers in
+            guard let buffers else { return noErr }
+            for buffer in UnsafeMutableAudioBufferListPointer(buffers) {
+                if let data = buffer.mData { memset(data, 0, Int(buffer.mDataByteSize)) }
+            }
+            flags.pointee.insert(.unitRenderAction_OutputIsSilence)
+            return noErr
+        }
+
         private func convert(_ buffer: AVAudioPCMBuffer, deliver: (Data) -> Void) {
             let capacity = AVAudioFrameCount(Double(buffer.frameLength) * Self.spoken.sampleRate / buffer.format.sampleRate) + 128
             guard let converter, let spoken = AVAudioPCMBuffer(pcmFormat: Self.spoken, frameCapacity: capacity) else { return }
@@ -270,12 +279,15 @@ final class NativeConversationAudioStream: ConversationAudioStreaming {
         }
 
         /// The voice unit keeps both sides on: element 1 is the microphone, element 0 the output
-        /// device whose sound it removes. Other audio is lowered as little as macOS allows,
-        /// because Oko's own speech plays outside this unit and counts as other audio.
+        /// device whose sound it removes. Oko speaks through its own player, so the unit itself
+        /// plays silence; without any source it reports an I/O fault on every cycle. Other audio
+        /// is lowered as little as macOS allows (4 dB), because Oko's voice counts as other audio.
         private static func bindBothSides(_ unit: AudioUnit, input: AudioDeviceID, output: AudioDeviceID?) -> Bool {
             guard let output,
                   set(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 1, input),
-                  set(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, output) else { return false }
+                  set(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, output),
+                  set(unit, kAudioUnitProperty_SetRenderCallback, kAudioUnitScope_Input, 0,
+                      AURenderCallbackStruct(inputProc: silence, inputProcRefCon: nil)) else { return false }
             // Best effort: the microphone still works where macOS refuses the setting.
             _ = set(unit, kAUVoiceIOProperty_OtherAudioDuckingConfiguration, kAudioUnitScope_Global, 0,
                     AUVoiceIOOtherAudioDuckingConfiguration(mEnableAdvancedDucking: false, mDuckingLevel: .min))

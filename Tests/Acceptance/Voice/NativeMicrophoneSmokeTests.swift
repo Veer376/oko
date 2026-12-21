@@ -42,7 +42,8 @@ final class NativeMicrophoneSmokeTests: XCTestCase {
     }
 
     /// Speaks a sentence from this Mac's speakers while the conversation's microphone stands by.
-    /// Stay quiet while it runs: any talking it reports must be the Mac's own voice.
+    /// Stay quiet while it runs: any talking it reports must be the Mac's own voice. It skips
+    /// where the room is not quiet beforehand, because then it could not tell whose voice it was.
     func testTheMacsOwnVoiceIsNotHeardAsAPersonTalking() async throws {
         guard ProcessInfo.processInfo.environment["COMPANION_NATIVE_MIC_SMOKE"] == "1" else {
             throw XCTSkip("Opt in with COMPANION_NATIVE_MIC_SMOKE=1; no automatic mic usage")
@@ -51,7 +52,9 @@ final class NativeMicrophoneSmokeTests: XCTestCase {
             throw XCTSkip("The test-host app is not already authorized for microphone use; no prompt will be requested")
         }
 
-        let microphone = ConversationMicrophone(plain: MicrophoneCapture(), stream: NativeConversationAudioStream())
+        let stream = NativeConversationAudioStream()
+        let route = stream.route
+        let microphone = ConversationMicrophone(plain: MicrophoneCapture(), stream: stream)
         defer { microphone.standDown() }
         var heard = 0, events = [TalkOver](), reports = [TalkOverDetector.Report]()
         let synthesizer = AVSpeechSynthesizer()
@@ -63,6 +66,9 @@ final class NativeMicrophoneSmokeTests: XCTestCase {
         microphone.standBy { heard += $0.count; detector.receive($0) }
         for _ in 0..<150 where heard == 0 { try await Task.sleep(for: .milliseconds(20)) }
         XCTAssertGreaterThan(heard, 0, "The echo-cancelled microphone delivered no audio")
+        XCTAssertEqual(stream.route, route, "Opening it must not look like a change of devices")
+        try await Task.sleep(for: .seconds(1))
+        guard events.isEmpty else { throw XCTSkip("The room is not quiet: \(reports)") }
 
         synthesizer.speak(AVSpeechUtterance(string: "Sure. The quickest way to do that is to open the settings, pick the second tab, and turn on the option near the bottom."))
         for _ in 0..<100 where !synthesizer.isSpeaking { try await Task.sleep(for: .milliseconds(20)) }
@@ -79,5 +85,10 @@ final class NativeMicrophoneSmokeTests: XCTestCase {
         let clip = await microphone.stop(sessionID: session)
         XCTAssertGreaterThan(recorded, 0)
         XCTAssertEqual(clip?.frameCount, recorded / 2)
+
+        // Another microphone in this process works again only once this one is closed.
+        microphone.standDown()
+        try await Task.sleep(for: .milliseconds(500))
+        await stream.closed()
     }
 }

@@ -31,9 +31,10 @@ struct OkosVoice: Equatable, Sendable {
 ///
 /// Measured on 21 Dec 2026 (MacBook speakers and microphone, volume 25–75%), as the level six
 /// of ten windows hold: a person talking over Oko -22 dBFS; what is left of Oko's voice at
-/// most -53 dBFS in 14 of 15 takes. In the other, echo cancellation did badly from the start:
-/// Oko's words came back at up to -31 dBFS, loudest as it began to speak. So its first words
-/// ask for a louder voice, and whatever paused it for nothing has to get louder to do so again.
+/// most -47 dBFS in 28 of 29 takes, -42 in the other. But after someone else had talked in the
+/// room, echo cancellation lost its place, and Oko's next sentence came back at -31 dBFS,
+/// loudest as it began. So its first words ask for a louder voice, and whatever paused it for
+/// nothing has to get louder to do so again.
 @MainActor
 final class TalkOverDetector {
     struct Timing: Equatable, Sendable {
