@@ -41,6 +41,30 @@ final class NativeMicrophoneSmokeTests: XCTestCase {
         XCTAssertGreaterThan(clip?.frameCount ?? 0, 0)
     }
 
+    /// The microphone a conversation uses on headphones, with whatever output is connected now.
+    func testThePlainConversationMicrophoneDeliversAudioAndLetsGo() async throws {
+        guard ProcessInfo.processInfo.environment["COMPANION_NATIVE_MIC_SMOKE"] == "1" else {
+            throw XCTSkip("Opt in with COMPANION_NATIVE_MIC_SMOKE=1; no automatic mic usage")
+        }
+        guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
+            throw XCTSkip("The test-host app is not already authorized for microphone use; no prompt will be requested")
+        }
+        let stream = NativeConversationAudioStream()
+        var route = stream.route
+        route.echoCancelled = false
+        var chunks = [Int](), failed = false
+        stream.open(route, onAudio: { chunks.append($0.count) }, onFailure: { failed = true })
+        for _ in 0..<150 where chunks.count < 10 && !failed { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertFalse(failed)
+        XCTAssertGreaterThanOrEqual(chunks.count, 10)
+        XCTAssertLessThan(chunks.max() ?? 0, 2 * 1_280, "Chunks stay short")
+        stream.close()
+        await stream.closed()
+        let heard = chunks.count
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(chunks.count, heard, "Nothing is delivered after it closes")
+    }
+
     /// Speaks a sentence from this Mac's speakers while the conversation's microphone stands by.
     /// Stay quiet while it runs: any talking it reports must be the Mac's own voice. It skips
     /// where the room is not quiet beforehand, because then it could not tell whose voice it was.
@@ -54,6 +78,7 @@ final class NativeMicrophoneSmokeTests: XCTestCase {
 
         let stream = NativeConversationAudioStream()
         let route = stream.route
+        guard route.echoCancelled else { throw XCTSkip("Headphones are connected: nothing to cancel") }
         let microphone = ConversationMicrophone(plain: MicrophoneCapture(), stream: stream)
         defer { microphone.standDown() }
         var heard = 0, events = [TalkOver](), reports = [TalkOverDetector.Report]()

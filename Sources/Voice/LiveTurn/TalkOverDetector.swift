@@ -18,7 +18,7 @@ struct OkosVoice: Equatable, Sendable {
     var speakingFor: TimeInterval?
 }
 
-/// Decides whether someone is talking over Oko's answer, from echo-cancelled 16 kHz mono PCM16.
+/// Decides whether someone is talking over Oko's answer, from the open microphone's 16 kHz mono PCM16.
 /// Oko goes quiet as soon as it hears a voice; the words then settle whose voice it was.
 ///
 ///   level (dBFS) per 20 ms window
@@ -35,6 +35,10 @@ struct OkosVoice: Equatable, Sendable {
 /// room, echo cancellation lost its place, and Oko's next sentence came back at -31 dBFS,
 /// loudest as it began. So its first words ask for a louder voice, and whatever paused it for
 /// nothing has to get louder to do so again.
+///
+/// On headphones the microphone cannot hear Oko, but nothing removes typing and other noises
+/// either. There, and where Oko keeps hearing itself, it speaks on until it has read words
+/// that are not its own (`pausesFirst`), about 0.4 s later than it would have paused.
 @MainActor
 final class TalkOverDetector {
     struct Timing: Equatable, Sendable {
@@ -55,11 +59,10 @@ final class TalkOverDetector {
     struct Echo: Equatable, Sendable {
         /// The level a voice must reach to be louder than it.
         var level = TalkOverDetector.ordinaryLevel
-        /// How many times Oko paused for itself.
-        var pauses = 0
-        /// Echo cancellation is not enough here. Oko then speaks on until it has read words that
-        /// are not its own, instead of pausing for every voice.
-        var isTooStrong: Bool { pauses >= 3 }
+        /// How many times Oko has read its own words.
+        var timesHeard = 0
+        /// Pausing for a voice would mean pausing for itself, again and again.
+        var isTooStrong: Bool { timesHeard >= 3 }
     }
 
     /// Loudness, timing and the number of words of what was heard; never the words.
@@ -119,13 +122,13 @@ final class TalkOverDetector {
     private var reading: Task<Void, Never>?
     private var ended = false
 
-    init(echo: Echo = .init(), timing: Timing = .init(),
+    init(pausesFirst: Bool = true, echo: Echo = .init(), timing: Timing = .init(),
          oko: @escaping @MainActor () -> OkosVoice,
          transcribe: @escaping @MainActor (Data) async -> String,
          onReport: @escaping @MainActor (Report) -> Void = { _ in },
          onEvent: @escaping @MainActor (TalkOver) -> Void) {
         self.echo = echo
-        pausesFirst = !echo.isTooStrong
+        self.pausesFirst = pausesFirst && !echo.isTooStrong
         self.timing = timing
         self.oko = oko
         self.transcribe = transcribe
@@ -146,7 +149,7 @@ final class TalkOverDetector {
         guard !ended else { return }
         heard += pcm.count
         audio.append(pcm)
-        let first = oko().speakingFor.map { $0 < timing.firstWords } ?? false
+        let first = pausesFirst && oko().speakingFor.map { $0 < timing.firstWords } ?? false
         needed = max(echo.level, noise, first ? Self.firstWordsLevel : -120)
         for level in levels.append(pcm) { measure(level) }
         // A voice is noticed within its first 0.2 s; once it is, only its last 4 s are read.
@@ -232,7 +235,7 @@ final class TalkOverDetector {
         report(verdict == .ownVoice ? .ownVoice : .noWords, words: words)
         if verdict == .ownVoice {
             echo.level = min(Self.highestLevel, max(echo.level, talk.level + 4))
-            echo.pauses += 1
+            echo.timesHeard += 1
         } else {
             noise = min(Self.firstWordsLevel, max(noise, talk.level + 4))
         }

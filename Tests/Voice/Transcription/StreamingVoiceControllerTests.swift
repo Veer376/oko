@@ -59,6 +59,25 @@ final class StreamingVoiceControllerTests: XCTestCase {
         voice.cancel()
     }
 
+    func testAMicrophoneThatHearsOkoWithoutEchoCancellationGetsIt() async {
+        let script = TalkOverScript(["quick brief", "quick brief"])
+        let conversation = ConversationFixture()
+        conversation.cancelsEcho = false
+        let voice = StreamingVoiceController(recorder: CaptureFixture(), conversation: conversation,
+                                             provider: TalkOverTranscriber(script: script), publish: { _ in })
+        var heard = [TalkOver]()
+        for answer in 1...2 {
+            voice.standBy(oko: { .init(text: "Here's a quick brief. ") }, onHeard: { heard.append($0) })
+            XCTAssertFalse(conversation.wasToldItHearsOko)
+            conversation.hear(.loud, 0.3); conversation.hear(.quiet, 0.4)
+            await wait { await script.checked.count == answer }
+            for _ in 0..<20 { await Task.yield() }
+        }
+        XCTAssertEqual(heard, [], "Its own words neither pause nor stop it")
+        voice.standBy(oko: { .init() }, onHeard: { heard.append($0) })
+        XCTAssertTrue(conversation.wasToldItHearsOko)
+    }
+
     func testTheNextRecordingWaitsForARunningReadingBecauseParakeetServesOneSession() async {
         let script = TalkOverScript(["Hey then"], finishDelayMillis: 80)
         let conversation = ConversationFixture()
@@ -645,6 +664,9 @@ private actor FakeLiveChannel: LiveTranscriptionChannel {
 private final class ConversationFixture: ConversationListening {
     private var onAudio: (@MainActor (Data) -> Void)?
     private(set) var beginsAgo: TimeInterval?
+    var cancelsEcho = true
+    private(set) var wasToldItHearsOko = false
+    func hearsOko() { wasToldItHearsOko = true }
     func standBy(onAudio: @escaping @MainActor (Data) -> Void) { self.onAudio = onAudio }
     func standDown() { onAudio = nil }
     func nextRecording(beginsAgo seconds: TimeInterval) { beginsAgo = seconds }

@@ -123,6 +123,23 @@ final class ConversationMicrophoneTests: XCTestCase {
         XCTAssertEqual(stream.calls, ["open", "open"])
     }
 
+    func testHeadphonesUseThePlainMicrophoneUntilItTurnsOutToHearOko() {
+        let stream = StreamFixture()
+        stream.route = .init(input: 1, output: 7, echoCancelled: false)
+        var echoCancellation = [Bool]()
+        let microphone = ConversationMicrophone(plain: MicrophoneFixture(), stream: stream, onEchoCancellation: { echoCancellation.append($0) })
+        microphone.standBy { _ in }
+        XCTAssertFalse(microphone.cancelsEcho)
+        microphone.hearsOko() // A Bluetooth speaker looks like headphones.
+        microphone.standBy { _ in }
+        XCTAssertTrue(microphone.cancelsEcho)
+        XCTAssertEqual(stream.opened.map(\.echoCancelled), [false, true])
+        stream.route = .init(input: 1, output: 8, echoCancelled: false)
+        microphone.standBy { _ in }
+        XCTAssertFalse(microphone.cancelsEcho, "Another output is judged afresh")
+        XCTAssertEqual(echoCancellation, [false, true, false])
+    }
+
     func testAMicrophoneThatIsLostFailsItsRecordingAndLeavesTheConversationTakingTurns() async throws {
         let plain = MicrophoneFixture(), stream = StreamFixture()
         var captures = [Bool]()
@@ -165,11 +182,12 @@ final class ConversationMicrophoneTests: XCTestCase {
 private final class StreamFixture: ConversationAudioStreaming {
     var route = ConversationAudioRoute(input: 1, output: 2, echoCancelled: true)
     var calls = [String]()
+    var opened = [ConversationAudioRoute]()
     private var onAudio: (@MainActor (Data) -> Void)?
     private var onFailure: (@MainActor () -> Void)?
 
     func open(_ route: ConversationAudioRoute, onAudio: @escaping @MainActor (Data) -> Void, onFailure: @escaping @MainActor () -> Void) {
-        calls.append("open"); self.onAudio = onAudio; self.onFailure = onFailure
+        calls.append("open"); opened.append(route); self.onAudio = onAudio; self.onFailure = onFailure
     }
     func close() { calls.append("close"); onAudio = nil; onFailure = nil }
     func closed() async { calls.append("closed") }

@@ -7,8 +7,9 @@ import Foundation
 struct ConversationAudioRoute: Codable, Equatable, Sendable {
     let input: UInt32?
     let output: UInt32?
-    /// Removes from the microphone what this Mac is playing, Oko's own voice included.
-    let echoCancelled: Bool
+    /// Removes from the microphone what this Mac is playing, Oko's own voice included. Off on
+    /// headphones, where the microphone cannot hear it.
+    var echoCancelled: Bool
 }
 
 /// The microphone of a hands-free conversation as one continuous stream: 16 kHz mono PCM16,
@@ -37,6 +38,10 @@ protocol ConversationAudioStreaming: AnyObject {
 /// of it 0.1–0.5 s, and each of those calls blocks its thread, so none runs on the main actor.
 /// From creation to disposal every other client of that microphone hears about 36 dB less, so
 /// no other recording may run beside it.
+///
+/// On headphones it opens the plain input unit, with the boost push-to-talk uses. Voice
+/// processing between a built-in microphone and Bluetooth headphones gave recordings without
+/// words on 18 Dec 2026, and there is no echo to remove.
 @MainActor
 final class NativeConversationAudioStream: ConversationAudioStreaming {
     /// Audio in a chunk: short, so that talking over an answer is noticed quickly.
@@ -62,7 +67,7 @@ final class NativeConversationAudioStream: ConversationAudioStreaming {
             input: AudioInputDeviceSelector.resolvePreferredInputDevice(policy: inputPolicy)
                 ?? AudioDeviceDiagnostic.defaultDevice(input: true)?.id,
             output: AudioDeviceDiagnostic.defaultDevice(input: false)?.id,
-            echoCancelled: true)
+            echoCancelled: CoreAudioOutputRouteMonitor.resolveCurrentOutputRoute() != .privateAudio)
     }
 
     func open(_ route: ConversationAudioRoute, onAudio: @escaping @MainActor (Data) -> Void,

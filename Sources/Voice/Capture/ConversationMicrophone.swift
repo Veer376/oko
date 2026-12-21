@@ -8,6 +8,11 @@ protocol ConversationListening: AnyObject {
     /// the microphone over.
     func standBy(onAudio: @escaping @MainActor (Data) -> Void)
     func standDown()
+    /// Whether the microphone standing by has Oko's own voice removed. Without that it is
+    /// expected not to hear it, as on headphones.
+    var cancelsEcho: Bool { get }
+    /// It does hear it: what looked like headphones is a speaker, until the output changes.
+    func hearsOko()
     /// The next recording begins with the audio from this many seconds ago, so words spoken
     /// before it started are part of it.
     func nextRecording(beginsAgo seconds: TimeInterval)
@@ -49,6 +54,8 @@ final class ConversationMicrophone: VoiceCapturing, ConversationListening {
 
     /// The devices the open stream uses; nil while it is closed.
     private var route: ConversationAudioRoute?
+    /// A private output the plain microphone turned out to hear, such as a Bluetooth speaker.
+    private var audibleOutput: UInt32?
     private var onAudio: (@MainActor (Data) -> Void)?
     private var recording: Recording?
     /// Halted recordings whose audio has not been collected yet.
@@ -75,7 +82,8 @@ final class ConversationMicrophone: VoiceCapturing, ConversationListening {
         closing?.cancel()
         closing = nil
         // Headphones may have been connected or taken off since it opened.
-        let current = stream.route
+        var current = stream.route
+        if let audibleOutput, current.output == audibleOutput { current.echoCancelled = true }
         guard route != current, recording == nil else { return }
         route = current
         recent = Data()
@@ -88,6 +96,10 @@ final class ConversationMicrophone: VoiceCapturing, ConversationListening {
         onAudio = nil
         closeUnlessUsed()
     }
+
+    var cancelsEcho: Bool { route?.echoCancelled ?? true }
+
+    func hearsOko() { audibleOutput = route?.output }
 
     func nextRecording(beginsAgo seconds: TimeInterval) {
         opening = min(recent.count, Self.bytes(seconds))

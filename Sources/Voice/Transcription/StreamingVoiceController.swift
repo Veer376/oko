@@ -100,14 +100,17 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     /// transcript, and the next recording waits for a running reading (about 0.1 s).
     func standBy(oko: @escaping @MainActor () -> OkosVoice, onHeard: @escaping @MainActor (TalkOver) -> Void) {
         endTalkOver()
-        let detector = TalkOverDetector(echo: echo, oko: oko, transcribe: { [weak self] audio in
+        if echo.timesHeard >= 2, conversation?.cancelsEcho == false {
+            conversation?.hearsOko()
+            echo = .init() // Learned from the microphone that is being replaced.
+        }
+        conversation?.standBy(onAudio: { [weak self] pcm in self?.talkOver?.receive(pcm) })
+        talkOver = TalkOverDetector(pausesFirst: conversation?.cancelsEcho ?? true, echo: echo, oko: oko, transcribe: { [weak self] audio in
             await self?.readTalkOver(audio) ?? ""
         }, onReport: { [weak self] report in
             self?.trace?.diagnosticStore?.emit("talkOver", subsystem: .microphone, context: self?.trace?.diagnosticContext,
                                                details: .init(talkOver: report))
         }, onEvent: onHeard)
-        talkOver = detector
-        conversation?.standBy(onAudio: { [weak detector] pcm in detector?.receive(pcm) })
     }
 
     func standDown() {

@@ -112,7 +112,7 @@ final class LiveTurnTests: XCTestCase {
     }
 
     func testWhereOkoKeepsPausingForItselfItSpeaksOnUntilItHasReadAPersonsWords() async {
-        let listener = TalkOverListener(words: ["quick brief", "stop please"], saying: "Here's a quick brief. ", echo: .init(pauses: 3))
+        let listener = TalkOverListener(words: ["quick brief", "stop please"], saying: "Here's a quick brief. ", echo: .init(timesHeard: 3))
         listener.hear(.echo, 0.3)
         listener.hear(.quiet, 0.32)
         await listener.settle()
@@ -122,6 +122,19 @@ final class LiveTurnTests: XCTestCase {
         listener.hear(.quiet, 0.32)
         await listener.settle()
         XCTAssertEqual(listener.events.first, .person)
+    }
+
+    func testOnHeadphonesOkoSpeaksOnThroughNoisesAndStopsForWords() async {
+        let listener = TalkOverListener(words: ["", "what about tomorrow"], saying: "Sure. ", pausesFirst: false)
+        listener.speakingFor = 0.1 // There is no echo to outdo, not even in its first words.
+        listener.hear(.echo, 0.3)
+        listener.hear(.quiet, 0.32)
+        await listener.settle()
+        XCTAssertEqual(listener.events, [])
+        listener.hear(.loud, 0.6)
+        await listener.settle()
+        XCTAssertEqual(listener.events, [.person])
+        XCTAssertEqual(listener.detector.voiceBegan, 0.75, accuracy: 0.001, "Nothing said before that is lost")
     }
 
     func testWordsSpokenAfterOkoWentQuietAreNotItsOwnWhateverTheySay() async {
@@ -338,9 +351,9 @@ private final class TalkOverListener {
 
     var speakingFor: TimeInterval?
 
-    init(words: [String] = [], saying: String = "", echo: TalkOverDetector.Echo = .init()) {
+    init(words: [String] = [], saying: String = "", pausesFirst: Bool = true, echo: TalkOverDetector.Echo = .init()) {
         var words = words
-        detector = TalkOverDetector(echo: echo, oko: { [weak self] in .init(text: saying, speakingFor: self?.speakingFor) }, transcribe: { [weak self] audio in
+        detector = TalkOverDetector(pausesFirst: pausesFirst, echo: echo, oko: { [weak self] in .init(text: saying, speakingFor: self?.speakingFor) }, transcribe: { [weak self] audio in
             self?.read.append(Double(audio.count / 2) / 16_000)
             await Task.yield()
             return words.isEmpty ? "" : words.removeFirst()
