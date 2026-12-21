@@ -68,6 +68,11 @@ enum AudioInputDeviceSelector {
         return defaultInput?.id
     }
 
+    /// The kind of microphone a recording started now would use.
+    static func preferredTransport(policy: AudioInputDevicePolicy = .preferNonBluetooth) -> AudioDeviceDiagnostic.Transport? {
+        resolvePreferredInputDevice(policy: policy).flatMap(AudioDeviceDiagnostic.device)?.transport
+    }
+
     static func resolvePreferredInputDevice(policy: AudioInputDevicePolicy) -> AudioDeviceID? {
         let available = enumerateInputDevices()
         let defaultID = AudioDeviceDiagnostic.defaultDevice(input: true)?.id

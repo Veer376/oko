@@ -76,6 +76,22 @@ final class LiveTurnTests: XCTestCase {
         XCTAssertEqual(nobody.ends.map(\.reason), [.nothingSaid], "Others talking for a minute do not keep the microphone open")
     }
 
+    func testOthersAreNotAnsweredWhenNobodyAtTheMacSpeaks() async {
+        XCTAssertEqual(MicrophoneScale.faintestVoice(on: .builtIn), -45)
+        XCTAssertEqual(MicrophoneScale.faintestVoice(on: .bluetooth), SpeechActivity.quietest, "Its loudness says little")
+        let silent = Turn(faintest: -45, words: ["Someone else's words."])
+        for _ in 0..<5 { silent.hear(talk: -48, 5); silent.hear(.quiet, 1); await silent.settle() }
+        XCTAssertEqual([silent.readings, silent.ends.count], [0, 0])
+        silent.hear(talk: -40, 1)
+        silent.hear(.quiet, 0.32); await silent.settle(); silent.hear(.quiet, 1)
+        XCTAssertEqual(silent.ends.map(\.reason), [.silence], "A soft voice near the Mac is the person's")
+
+        let faint = Turn(words: ["What's next?"])
+        faint.hear(talk: -50, 1)
+        faint.hear(.quiet, 0.32); await faint.settle(); faint.hear(.quiet, 1)
+        XCTAssertEqual(faint.ends.map(\.reason), [.silence], "Some microphones deliver a near voice this faintly")
+    }
+
     func testAPersonMaySpeakSofterThanLastTimeAndALoudVoiceAlwaysCounts() async {
         for (last, now) in [(Float(-26), Float(-33)), (-10, -33), (-50, -54), (-70, -50)] {
             let turn = Turn(person: last, words: ["What's next?"])
@@ -570,9 +586,9 @@ private final class Turn {
     private(set) var readings = 0
     private(set) var detector: LiveTurnDetector!
 
-    init(person: Float? = nil, words: [String]?, stuck: Bool = false) {
+    init(person: Float? = nil, faintest: Float = SpeechActivity.quietest, words: [String]?, stuck: Bool = false) {
         var words = words
-        detector = LiveTurnDetector(person: person, judge: TurnJudgeFixture(verdicts: [], available: false), transcribe: { [weak self] _ in
+        detector = LiveTurnDetector(person: .init(loudness: person, faintest: faintest), judge: TurnJudgeFixture(verdicts: [], available: false), transcribe: { [weak self] _ in
             self?.readings += 1
             if stuck { try await Task.sleep(for: .seconds(60)) }
             guard words != nil else { throw TranscriptionError.localInference }
@@ -607,7 +623,7 @@ private final class TalkOverListener {
 
     init(person: Float? = nil, words: [String] = [], saying: String = "", pausesFirst: Bool = true, echo: TalkOverDetector.Echo = .init()) {
         var words = words
-        detector = TalkOverDetector(person: person, pausesFirst: pausesFirst, echo: echo, oko: { [weak self] in .init(text: saying, speakingFor: self?.speakingFor) }, transcribe: { [weak self] audio in
+        detector = TalkOverDetector(person: .init(loudness: person), pausesFirst: pausesFirst, echo: echo, oko: { [weak self] in .init(text: saying, speakingFor: self?.speakingFor) }, transcribe: { [weak self] audio in
             self?.read.append(Double(audio.count / 2) / 16_000)
             await Task.yield()
             return words.isEmpty ? "" : words.removeFirst()

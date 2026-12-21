@@ -129,15 +129,14 @@ final class TalkOverDetector {
     private var reading: Task<Void, Never>?
     private var ended = false
 
-    /// `person` is how loud the person's voice was in their last turn, if there was one.
-    init(person: Float? = nil, pausesFirst: Bool = true, echo: Echo = .init(), timing: Timing = .init(),
+    init(person: PersonsVoice = .init(), pausesFirst: Bool = true, echo: Echo = .init(), timing: Timing = .init(),
          oko: @escaping @MainActor () -> OkosVoice,
          transcribe: @escaping @MainActor (Data) async -> String,
          onReport: @escaping @MainActor (Report) -> Void = { _ in },
          onEvent: @escaping @MainActor (TalkOver) -> Void) {
-        voice = person.map(SpeechActivity.threshold) ?? Self.ordinaryLevel
-        overFirstWords = min(Self.firstWordsLevel, person.map { $0 - 4 } ?? 0)
-        overEcho = min(Self.highestLevel, person.map { $0 - 2 } ?? 0)
+        voice = person.loudness == nil ? Self.ordinaryLevel : person.threshold
+        overFirstWords = min(Self.firstWordsLevel, (person.loudness ?? 0) - 4)
+        overEcho = min(Self.highestLevel, (person.loudness ?? 0) - 2)
         self.echo = echo
         self.echo.level = min(echo.level, overEcho)
         self.pausesFirst = pausesFirst && !echo.isTooStrong

@@ -1,5 +1,20 @@
 import Foundation
 
+/// What is known of the voice of the person at the Mac before they speak. Oko tells it from
+/// others in the room by its loudness, in dBFS on the `MicrophoneScale`.
+struct PersonsVoice: Equatable, Sendable {
+    /// What its loud parts reached in their last turn; nil until they have had one.
+    var loudness: Float?
+    /// No voice fainter than this is theirs.
+    var faintest: Float = SpeechActivity.quietest
+
+    /// How much softer than last time they may speak, and what is theirs however loud they were.
+    private static let softer: Float = 8, certain: Float = -34
+
+    /// What a voice has to reach to be taken for theirs.
+    var threshold: Float { loudness.map { min(Self.certain, max(faintest, $0 - Self.softer)) } ?? faintest }
+}
+
 /// Follows the voice of the person talking to Oko, 20 ms at a time, by loudness alone. It runs on
 /// the audio the microphone already delivers, so it adds no model and no latency of its own.
 ///
@@ -38,10 +53,6 @@ struct SpeechActivity {
     static let assumedFloor: Float = -50
     /// Seconds of loudness that are remembered. More than any pause takes.
     static let memory = 15.0
-    /// Once the person's voice is known, how much softer they may begin their next turn. Above
-    /// `alwaysHeard` a voice counts however loud they were before; below `neverHeard`, never.
-    static let softer: Float = 8
-    static let alwaysHeard: Float = -34, neverHeard: Float = -55
 
     /// Syllables come and go: a level counts as held when 4 of 10 windows in a row reach it.
     private static let span = 10, held = 4
@@ -60,21 +71,15 @@ struct SpeechActivity {
         func holds(_ level: Float) -> Bool { held >= max(level, audible) }
     }
 
-    /// The level a voice has to reach to be the person's; nil until they have been heard before.
-    private let threshold: Float?
+    /// The level a voice has to reach for the person to have begun.
+    private let threshold: Float
     private var windows = [Window]()
     /// Index of the first remembered window, counted from the first one heard.
     private var first = 0
     private var floor: Float?
     private var meter = PCMLevels()
 
-    /// `person` is how loud their voice was the last time, on the same microphone.
-    init(person: Float? = nil) {
-        threshold = person.map(Self.threshold)
-    }
-
-    /// The level a voice must hold to be taken for that of someone who was last this loud.
-    static func threshold(for person: Float) -> Float { min(alwaysHeard, max(neverHeard, person - softer)) }
+    init(person: PersonsVoice = .init()) { threshold = person.threshold }
 
     var heard: TimeInterval { Self.seconds(first + windows.count) }
     /// When the person began to speak, from their first loud sound; nil while they have not.
@@ -133,7 +138,7 @@ struct SpeechActivity {
         if began == nil {
             // Over one second, so that stray louder syllables of others do not add up to a person.
             let start = max(0, windows.count - Int(1 / PCMLevels.duration))
-            let loud = windows.indices[start...].filter { windows[$0].holds(threshold ?? -120) }
+            let loud = windows.indices[start...].filter { windows[$0].holds(threshold) }
             guard loud.count >= needed else { return }
             began = Self.seconds(first + loud[0])
         }

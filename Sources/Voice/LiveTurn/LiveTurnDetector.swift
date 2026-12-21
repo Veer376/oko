@@ -90,12 +90,11 @@ final class LiveTurnDetector {
     private var lastPause: TimeInterval = 0
     private var ended = false
 
-    /// `person` is how loud the person's voice was in their last turn, on the same scale.
-    init(person: Float? = nil, timing: Timing = .init(), judge: any TurnJudging,
+    init(person: PersonsVoice = .init(), timing: Timing = .init(), judge: any TurnJudging,
          transcribe: @escaping @MainActor (Range<TimeInterval>) async throws -> String,
          onEnd: @escaping @MainActor (LiveTurnEnd) -> Void) {
         activity = SpeechActivity(person: person)
-        knowsPerson = person != nil
+        knowsPerson = person.loudness != nil
         self.timing = timing
         self.judge = judge
         judged = judge.isAvailable

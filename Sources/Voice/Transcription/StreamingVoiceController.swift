@@ -45,9 +45,10 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     /// The part of the current recording that is the person's request, once a hands-free turn
     /// has ended by itself. Without it the whole recording is.
     private var request: Range<TimeInterval>?
-    /// How loud the person's voice was in the last turn of this conversation. Whoever is much
-    /// quieter is someone else in the room.
-    private var person: Float?
+    /// What this conversation knows of the person's voice. Whoever is much quieter is someone
+    /// else in the room.
+    private var person = PersonsVoice()
+    private let faintestVoice: @MainActor () -> Float
     /// Present while Oko answers in a conversation.
     private var talkOver: TalkOverDetector?
     /// How Oko's own voice has come back in this conversation; its next answer starts from it.
@@ -62,6 +63,9 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         maxPendingBytes: Int = 120 * 16_000 * 2,
         turnJudge: any TurnJudging = AppleTurnJudge(),
         turnTiming: LiveTurnDetector.Timing = .init(),
+        faintestVoice: @escaping @MainActor () -> Float = {
+            MicrophoneScale.faintestVoice(on: AudioInputDeviceSelector.preferredTransport())
+        },
         publish: @escaping @MainActor (VoiceDisplay) -> Void,
         onFinalTranscript: @escaping @MainActor (String, UUID) -> Void = { _, _ in }
     ) {
@@ -72,6 +76,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         self.maxPendingBytes = maxPendingBytes
         self.turnJudge = turnJudge
         self.turnTiming = turnTiming
+        self.faintestVoice = faintestVoice
         self.publish = publish
         self.onFinalTranscript = onFinalTranscript
     }
@@ -88,6 +93,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         func inRecording(_ part: Range<TimeInterval>) -> Range<TimeInterval> {
             (part.lowerBound > 0 ? part.lowerBound + before : 0)..<(part.upperBound + before)
         }
+        person.faintest = faintestVoice()
         handsFree = LiveTurnDetector(person: person, timing: turnTiming, judge: turnJudge, transcribe: { [weak self] part in
             guard let self, sessionID == id, let open = channel else { throw TranscriptionError.localInference }
             await senderTask?.value
@@ -95,7 +101,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
             return try await open.transcriptSoFar(in: inRecording(part))
         }, onEnd: { [weak self] end in
             guard let self, sessionID == id else { return }
-            person = end.person ?? person
+            person.loudness = end.person ?? person.loudness
             handsFree = nil
             request = end.words.map(inRecording)
             trace?.diagnosticStore?.emit("liveTurn", subsystem: .microphone, context: trace?.diagnosticContext,
@@ -130,7 +136,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     func standDown() {
         endTalkOver()
         echo = .init()
-        person = nil
+        person = .init()
         conversation?.standDown()
     }
 
@@ -230,7 +236,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
 
     func release() {
         guard held, let id = sessionID else { return }
-        person = handsFree?.person ?? person
+        person.loudness = handsFree?.person ?? person.loudness
         stopHandsFree()
         trace?.event(.transcriptionFinalizing)
         guard capture.release(id: id) else {

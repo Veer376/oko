@@ -51,7 +51,7 @@ Rules that are easy to break, all measured on 21 December ([NativeConversationAu
    still talking ─► read again every 0.4 s; any word from after the pause is a person's
 ```
 
-- **How loud.** At most 8 dB softer than the person's last turn, within -55 to -34 dBFS; -40 dBFS while they have not been heard. So someone 12 dB quieter, across the room, does not count.
+- **How loud.** At most 8 dB softer than the person's last turn, and never more than -34 dBFS; -40 dBFS while they have not been heard. So someone 12 dB quieter, across the room, does not count.
 - **Whose words.** What is left of Oko's voice can still be read as words. [OwnVoice](../../Sources/Voice/LiveTurn/OwnVoice.swift) compares them with what Oko has been given to say: when every neighbouring pair is found there, with about a third of the letters different at most, they are Oko's. One word alone must be one of Oko's exactly, and not loud, so "stop" is a person.
 - **False alarms get rarer.** A noise that paused Oko has to be louder to do so again in that answer; Oko's own voice, for the rest of the conversation. Its first 1.5 s of speaking ask for -30 dBFS, because echo cancellation is still finding its place. None of this ever asks for more than the person's own loudness. Once it has read its own words three times, it stops pausing first and speaks on until it has read someone else's.
 - **On headphones** nothing removes typing, so Oko always reads the words first and speaks on through noises.
@@ -78,7 +78,8 @@ The nearer the rest of the room comes to the person's loudness, the longer the p
 | --- | --- | --- | --- | --- | --- | --- |
 | The pause lasts at least | – | 1 s | 1.5 s | 2.2 s | 3.5 s | 6 s |
 
-- **The person's loudness** is what the loudest 0.6 s of their speech reach. It carries over to the next turns of the conversation, in which a voice opens the turn only within 8 dB of it.
+- **The person's loudness** is what the loudest 0.6 s of their speech reach. It carries over to the next turns of the conversation, in which a voice opens the turn only within 8 dB of it (`PersonsVoice`).
+- **Nobody at the Mac.** Into the built-in microphone, a voice fainter than -45 dBFS is never the person's. How loud a near voice is on other microphones is not known, so there any voice that stands out of the room may be.
 - **What is sent** is the person's part: up to 0.4 s after their last loud sound and, once their voice is known, from 3 s before their first.
 - **Limits.** 20 s of sound without one pause, or two minutes in all, ends the turn and sends it. A minute without the person ends the conversation. Words that take over 3 s to read count as unsure.
 
@@ -116,10 +117,14 @@ The trace records `liveListeningStarted`, `liveTurnEnded` (its frame count is th
 | Sent after | 0.6–0.9 | 0.9–1.5 | 1.4–3.4 | 2.1–5.9 | the 20 s limit |
 | They interrupt an answer | – | no | no | yes | yes |
 
+In the founder's room, people across it reached -48 to -61 dBFS. When nobody at the Mac spoke, Oko answered them, which is why the built-in microphone has its lower limit.
+
 Waiting for the person instead of for silence can cut in on someone whose loudness wanders. In 10 minutes of one person talking on and on that never happened with swings of 3 dB, and 13 times with 5 dB. Someone who talks as loudly at the Mac as the person still counts as them; telling them apart needs the sound of the voice, not its loudness.
 
 `scripts/test-integration.sh native-mic` speaks a sentence from the Mac and fails if that is heard as a person. It skips where the room is not quiet beforehand.
 
-Not measured: these rules with real people in a real room, headphones on real hardware, other Macs, and the wait from the end of speech to the first sound of the answer.
+With Bluetooth headphones, the plain microphone opened in 70 ms, none of Oko's voice came back, and words stopped the answer 1.2 s after they began.
+
+Not measured: these rules with a real person at the Mac, other Macs, and the wait from the end of speech to the first sound of the answer.
 
 Not built: a short spoken acknowledgement at the send, the "Hey Oko" wake word, and sending at the pause before the turn has ended.

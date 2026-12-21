@@ -42,6 +42,14 @@ enum MicrophoneScale {
     /// does with its automatic gain off: 36 and 24 dB over the raw microphone (built-in, MacBook
     /// Air, 21 Dec 2026). Other microphones may differ, so nothing may depend on it alone.
     static let plainExcess: Float = 12
+
+    /// The faintest voice that can belong to the person at the Mac. Into the built-in microphone
+    /// people across the room reached -48 dBFS at most (MacBook Air, 21 Dec 2026); without this
+    /// limit Oko answered them when nobody at the Mac spoke. How loud a near voice is on other
+    /// microphones is not known, so there anything that stands out of the room may be it.
+    static func faintestVoice(on microphone: AudioDeviceDiagnostic.Transport?) -> Float {
+        microphone == .builtIn ? -45 : SpeechActivity.quietest
+    }
 }
 
 enum MicrophoneEvent: Sendable {
