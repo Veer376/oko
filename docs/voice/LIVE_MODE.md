@@ -27,7 +27,7 @@ A conversation's first turn, like push-to-talk, uses the plain microphone. When 
 | Output | Microphone | Why |
 | --- | --- | --- |
 | speakers | Apple's voice-processing unit | removes what the Mac plays, Oko's voice included |
-| headphones | the plain unit, with push-to-talk's boost | there is no echo; voice processing between a built-in microphone and Bluetooth headphones gave recordings without words |
+| headphones | the plain unit | there is no echo; voice processing between a built-in microphone and Bluetooth headphones gave recordings without words |
 
 A Bluetooth speaker looks like headphones to macOS. If Oko reads its own words twice there, that output gets the voice-processing unit from the next answer on.
 
@@ -36,7 +36,8 @@ Rules that are easy to break, all measured on 21 December ([NativeConversationAu
 - From creation to disposal, the voice-processing unit makes every other microphone client in the app about 36 dB quieter, and a second input unit does not open at all. So no other recording runs beside it, and it cannot be prepared during the first turn.
 - Creating it takes 0.6–1.1 s and disposing of it 0.1–0.5 s, each blocking its thread. None of it runs on the main actor.
 - Its speaker side needs a source, so it plays silence. Without one macOS reports an I/O fault on every cycle.
-- Its audio is not boosted. Boosting it also raises what is left of Oko's voice, which then passes for a person.
+- **No gain may change by itself.** The loudness of a voice is what tells the person at the Mac from others in the room. macOS's automatic gain, on by default in this unit, moved between +3 and +40 dB within one conversation and made both equally loud; with it off a voice comes through at a steady +24 dB. Oko's own boost is left out for the same reason. Parakeet reads voices down to -60 dBFS as well as loud ones.
+- The plain microphone delivers a voice about 12 dB louder. Both are put on one scale (`MicrophoneScale`), so what Oko learned about a voice in one turn holds in the next. The first turn is boosted for the words, and passes its loudness from before the boost along.
 - It lowers other sound by 4 dB while open, the least macOS allows. Oko does not lower other apps itself meanwhile.
 
 ## Talking over Oko
@@ -44,14 +45,15 @@ Rules that are easy to break, all measured on 21 December ([NativeConversationAu
 [TalkOverDetector](../../Sources/Voice/LiveTurn/TalkOverDetector.swift) hears every chunk while Oko answers.
 
 ```text
-0.12 s of voice within 0.2 s, at -40 dBFS or more ─► Oko pauses
+0.12 s of voice within 0.2 s, about as loud as the person was ─► Oko pauses
    0.3 s of quiet ─► Parakeet reads all of it ─┬─ no words, or only Oko's own ─► Oko goes on from the same word
                                                └─ any others ──────────────────► Oko stops and listens
    still talking ─► read again every 0.4 s; any word from after the pause is a person's
 ```
 
+- **How loud.** At most 8 dB softer than the person's last turn, within -55 to -34 dBFS; -40 dBFS while they have not been heard. So someone 12 dB quieter, across the room, does not count.
 - **Whose words.** What is left of Oko's voice can still be read as words. [OwnVoice](../../Sources/Voice/LiveTurn/OwnVoice.swift) compares them with what Oko has been given to say: when every neighbouring pair is found there, with about a third of the letters different at most, they are Oko's. One word alone must be one of Oko's exactly, and not loud, so "stop" is a person.
-- **False alarms get rarer.** A noise that paused Oko has to be louder to do so again in that answer; Oko's own voice, for the rest of the conversation. Its first 1.5 s of speaking ask for -30 dBFS, because echo cancellation is still finding its place. Once it has read its own words three times, it stops pausing first and speaks on until it has read someone else's.
+- **False alarms get rarer.** A noise that paused Oko has to be louder to do so again in that answer; Oko's own voice, for the rest of the conversation. Its first 1.5 s of speaking ask for -30 dBFS, because echo cancellation is still finding its place. None of this ever asks for more than the person's own loudness. Once it has read its own words three times, it stops pausing first and speaks on until it has read someone else's.
 - **On headphones** nothing removes typing, so Oko always reads the words first and speaks on through noises.
 - **Nothing is lost.** The next recording begins 0.15 s before the first loud sound.
 - A pause nobody ends ends by itself after 4 s.
@@ -60,9 +62,9 @@ Cutting in stops the speech, not the answer: the new words reach the turn in pro
 
 ## How a turn ends
 
-[LiveTurnDetector](../../Sources/Voice/LiveTurn/LiveTurnDetector.swift) reads the words at each pause of 0.3 s. How they end ([RequestEnding](../../Sources/Voice/LiveTurn/RequestEnding.swift)) sets the quiet that ends the turn:
+[LiveTurnDetector](../../Sources/Voice/LiveTurn/LiveTurnDetector.swift) reads the words at each pause of 0.3 s. A pause is not silence, which a room with other people in it never has: it is when nothing comes near the loudness of the person's own voice any more ([SpeechActivity](../../Sources/Voice/LiveTurn/SpeechActivity.swift)). How the words end ([RequestEnding](../../Sources/Voice/LiveTurn/RequestEnding.swift)) sets how long the pause has to last:
 
-| The words so far | Quiet needed |
+| The words so far | Pause needed |
 | --- | --- |
 | "What does the red line mean?" | 0.6 s |
 | "Open the second tab." | 0.9 s |
@@ -70,11 +72,21 @@ Cutting in stops the speech, not the answer: the new words reach the turn in pro
 | "Open Safari and search for" | 2 s |
 | none: a cough, typing | the turn goes on |
 
+The nearer the rest of the room comes to the person's loudness, the longer the pause has to be. After words that break off, both waits add up, because the person may only have gone on softer.
+
+| Everything else stays below the person by | 20 dB | 16 dB | 12 dB | 9 dB | 6 dB | 4 dB |
+| --- | --- | --- | --- | --- | --- | --- |
+| The pause lasts at least | – | 1 s | 1.5 s | 2.2 s | 3.5 s | 6 s |
+
+- **The person's loudness** is what the loudest 0.6 s of their speech reach. It carries over to the next turns of the conversation, in which a voice opens the turn only within 8 dB of it.
+- **What is sent** is the person's part: up to 0.4 s after their last loud sound and, once their voice is known, from 3 s before their first.
+- **Limits.** 20 s of sound without one pause, or two minutes in all, ends the turn and sends it. A minute without the person ends the conversation. Words that take over 3 s to read count as unsure.
+
 None of these is certain. In 452 of the founder's requests a question was the end 64% of the time and a statement 48%. Short waits are still right, because ending early costs little: the answer takes about a second to be heard, and a person who goes on before then only adds to the request.
 
 `LiveMode.turnJudge` also asks Apple's on-device model ([TurnJudge](../../Sources/Voice/LiveTurn/TurnJudge.swift)); a SEND ends the turn at once and anything else waits for 2 s. It is off: at pauses in the recordings of 18 December it was right 24 to 26 times in 30 and took 0.3–0.5 s a verdict.
 
-Sending is the same path as releasing the keys (`keyUp()`): Parakeet transcribes the whole recording once more, and the request goes to the model without a screenshot.
+Sending is the same path as releasing the keys (`keyUp()`). The words already read at the pause are the request, which goes to the model without a screenshot. A turn sent with the keys is read as a whole.
 
 ## Switches
 
@@ -87,7 +99,7 @@ Set with `defaults write dev.macvoicecompanion.prototype <key> -bool YES|NO`; de
 
 ## Seeing what happened
 
-The trace records `liveListeningStarted`, `liveTurnEnded` (its frame count is the quiet waited, in 16 kHz frames) and `liveInterrupted`. The diagnostics journal records `conversationMicrophoneOpened`, `…Closed` and `…Failed` with their duration and devices, and one `talkOver` event for each decision: what it was (`began`, `person`, `ownVoice`, `noWords`), its level, the level needed, its length and the number of words. `listened` sums up each answer, so a voice that was missed can be explained.
+The trace records `liveListeningStarted`, `liveTurnEnded` (its frame count is the quiet waited, in 16 kHz frames) and `liveInterrupted`. The diagnostics journal records `conversationMicrophoneOpened`, `…Closed` and `…Failed` with their duration and devices, one `liveTurn` event for each turn that ended by itself (why, the wait, the part sent, how loud the person was and the pause the room asked for), and one `talkOver` event for each decision: what it was (`began`, `person`, `ownVoice`, `noWords`), its level, the level needed, its length and the number of words. `listened` sums up each answer, so a voice that was missed can be explained.
 
 ## Measured, and not yet
 
@@ -97,8 +109,17 @@ The trace records `liveListeningStarted`, `liveTurnEnded` (its frame count is th
 - What is left of Oko's voice: at most -47 dBFS in 28 of 29 takes, -42 in the other. After someone else had talked in the room, its next sentence came back at -31 dBFS.
 - Parakeet reads a sentence in about 80 ms, and in about 280 ms after a minute of quiet before it. Its process stops 30 s after its last reading; starting it again adds about 0.4 s.
 
+**With other people in the room.** The founder's first real conversation, on 21 December with others talking, failed: Oko listened for up to four and a half minutes, and other people's words cut almost every answer. Both came from macOS's automatic gain and from waiting for silence. Since then, in 52 simulated echoey rooms with family talk, a TV or one other speaker, run through the app's detector and transcriber (seconds from the last word to the send):
+
+| Others are quieter by | quiet room | 18 dB | 12 dB | 8 dB | 4 dB |
+| --- | --- | --- | --- | --- | --- |
+| Sent after | 0.6–0.9 | 0.9–1.5 | 1.4–3.4 | 2.1–5.9 | the 20 s limit |
+| They interrupt an answer | – | no | no | yes | yes |
+
+Waiting for the person instead of for silence can cut in on someone whose loudness wanders. In 10 minutes of one person talking on and on that never happened with swings of 3 dB, and 13 times with 5 dB. Someone who talks as loudly at the Mac as the person still counts as them; telling them apart needs the sound of the voice, not its loudness.
+
 `scripts/test-integration.sh native-mic` speaks a sentence from the Mac and fails if that is heard as a person. It skips where the room is not quiet beforehand.
 
-Not measured: a whole conversation with a real person on this build, headphones on real hardware, other Macs and rooms, and the wait from the end of speech to the first sound of the answer.
+Not measured: these rules with real people in a real room, headphones on real hardware, other Macs, and the wait from the end of speech to the first sound of the answer.
 
 Not built: a short spoken acknowledgement at the send, the "Hey Oko" wake word, and sending at the pause before the turn has ended.
