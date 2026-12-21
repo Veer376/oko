@@ -814,7 +814,8 @@ final class OkoAgentRuntime: AgentRunning {
         case .signInExpired: message = "ChatGPT authorization was rejected. Check Account settings."
         case .rateLimited(let retry): message = retry.map { "The model is rate limited. Retry after " + $0.formatted() + "." } ?? "The model is rate limited. Try again later."
         case .http(401, _): message = "The model provider did not accept its credentials. Check Account settings."
-        case .http(let status, _): message = "The model endpoint returned HTTP \(status)."
+        case .http(let status, let reason?): message = "The model endpoint returned HTTP \(status): \(reason.prefix(200))"
+        case .http(let status, nil): message = "The model endpoint returned HTTP \(status)."
         case .failed(let code, _) where code == "subscription_sharing_usage_limit_exceeded":
             message = "ChatGPT plan usage reached a limit. Open Account settings to manage usage."
         case .failed(let code, _) where code == "refusal": message = "The model declined this request."

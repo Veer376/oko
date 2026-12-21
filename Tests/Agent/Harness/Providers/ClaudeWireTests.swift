@@ -124,6 +124,9 @@ final class ClaudeWireTests: XCTestCase {
             .object(["type": .string("text"), "text": .string("now: 15:20")])]))
         XCTAssertEqual(body["output_config"]["effort"].string, "low")
         XCTAssertEqual(body["thinking"]["type"].string, "adaptive")
+        // A follow-up a minute later carries another time in its instructions; Claude would refuse its own thinking.
+        XCTAssertEqual(body["thinking"]["block_binding"]["prefix_mismatch_behavior"].string, "drop_block")
+        XCTAssertTrue(ClaudeAPI.betas.contains("thinking-binding-controls-2026-08-01"), "The field is refused without its beta")
         XCTAssertEqual(body["fallbacks"].string, "default")
         XCTAssertEqual(body["tools"].array.map { $0["name"].string }, ["exec_command", "web_search"])
         XCTAssertEqual(body["tools"].array[0]["input_schema"], HarnessCommandTool.definition["parameters"])

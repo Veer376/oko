@@ -52,8 +52,9 @@ enum ClaudeAPI {
     static let messages = URL(string: "https://api.anthropic.com/v1/messages")!
     static let models = URL(string: "https://api.anthropic.com/v1/models")!
     static let version = "2026-10-21"
-    /// Server-side refusal fallback; `ClaudeRequest` asks for it on the models that accept it.
-    static let betas = "server-side-fallback-2026-07-01"
+    /// Server-side refusal fallback, and dropping thinking that no longer matches its
+    /// conversation. `ClaudeRequest` sends the fields; without the header each is refused.
+    static let betas = "server-side-fallback-2026-07-01,thinking-binding-controls-2026-08-01"
 
     static func headers(key: String) -> [String: String] {
         ["x-api-key": key, "anthropic-version": version, "anthropic-beta": betas]

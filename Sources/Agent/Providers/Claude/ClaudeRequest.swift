@@ -25,6 +25,14 @@ enum ClaudeRequest {
     /// word against about 3.3 s for this one, so voice turns use this.
     static let webSearch: JSONValue = .object(["type": .string("web_search_20250305"), "name": .string("web_search"),
                                                "max_uses": .integer(5)])
+    /// Claude signs its thinking together with everything sent before it, and refuses the request
+    /// (HTTP 400) when that thinking comes back after a change. Oko's requests do change: the
+    /// instructions carry the time, and earlier screenshots become notes. Such thinking is left
+    /// out instead; within one turn nothing before it changes, so it stays.
+    static let thinking: JSONValue = .object([
+        "type": .string("adaptive"),
+        "block_binding": .object(["prefix_mismatch_behavior": .string("drop_block")]),
+    ])
     /// Models that accept server-side refusal fallback (`fallbacks: "default"`).
     static let fallbackModels: Set<String> = ["claude-sonnet-5-5", "claude-opus-5-5"]
 
@@ -51,7 +59,7 @@ enum ClaudeRequest {
             "max_tokens": .integer(maxTokens),
             "stream": .bool(true),
             "messages": .array(conversation.messages),
-            "thinking": .object(["type": .string("adaptive")]),
+            "thinking": thinking,
             // Caches the whole prefix up to the latest block; the system breakpoint below keeps
             // the shared prefix cached when the per-turn instructions change.
             "cache_control": ephemeral,

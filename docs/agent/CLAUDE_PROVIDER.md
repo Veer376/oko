@@ -37,6 +37,8 @@ The parser emits the items the runtime already understands: assistant `message` 
 
 When the history goes back to Claude, the translator replays those blocks in place of the derived items. That keeps three things valid that a rebuilt answer would break: thinking signatures, encrypted search results with their citations, and the prompt cache prefix. `HarnessHistory` never sends a reasoning item to another provider. The `provider` tag keeps that true after a saved chat is reopened.
 
+Claude signs its thinking together with everything sent before it. When that thinking comes back after a change, Claude refuses the request with HTTP 400. Oko's requests do change between turns: the instructions carry the local time, and earlier screenshots become notes. So requests set `thinking.block_binding.prefix_mismatch_behavior: "drop_block"` (beta `thinking-binding-controls-2026-08-01`): Claude then leaves such thinking out and answers. Within one turn nothing before it changes, so its thinking stays. Until 21 December every Claude request in a chat failed from the first follow-up after an answer with thinking in it; reproduced and checked that day against Haiku 5.5 and Sonnet 5.5. Keeping the time out of `system` would keep the thinking, and the history cached, across turns too; that is not done yet.
+
 Claude's citations become `url_citation` annotations at the end of each cited block, so the answer shows source links as it does for OpenAI.
 
 ## Truthful failures
@@ -44,6 +46,7 @@ Claude's citations become `url_citation` annotations at the end of each cited bl
 | Claude reports | Oko shows |
 | --- | --- |
 | HTTP 401 | the provider did not accept its credentials |
+| any other HTTP error | its status and the first 200 characters of Claude's own reason |
 | `stop_reason: refusal` | the model declined this request |
 | `max_tokens`, `pause_turn` | an incomplete answer |
 | stream `error` event | a failed response, with Claude's error type kept in diagnostics |
