@@ -153,6 +153,49 @@ final class VoiceModelInstallerTests: XCTestCase {
         XCTAssertNil(stoppedPID)
     }
 
+    func testARecordingSurvivesATranscriberThatDiesOrGetsStuck() async throws {
+        for failure in ["exit 1", ":"] {
+            let fixture = try ModelFixture()
+            defer { fixture.remove() }
+            let fetcher = ModelFetchFixture([Data("listen".utf8), Data("speak".utf8)], root: fixture.root)
+            try await VoiceModelInstaller(paths: fixture.paths, fetch: { try await fetcher.fetch($0, progress: $1) }).prepare { _ in }
+            let seen = fixture.root.appendingPathComponent("seen").path
+            // The first worker fails at its first reading; the one after it answers.
+            try fixture.writeHelper(.parakeet, script: """
+            echo '{"ready":true}'
+            while IFS= read -r line; do
+              if [ -e '\(seen)' ]; then
+                id=$(printf '%s' "$line" | /usr/bin/sed -E 's/.*"id":"([^"]*)".*/\\1/')
+                printf '{"id":"%s","text":"Play a song."}\\n' "$id"
+              else
+                : > '\(seen)'
+                \(failure)
+              fi
+            done
+            """)
+            let runtime = ParakeetWorkerRuntime(paths: fixture.paths, patience: { _ in 0.3 })
+            let channel = try await ParakeetTranscriber(runtime: runtime).connect(sessionID: UUID(), onEvent: { _ in })
+            let first = await runtime.runningPID()
+            try await channel.sendPCM(Data(count: 3_200))
+            async let soFar = channel.transcriptSoFar()
+            let result = try await channel.finish()
+            XCTAssertEqual(result, .transcript("Play a song."), failure)
+            _ = try? await soFar
+            let second = await runtime.runningPID()
+            XCTAssertNotNil(second)
+            XCTAssertNotEqual(first, second)
+
+            // A later recording owns the transcriber: a reading that failed before it cannot take it back.
+            let current = UUID()
+            try await runtime.acquire(session: current)
+            do { try await runtime.replaceWorker(for: UUID()); XCTFail("Took the transcriber from another recording") }
+            catch is CancellationError {}
+            let kept = await runtime.runningPID()
+            XCTAssertEqual(kept, second)
+            await runtime.shutdown()
+        }
+    }
+
     func testQuitRelaunchResumesButExplicitPauseStaysPaused() async throws {
         for (paused, checkpoint) in [(false, SetupStep.speak), (true, .speak), (false, .hear)] {
             let fixture = try ModelFixture()

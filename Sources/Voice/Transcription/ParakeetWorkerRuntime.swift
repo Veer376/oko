@@ -4,6 +4,8 @@ import Foundation
 /// cancellation and reply delivery when a new recording follows Stop.
 actor ParakeetWorkerRuntime {
     private let idleSeconds: Double
+    /// The longest a reading of this many seconds of audio may take before its worker counts as stuck.
+    private let patience: @Sendable (Double) -> Double
     private let paths: VoiceModelPaths
     private var process: Process?
     private var stdin: FileHandle?
@@ -17,9 +19,13 @@ actor ParakeetWorkerRuntime {
     private var readyWaiter: CheckedContinuation<Void, Error>?
     private var idleTask: Task<Void, Never>?
 
-    init(paths: VoiceModelPaths = .bundled, idleSeconds: Double = 30) {
+    /// Measured on 21 Dec 2026 (M5): ten minutes of speech are read in 4 s, and of sounds without
+    /// words, which take longest, 145 s in 5 s. The default leaves a slow Mac several times that.
+    init(paths: VoiceModelPaths = .bundled, idleSeconds: Double = 30,
+         patience: @escaping @Sendable (Double) -> Double = { 15 + $0 / 4 }) {
         self.paths = paths
         self.idleSeconds = idleSeconds
+        self.patience = patience
     }
 
     nonisolated var configurationIssue: TranscriptionError? {
@@ -71,6 +77,14 @@ actor ParakeetWorkerRuntime {
         }
     }
 
+    /// A new worker for a session whose own died, got stuck or failed to read, unless another
+    /// session has the transcriber by now.
+    func replaceWorker(for session: UUID) async throws {
+        guard owner == nil || owner == session else { throw CancellationError() }
+        stop()
+        try await acquire(session: session)
+    }
+
     private func failStartup(_ generation: Int) {
         if epoch == generation && !ready { stop() }
     }
@@ -87,8 +101,9 @@ actor ParakeetWorkerRuntime {
         let id = UUID().uuidString
         let data = try JSONSerialization.data(withJSONObject: ["id": id, "path": file.path]) + Data([10])
         let generation = epoch
+        let limit = patience(Double(samples.count / 2) / Double(WAVEncoding.rate))
         let watchdog = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(120))
+            try? await Task.sleep(for: .seconds(limit))
             guard !Task.isCancelled else { return }
             await self?.timedOut(id, generation: generation)
         }
