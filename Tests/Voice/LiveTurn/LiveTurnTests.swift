@@ -201,31 +201,90 @@ final class LiveTurnTests: XCTestCase {
         XCTAssertEqual(judge.started, 2)
     }
 
-    func testWithoutAJudgeALongerSilenceEndsTheTurn() {
-        let judge = TurnJudgeFixture(verdicts: [], available: false)
-        var ends: [LiveTurnEnd] = []
-        let detector = LiveTurnDetector(judge: judge, transcribe: { XCTFail("No transcript is needed"); return "" }) { ends.append($0) }
-        detector.receive(Self.audio(.loud, seconds: 0.8))
-        detector.receive(Self.audio(.quiet, seconds: 1.0))
-        XCTAssertTrue(ends.isEmpty)
-        detector.receive(Self.audio(.quiet, seconds: 0.2))
-        XCTAssertEqual(ends, [.init(reason: .silence, afterSpeech: 1.2)])
-        XCTAssertTrue(judge.heard.isEmpty)
+    func testWithoutAJudgeTheWordsDecideHowLongToWait() async {
+        for (words, wait) in [("What does the red line mean?", 0.6), ("Open the second tab.", 0.9),
+                              ("Set a timer for 10.", 1.2), ("Open Safari and search for", 2.0)] {
+            let turn = Turn(words: [words])
+            turn.hear(.loud, 0.8)
+            turn.hear(.quiet, 0.32)
+            await turn.settle()
+            XCTAssertTrue(turn.ends.isEmpty)
+            turn.hear(.quiet, 2)
+            XCTAssertEqual(turn.ends.map(\.reason), [.silence], words)
+            XCTAssertEqual(turn.ends.first?.afterSpeech ?? 0, wait, accuracy: 0.04, words)
+            XCTAssertEqual(turn.readings, 1, "One pause is read once")
+        }
     }
 
-    func testNothingSaidEndsWithoutARequestAndCancelStopsDeciding() {
-        var ends: [LiveTurnEnd] = []
-        let detector = LiveTurnDetector(judge: TurnJudgeFixture(verdicts: []), transcribe: { "" }) { ends.append($0) }
-        detector.receive(Self.audio(.quiet, seconds: 7.9))
-        XCTAssertTrue(ends.isEmpty)
-        detector.receive(Self.audio(.quiet, seconds: 0.1))
-        XCTAssertEqual(ends.map(\.reason), [.nothingSaid])
+    func testGoingOnTalkingMakesTheWordsSoFarStale() async {
+        let turn = Turn(words: ["What does this mean?", "What does this mean and"])
+        turn.hear(.loud, 0.8)
+        turn.hear(.quiet, 0.48)
+        await turn.settle()
+        turn.hear(.loud, 0.4)
+        turn.hear(.quiet, 0.48)
+        await turn.settle()
+        turn.hear(.quiet, 1)
+        XCTAssertTrue(turn.ends.isEmpty, "The second pause ends in the middle of a sentence")
+        turn.hear(.quiet, 1)
+        XCTAssertEqual(turn.ends.first?.afterSpeech ?? 0, 2, accuracy: 0.04)
+    }
 
-        var later: [LiveTurnEnd] = []
-        let cancelled = LiveTurnDetector(judge: TurnJudgeFixture(verdicts: []), transcribe: { "" }) { later.append($0) }
-        cancelled.cancel()
-        cancelled.receive(Self.audio(.quiet, seconds: 9))
-        XCTAssertTrue(later.isEmpty)
+    func testANoiseNeitherEndsTheTurnNorKeepsTheMicrophoneOpen() async {
+        let turn = Turn(words: ["", "", "Can you see this?"])
+        for _ in 0..<2 {
+            turn.hear(.loud, 0.4) // A chair, a cough.
+            turn.hear(.quiet, 0.32)
+            await turn.settle()
+            turn.hear(.quiet, 5)
+        }
+        XCTAssertTrue(turn.ends.isEmpty)
+        turn.hear(.loud, 0.8)
+        turn.hear(.quiet, 0.32)
+        await turn.settle()
+        turn.hear(.quiet, 0.4)
+        XCTAssertEqual(turn.ends.map(\.reason), [.silence], "Words afterwards are a request")
+
+        let noisy = Turn(words: [])
+        for _ in 0..<12 {
+            noisy.hear(.loud, 0.4)
+            noisy.hear(.quiet, 0.32)
+            await noisy.settle()
+            noisy.hear(.quiet, 4.6)
+        }
+        XCTAssertEqual(noisy.ends.map(\.reason), [.nothingSaid], "A minute without words, however noisy, is the end")
+    }
+
+    func testWordsThatCannotBeReadStillEndTheTurn() async {
+        let turn = Turn(words: nil)
+        turn.hear(.loud, 0.8)
+        turn.hear(.quiet, 0.32)
+        await turn.settle()
+        turn.hear(.quiet, 1)
+        XCTAssertEqual(turn.ends.map(\.reason), [.silence])
+        XCTAssertEqual(turn.ends.first?.afterSpeech ?? 0, 1.2, accuracy: 0.04)
+    }
+
+    func testAMinuteOfNothingEndsWithoutARequestAndCancelStopsDeciding() {
+        let turn = Turn(words: [])
+        turn.hear(.quiet, 59.9)
+        XCTAssertTrue(turn.ends.isEmpty)
+        turn.hear(.quiet, 0.12)
+        XCTAssertEqual(turn.ends.map(\.reason), [.nothingSaid])
+
+        let cancelled = Turn(words: [])
+        cancelled.detector.cancel()
+        cancelled.hear(.quiet, 61)
+        XCTAssertTrue(cancelled.ends.isEmpty)
+    }
+
+    func testHowFinishedARequestSounds() {
+        for (text, ending) in [
+            ("What does the red line mean?", RequestEnding.question), ("Open the second tab. ", .statement), ("Turn it off, please!", .statement),
+            ("Set a timer for 10.", .unsure), ("Hey.", .unsure), ("Okay, so.", .unsure), ("what is ai dystopia", .unsure),
+            ("Can you write an email to my manager saying that?", .unsure),
+            ("Open Safari and search for", .unfinished), ("First, open the settings,", .unfinished), ("", .nothing), (" … ", .nothing),
+        ] { XCTAssertEqual(RequestEnding(text), ending, text) }
     }
 
     func testTheJudgeSeesBareLowercaseWords() {
@@ -283,7 +342,7 @@ final class LiveTurnTests: XCTestCase {
         XCTAssertEqual(verdict("tomorrow", saying: capabilities), .person)
     }
 
-    func testATurnedOffAppleJudgeIsNotAvailableSoTurnsEndOnSilence() {
+    func testATurnedOffAppleJudgeIsNotAvailable() {
         let on = TurnSwitch(value: true)
         let judge = AppleTurnJudge(isEnabled: { on.value })
         on.value = false
@@ -337,6 +396,31 @@ final class TurnJudgeFixture: TurnJudging, @unchecked Sendable {
             asked.append(transcript)
             return verdicts.isEmpty ? nil : verdicts.removeFirst()
         }
+    }
+}
+
+/// A hands-free turn without a judge, whose words at each pause are scripted; nil cannot be read.
+@MainActor
+private final class Turn {
+    private(set) var ends = [LiveTurnEnd]()
+    private(set) var readings = 0
+    private(set) var detector: LiveTurnDetector!
+
+    init(words: [String]?) {
+        var words = words
+        detector = LiveTurnDetector(judge: TurnJudgeFixture(verdicts: [], available: false), transcribe: { [weak self] in
+            self?.readings += 1
+            guard words != nil else { throw TranscriptionError.localInference }
+            return words?.isEmpty == false ? words!.removeFirst() : ""
+        }) { [weak self] in self?.ends.append($0) }
+    }
+
+    /// Lets a reading in progress finish.
+    func settle() async { for _ in 0..<20 { await Task.yield() } }
+
+    func hear(_ loudness: LiveTurnAudio.Loudness, _ seconds: Double) {
+        let audio = LiveTurnAudio.pcm(loudness, seconds: seconds)
+        for start in stride(from: 0, to: audio.count, by: 1_280) { detector.receive(audio[start..<min(start + 1_280, audio.count)]) }
     }
 }
 

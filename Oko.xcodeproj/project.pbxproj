@@ -229,6 +229,7 @@
 		A25DCC1B6E900B6F91002ED9 /* ModelSocketConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 156554683F80771FF58DFDBD /* ModelSocketConnection.swift */; };
 		A2CFF081A4EB45ED55D4B3C9 /* InteractionTraceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCD0407B6A30262EBBEFCDDE /* InteractionTraceTests.swift */; };
 		A5DD1EFA6BB6329135BFD7DD /* ComputerUseScriptSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAEA572A0E3284708D90F8A2 /* ComputerUseScriptSession.swift */; };
+		A5DEDDE900FA72F8B675D61B /* RequestEnding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 785C4689EBD616290BA0F4EE /* RequestEnding.swift */; };
 		A76DB7C82B69773FB905A540 /* FluidAudio.txt in Resources */ = {isa = PBXBuildFile; fileRef = 0363505443D0A9D65BFD5547 /* FluidAudio.txt */; };
 		A7AEA2FB8BAF6FE60656407F /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = A4EA755D6A713068D90F59B7 /* MarkdownUI */; };
 		A8743E26D836FB6637C1F305 /* AgentNarrationAccumulatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44F3B2F13EC6D58AD0BE0835 /* AgentNarrationAccumulatorTests.swift */; };
@@ -395,22 +396,22 @@
 		E1471F439B14DDA49D084EE1 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = Agent/Skills;
-			dstSubfolderSpec = 7;
-			files = (
-				2495874908A9A899D44B34F9 /* prompts.md in CopyFiles */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		E22A490C9D2A6067FE87C149 /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
 			dstPath = Agent;
 			dstSubfolderSpec = 7;
 			files = (
 				61032B19605207B160FFFB59 /* prompts.dictation.md in CopyFiles */,
 				6E6D4153DB12D57DC5D0CCC7 /* prompts.insert_here.md in CopyFiles */,
 				2175705076352AAD71B41DAA /* prompts.md in CopyFiles */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E22A490C9D2A6067FE87C149 /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Agent/Skills;
+			dstSubfolderSpec = 7;
+			files = (
+				2495874908A9A899D44B34F9 /* prompts.md in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -603,6 +604,7 @@
 		761D65EE614B896DB686680E /* ComputerUseConsentPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseConsentPanel.swift; sourceTree = "<group>"; };
 		76C73B2F8884DF5763D57F60 /* ModelWire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelWire.swift; sourceTree = "<group>"; };
 		77585A36BAB185AD84A05301 /* HarnessWebSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessWebSearchTests.swift; sourceTree = "<group>"; };
+		785C4689EBD616290BA0F4EE /* RequestEnding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestEnding.swift; sourceTree = "<group>"; };
 		78D4DDD63DB24267B6FD9EAD /* ProcessProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessProbe.swift; sourceTree = "<group>"; };
 		78DFCBF4FE91E7E4649C573A /* HarnessWebSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessWebSearch.swift; sourceTree = "<group>"; };
 		7B136BCE243C829B67E48F00 /* OpenTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenTarget.swift; sourceTree = "<group>"; };
@@ -996,6 +998,7 @@
 			children = (
 				42D4C7DC9A54DBE2F4B84198 /* LiveTurnDetector.swift */,
 				DCCE6574689D9DB17C2CF564 /* OwnVoice.swift */,
+				785C4689EBD616290BA0F4EE /* RequestEnding.swift */,
 				002928C4447D3EC9E590B1C9 /* SpeechActivity.swift */,
 				476AEA29405134777EA2F168 /* TalkOverDetector.swift */,
 				0FC8B30F99DBB471006DED8C /* TurnJudge.swift */,
@@ -2267,6 +2270,7 @@
 				40C3A9740FE460075CF24B75 /* PointerStyle.swift in Sources */,
 				1C9EC0F28342C73EFFE98E04 /* QuickActionCoordinator.swift in Sources */,
 				D464C6C986C1D42A1575E625 /* QuickActionHandlers.swift in Sources */,
+				A5DEDDE900FA72F8B675D61B /* RequestEnding.swift in Sources */,
 				29ADDF76F98DB2926C467AB3 /* ResourcePermissions.swift in Sources */,
 				26BFB2DBC352669A39020558 /* ResponseCitations.swift in Sources */,
 				9DDCC361771B27757B39D6DC /* ResponseHotkeyMonitor.swift in Sources */,

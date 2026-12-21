@@ -526,8 +526,8 @@ final class SpeechCoordinatorTests: XCTestCase {
     }
 
     func testLiveConversationListensAgainAfterEachSpokenAnswerUntilStopped() async throws {
-        enum Ending { case nothingSaid, stopWhileAnswering, talkedOver }
-        for ending in [Ending.nothingSaid, .stopWhileAnswering, .talkedOver] {
+        enum Ending { case nothingSaid, tapBeforeSpeaking, stopWhileAnswering, talkedOver }
+        for ending in [Ending.nothingSaid, .tapBeforeSpeaking, .stopWhileAnswering, .talkedOver] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = HandsFreeVoice()
             let suite = "live-conversation-\(UUID())"
             let defaults = UserDefaults(suiteName: suite)!
@@ -621,12 +621,18 @@ final class SpeechCoordinatorTests: XCTestCase {
             XCTAssertEqual(voice.presses, 3)
             XCTAssertEqual(app.sceneContextMessage, "Hands-free: no screenshot")
 
-            voice.endTurn(.init(reason: .nothingSaid, afterSpeech: 0))
+            if ending == .tapBeforeSpeaking {
+                tap(at: 9.0)
+                app.testVoiceDisplay(VoiceDisplay(phase: .finalizing))
+                app.testVoiceDisplay(VoiceDisplay())
+            } else {
+                voice.endTurn(.init(reason: .nothingSaid, afterSpeech: 0))
+                XCTAssertEqual(voice.cancellations, 1)
+            }
             XCTAssertFalse(app.isRecordingHeld)
-            XCTAssertEqual(voice.cancellations, 1)
             app.testSpeechFinished()
             for _ in 0..<10 { await Task.yield() }
-            XCTAssertEqual(voice.presses, 3, "Saying nothing ends the conversation")
+            XCTAssertEqual(voice.presses, 3, "Saying nothing, or a tap before saying anything, ends the conversation")
             XCTAssertFalse(voice.standingBy)
             await agent.shutdown()
         }

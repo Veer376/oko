@@ -583,8 +583,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     /// A hands-free conversation, begun by a double tap. `.listening` while its recording runs,
     /// `.answering` from the send until Oko has finished answering, speech included; then it
     /// listens again. The microphone stays open through the answer: Oko goes quiet when it hears
-    /// a voice, and once that is a person's it listens to them at once. Saying nothing, Stop,
-    /// Esc, a failed answer or another recording ends it.
+    /// a voice, and once that is a person's it listens to them at once. Saying nothing, a tap
+    /// before saying anything, Stop, Esc, a failed answer or another recording ends it.
     ///
     ///   double tap ─► listening ─ turn ends ─► answering ─ answer and speech done ─► listening …
     ///                                             └─ a voice ─► Oko pauses ─┬─ a person ─► listening …
@@ -595,6 +595,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     /// Hands-free turns in a row that held no words; the second ends the conversation, so
     /// noise alone cannot keep the microphone open.
     private var liveWordlessTurns = 0
+    /// A tap sent the current hands-free turn. If it held no words, the tap meant to leave.
+    private var liveTurnSentByTap = false
     /// Whether a hands-free conversation keeps an echo-cancelled microphone open while Oko answers,
     /// so it can be talked over. On unless turned off with
     /// `defaults write <bundle id> LiveMode.listenWhileAnswering -bool NO`; read at each send.
@@ -624,6 +626,7 @@ final class AppCoordinator: NSObject, ObservableObject {
                 // Hands-free: the double tap's own release keeps listening; any later press sends now.
                 self.wasWorkingAtShortcutDown = false
                 if self.liveArmingPress { self.liveArmingPress = false; return }
+                self.liveTurnSentByTap = true
                 self.shortcutSounds.play(.release)
                 self.keyUp()
                 return
@@ -795,9 +798,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         let controller = StreamingVoiceController(
             recorder: microphone, conversation: microphone,
             provider: ParakeetTranscriber(runtime: parakeetRuntime),
-            // `defaults write <bundle id> LiveMode.turnJudge -bool NO` turns the judge off: every
-            // hands-free turn then ends on silence alone, from the next listening.
-            turnJudge: AppleTurnJudge(isEnabled: { preferences.object(forKey: "LiveMode.turnJudge") as? Bool ?? true }),
+            // The words alone decide when a hands-free turn ends. `defaults write <bundle id>
+            // LiveMode.turnJudge -bool YES` asks Apple's model too, from the next listening.
+            turnJudge: AppleTurnJudge(isEnabled: { preferences.bool(forKey: "LiveMode.turnJudge") }),
             publish: publish, onFinalTranscript: transcriptReady
         )
         voiceController = controller
@@ -1087,7 +1090,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         } else if [.preparing, .listening, .finalizing].contains(previous), display.phase == .idle {
             // The turn held no words, so no answer is coming: listen again, once.
             liveWordlessTurns += 1
-            if liveWordlessTurns < 2 { scheduleLiveContinuation() } else { endLiveConversation() }
+            if liveWordlessTurns < 2, !liveTurnSentByTap { scheduleLiveContinuation() } else { endLiveConversation() }
         }
     }
 
@@ -1262,6 +1265,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard recordingGesture == .hold,
               voice.listenHandsFree(onTurnEnd: { [weak self] end in self?.liveTurnEnded(end) }) else { return false }
         recordingGesture = .live
+        liveTurnSentByTap = false
         liveConversation = .listening
         activeTrace?.event(.liveListeningStarted)
         refreshOverlay()
