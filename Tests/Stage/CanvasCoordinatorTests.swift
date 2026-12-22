@@ -9,6 +9,9 @@ import WebKit
 
 @MainActor
 final class CanvasCoordinatorTests: XCTestCase {
+    /// The canvas follows this setting of the Mac, and GitHub's Macs have it on.
+    private var reducesMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+
     private final class ManualClock: StageClock {
         private final class Token: StageTimerToken {
             var cancelled = false
@@ -441,7 +444,7 @@ final class CanvasCoordinatorTests: XCTestCase {
         let onFirst = try await lit()
         XCTAssertEqual(onFirst, ["a", "part"], "The sentence lights its text and its whole chart")
         let whileSpoken = try await outlines()
-        XCTAssertEqual(whileSpoken, Outlines(drawn: 2, breathing: 2), "Each lit thing has an outline that breathes while the sentence is spoken")
+        XCTAssertEqual(whileSpoken, Outlines(drawn: 2, breathing: reducesMotion ? 0 : 2), "Each lit thing has an outline that breathes while the sentence is spoken, and is still under Reduce Motion")
 
         try await web.setSpokenBeat(1)
         _ = try await web.apply("add(to: \"bill.why\", text: \"\"\"<p id=\"b\">It will ease by October.</p>\"\"\")", index: 3, beat: 1)
@@ -1171,11 +1174,14 @@ final class CanvasCoordinatorTests: XCTestCase {
             return try XCTUnwrap(value)
         }
 
+        // Under Reduce Motion the eyes change their state without acting it out.
+        func act(_ name: String) -> String? { reducesMotion ? nil : name }
+
         // 1. Canvas arrives -> wakes up with 2 rendered eye paths.
         _ = try await web.apply(#"canvas(id: "life", title: "Lifecycle", keep: true)"#, index: 0, beat: 0)
         let onArrive = try await requireInspect("life")
         XCTAssertEqual(onArrive["paths"] as? Int, 2)
-        XCTAssertEqual(onArrive["act"] as? String, "wake")
+        XCTAssertEqual(onArrive["act"] as? String, act("wake"))
 
         // 2. Spoken beat lights a part on this canvas -> eyes enter speaking.
         _ = try await web.apply(#"card(on: "life", text: "Hello world")"#, index: 1, beat: 0)
@@ -1188,7 +1194,7 @@ final class CanvasCoordinatorTests: XCTestCase {
         try await web.setSpokenBeat(nil)
         try await Task.sleep(for: .milliseconds(80))
         let onDone = try await requireInspect("life")
-        XCTAssertEqual(onDone["act"] as? String, "done")
+        XCTAssertEqual(onDone["act"] as? String, act("done"))
 
         // 4. Collapse -> sleep; expand -> wake.
         web.toggleCollapse(id: "life")
@@ -1199,13 +1205,13 @@ final class CanvasCoordinatorTests: XCTestCase {
         web.toggleCollapse(id: "life")
         try await Task.sleep(for: .milliseconds(100))
         let onExpand = try await requireInspect("life")
-        XCTAssertEqual(onExpand["act"] as? String, "wake")
+        XCTAssertEqual(onExpand["act"] as? String, act("wake"))
 
         // 5. Interrupt -> interrupted act.
         web.interrupt()
         try await Task.sleep(for: .milliseconds(100))
         let onInterrupt = try await requireInspect("life")
-        XCTAssertEqual(onInterrupt["act"] as? String, "interrupted")
+        XCTAssertEqual(onInterrupt["act"] as? String, act("interrupted"))
 
         // 6. Close -> unmounts eyes cleanly after leave animation.
         web.closeCanvas(id: "life")
