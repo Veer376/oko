@@ -14,6 +14,7 @@ Most pages were written while a part was being built, and carry a date. Some sti
 | Context and control | [Window context](context/WINDOW_CONTEXT.md) and [its contract](context/SCREEN_CONTEXT_CONTRACT.md), [screenshots](context/SCENE_CAPTURE.md), [iPhone screenshot handoff](context/IPHONE_HANDOFF.md), [open, clipboard and oko actions](host-actions/README.md) ([plan](host-actions/PLAN.md)), [writing at the cursor](quick-composer-insert/README.md), computer use ([API](cua/API.md), [permissions](cua/PERMISSIONS.md), [decisions](cua/DECISIONS.md), [plan](cua/PLAN.md), [integration](cua/MAIN_INTEGRATION.md), [browsers](cua/BROWSER.md), [open issues](cua/OPEN_ISSUES.md), [driver](../ComputerUse/README.md)) |
 | Diagnostics | [Capture and inspection](diagnostics/DIAGNOSTICS.md), [a turn of the agent](oko-harness/DIAGNOSTICS.md), [tracing](diagnostics/INTERACTION_TRACING.md), [timing](diagnostics/AGENT_OBSERVABILITY.md), [map](diagnostics/OBSERVABILITY_MAP.html), [viewer](../DeveloperTools/DiagnosticsViewer/README.md), [dashboard plan](diagnostics/DASHBOARD_PLAN.md) |
 | Product | [Product](product/PRODUCT.md), [privacy](product/PRIVACY.md), [release readiness](product/LAUNCH_READINESS.md) |
+| Next | [Splitting AppCoordinator](APP_COORDINATOR_SPLIT.md), a plan |
 
 ## Earlier versions, kept for their reasons
 
