@@ -178,8 +178,8 @@ struct SettingsView: View {
             }
             reasoning
             settingsGroup("Shortcuts") {
+                row("Live mode") { Text("Press ⌘⌥").foregroundStyle(Color(nsColor: SidePanelTokens.secondary)) }
                 row("Hold to talk") { keycaps(["⌘", "⌥"]) }
-                row("Stop while working") { Text("Tap ⌘⌥").foregroundStyle(Color(nsColor: SidePanelTokens.secondary)) }
                 row("Conversation") { keycaps(["⌃", "Space"]) }
                 note(coordinator.shortcutStatus.title)
                 if !coordinator.responseShortcutRegistered {

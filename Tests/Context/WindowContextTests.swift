@@ -623,6 +623,22 @@ final class WindowContextTests: XCTestCase {
         binding.bind(a, invocationID: invocation, context: nil, trace: nil)
         XCTAssertNil(binding.take(b)); XCTAssertEqual(binding.take(a)?.invocationID, invocation); XCTAssertNil(binding.take(a))
     }
+    func testAPressThatGoesLiveKeepsItsRecordingAndDeletesItsPictureOfTheScreen() async throws {
+        let root = try directory(), store = AttachmentStore(root: root), binding = RecordingContextBinding()
+        let recording = UUID(), invocation = UUID()
+        var ready: AgentAttachment?
+        let lease = InvocationContextLease(source: invocationSource(1), store: store, capturer: FixedInvocationCapture(),
+                                           onReady: { attachment, _ in ready = attachment })
+        binding.bind(recording, invocationID: invocation, context: lease, trace: nil)
+        await settle { ready != nil }
+        XCTAssertFalse(contents(root).isEmpty)
+        binding.discardContext()
+        await settle { self.contents(root).isEmpty }
+        XCTAssertTrue(contents(root).isEmpty)
+        let request = try XCTUnwrap(binding.take(recording))
+        XCTAssertEqual(request.invocationID, invocation)
+        XCTAssertNil(request.context)
+    }
     func testAcquisitionFailureIsNewEmptyEvidenceAndExpiredFilesStayUnavailable() async throws {
         let root = try directory(), store = AttachmentStore(root: root), model = ComposerModel(store: store)
         await model.stageContext(invocationSource(1), capturer: FixedInvocationCapture())

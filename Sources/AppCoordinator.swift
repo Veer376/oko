@@ -547,7 +547,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var shortcutStatus: ModifierHotkeyStatus = .unavailable
     @Published private(set) var responseShortcutRegistered = false
     @Published private(set) var shortcutDiagnostics = ModifierHotkeyDiagnostics()
-    /// `.live`: a double tap's recording that goes on hands-free until the turn detector ends it.
+    /// `.live`: a short press's recording that goes on hands-free until the turn detector ends it.
     private enum RecordingGesture { case hold, manual, composer, handoff, live }
     @Published private var recordingGesture: RecordingGesture?
     /// Active capture, including latched/manual recording; not physical key state.
@@ -577,27 +577,35 @@ final class AppCoordinator: NSObject, ObservableObject {
         onWake: { [weak self] in self?.shortcut.start() }
     )
     private var manualRecording: Bool { recordingGesture == .manual || recordingGesture == .composer || recordingGesture == .handoff }
-    private var wasWorkingAtShortcutDown = false
-    /// The press that began hands-free listening, or an extra tap right after it: its release
-    /// must not end the listening.
-    private var liveArmingPress = false
-    /// A hands-free conversation, begun by a double tap. `.listening` while its recording runs,
+    /// What the press of the talk keys in progress does, settled as they go down. Its recording
+    /// starts at once, so no word is lost while the press may still turn out short or long.
+    ///
+    ///   as the keys go down                 short press                          long press
+    ///   .talk    no conversation            a hands-free conversation begins     sent on release
+    ///   .leave   its answer is under way    stops the answer and ends it         sent on release, and it is over
+    ///   .send    it is listening            sent now; ends it if nothing was said (either length)
+    ///
+    /// Nil when the press does nothing: an extra tap, or no recording can start.
+    private enum TalkPress { case talk, leave, send }
+    private var talkPress: TalkPress?
+    /// A hands-free conversation, begun by a short press. `.listening` while its recording runs,
     /// `.answering` from the send until Oko has finished answering, speech included; then it
     /// listens again. The microphone stays open through the answer: Oko's voice fades when it hears
-    /// a voice, and once that is a person's it listens to them at once. Saying nothing, a tap
-    /// before saying anything, Stop, Esc, a failed answer or another recording ends it.
+    /// a voice, and once that is a person's it listens to them at once. Saying nothing, a press
+    /// before saying anything or during an answer, Stop, a failed answer or another recording ends it.
     ///
-    ///   double tap ─► listening ─ turn ends ─► answering ─ answer and speech done ─► listening …
-    ///                                             └─ a voice ─► Oko fades ─┬─ a person ─► listening …
-    ///                                                                      └─ nobody ─► Oko goes on
+    ///   short press ─► listening ─ turn ends ─► answering ─ answer and speech done ─► listening …
+    ///                                              └─ a voice ─► Oko fades ─┬─ a person ─► listening …
+    ///                                                                       └─ nobody ─► Oko goes on
     private enum LiveConversation { case listening, answering }
+    private static let handsFreeContextMessage = "Hands-free: no screenshot"
     private var liveConversation: LiveConversation?
     private var liveContinuation: Task<Void, Never>?
     /// Hands-free turns in a row that held no words; the second ends the conversation, so
     /// noise alone cannot keep the microphone open.
     private var liveWordlessTurns = 0
-    /// A tap sent the current hands-free turn. If it held no words, the tap meant to leave.
-    private var liveTurnSentByTap = false
+    /// A press sent the current hands-free turn. If it held no words, the press meant to leave.
+    private var liveTurnSentByPress = false
     /// Whether a hands-free conversation keeps an echo-cancelled microphone open while Oko answers,
     /// so it can be talked over. On unless turned off with
     /// `defaults write <bundle id> LiveMode.listenWhileAnswering -bool NO`; read at each send.
@@ -607,59 +615,35 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     #if DEBUG
     private(set) var testShortcutCues: [ShortcutSoundPlayer.Cue] = []
+    private(set) var testShortcutCueLevels: [Float] = []
     private(set) var testStopAnswerCount = 0
     #endif
     private lazy var shortcutSounds = ShortcutSoundPlayer(
         okoSoundsEnabled: { [weak self] in self?.soundsEnabled ?? true },
         isMicrophoneOpen: { [weak self] in self?.microphoneBlocksSpeech ?? false },
-        onEvent: { [weak self] cue, _, _, _, _ in
+        isInConversation: { [weak self] in self.map { $0.liveConversation != nil || $0.talkPress == .leave } ?? false },
+        onEvent: { [weak self] cue, _, volume, _, _ in
             #if DEBUG
             self?.testShortcutCues.append(cue)
+            self?.testShortcutCueLevels.append(volume / cue.volume)
             #endif
         }
     )
     private lazy var shortcut: ModifierHotkeyMonitor = ModifierHotkeyMonitor(
-        onDown: { [weak self] in self?.shortcutPressed(doubleTap: false) },
-        onDoubleTap: { [weak self] in self?.shortcutPressed(doubleTap: true) },
-        onUp: { [weak self] release in
-            guard let self, !self.manualRecording else { return }
-            if self.recordingGesture == .live {
-                // Hands-free: the double tap's own release keeps listening; any later press sends now.
-                self.wasWorkingAtShortcutDown = false
-                if self.liveArmingPress { self.liveArmingPress = false; return }
-                self.liveTurnSentByTap = true
-                self.shortcutSounds.play(.release)
-                self.keyUp()
-                return
-            }
-            let shouldStop = release == .tap && (self.wasWorkingAtShortcutDown || self.agent.display.phase.isRunning || self.agentDisplay.phase.isRunning)
-            self.wasWorkingAtShortcutDown = false
-            if shouldStop {
-                guard !self.isQuitting else { return }
-                self.shortcutSounds.play(.cancel)
-                self.stopAnswer()
-                return
-            }
-            guard self.recordingGesture == .hold else { return }
-            self.shortcutSounds.play(.release)
-            self.keyUp()
-        },
+        onDown: { [weak self] in self?.shortcutPressed() },
+        onUp: { [weak self] release in self?.shortcutReleased(release) },
         onInvalidated: { [weak self] in
             guard let self else { return }
-            self.wasWorkingAtShortcutDown = false
-            // Another key: the press was some other shortcut, even as the second of a double tap.
-            guard self.recordingGesture == .hold || self.liveArmingPress else { return }
-            self.liveArmingPress = false
-            self.shortcutSounds.play(.cancel)
-            self.cancelVoiceInput()
+            defer { talkPress = nil }
+            // Another key: the press was some other shortcut. Listening hands-free goes on.
+            guard recordingGesture == .hold else { return }
+            shortcutSounds.play(.cancel)
+            cancelVoiceInput()
         },
         onCancelled: { [weak self] in
             guard let self else { return }
-            self.wasWorkingAtShortcutDown = false
-            if self.recordingGesture == .hold {
-                self.shortcutSounds.play(.cancel)
-            }
-            self.cancelVoiceInput()
+            if recordingGesture == .hold { shortcutSounds.play(.cancel) }
+            cancelVoiceInput()
         },
         onStatus: { [weak self] status in
             guard let self else { return }
@@ -1083,7 +1067,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         if [.idle, .ready, .failed, .finalizing].contains(display.phase), recordingGesture != nil {
             // Also ends a hands-free recording that failed: no key release will come for it.
             recordingGesture = nil
-            liveArmingPress = false
+            talkPress = nil
             if liveConversation == .listening { endLiveConversation() }
             shortcut.resetHeldState()
         }
@@ -1093,7 +1077,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         } else if [.preparing, .listening, .finalizing].contains(previous), display.phase == .idle {
             // The turn held no words, so no answer is coming: listen again, once.
             liveWordlessTurns += 1
-            if liveWordlessTurns < 2, !liveTurnSentByTap { scheduleLiveContinuation() } else { endLiveConversation() }
+            if liveWordlessTurns < 2, !liveTurnSentByPress { scheduleLiveContinuation() } else { endLiveConversation() }
         }
     }
 
@@ -1150,7 +1134,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             return
         }
         recordingGesture = gesture
-        // Any other recording leaves a hands-free conversation; a double tap then begins a new one.
+        // Any other recording leaves a hands-free conversation; a short press then begins a new one.
         if !inConversation { endLiveConversation() }
         // Stop local audio at the very start of the shortcut callback: overlay
         // layout and other work must never delay audible interruption.
@@ -1181,7 +1165,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         if handoffAttachment != nil {
             sceneContextMessage = "iPhone screenshot attached"
         } else if !withScreen {
-            sceneContextMessage = "Hands-free: no screenshot"
+            sceneContextMessage = Self.handsFreeContextMessage
         } else {
             sceneContextMessage = shouldCaptureWindowContext ? "Capturing invocation context…" : "Voice context is off"
         }
@@ -1208,16 +1192,16 @@ final class AppCoordinator: NSObject, ObservableObject {
             store: panelComposer.contextStore,
             capturer: NativeWindowContext(displayCapture: NativeDisplayCapture())
         ) { [weak self] attachment, error in
-            guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID,
+            guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID, liveConversation == nil,
                   panelPresentation.contentFocus == .voice(invocationID) else { return }
             panelPresentation.updateVoiceContext(attachment)
             sceneContextMessage = error ?? attachment?.context?.summary ?? "Context unavailable"
         } onComposer: { [weak self] target, skipped in
-            guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID else { return }
+            guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID, liveConversation == nil else { return }
             composerTargets.replace(target, invocation: invocationID); composerSkipReason = skipped
             composerTargets.recordCapture(bundleID: source?.bundleID, skipped: skipped)
         } onDisplaySnapshot: { [weak self] snapshot in
-            guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID else { return }
+            guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID, liveConversation == nil else { return }
             displaySnapshots.replace(snapshot, invocation: invocationID)
         } : nil
         let extraAttachments = [handoffAttachment].compactMap { $0 }
@@ -1231,13 +1215,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
 
-    /// The talk keys went down. Hold talks while held; a double tap (`doubleTap`) talks
-    /// hands-free: the recording goes on after release and ends when the person has finished.
-    ///
-    ///   tap ──► tiny recording, ends quietly ──► press within 0.4 s (double tap)
-    ///       ──► new recording ──► hands-free ──► turn detector or another tap ──► keyUp (send)
-    ///                               └─ taps within 1.5 s of the double tap change nothing
-    private func shortcutPressed(doubleTap: Bool) {
+    /// The talk keys went down: `TalkPress` says what for.
+    private func shortcutPressed() {
+        talkPress = nil
         guard !isQuitting else { return }
         if recordingGesture == .handoff {
             shortcut.resetHeldState()
@@ -1245,24 +1225,52 @@ final class AppCoordinator: NSObject, ObservableObject {
             keyUp()
             return
         }
-        if recordingGesture == .live { liveArmingPress = shortcut.pressIsExtraTap }
-        guard !manualRecording, recordingGesture != .live else { return }
+        guard !manualRecording, liveConversation == nil || !shortcut.pressIsExtraTap else { return }
+        if recordingGesture == .live { talkPress = .send; return }
         guard onboarding.shown && onboarding.step == .keys || permitRegularInteraction() else { return }
-        let workingAtDown = isWorking
+        // A request's words are still on their way to the agent; a new recording would drop them.
+        guard recordingGesture == nil, voiceDisplay.phase != .finalizing, voiceSubmissionTask == nil else { return }
+        talkPress = liveConversation == .answering ? .leave : .talk
         stopSpeech()
-        narrationPolicy.silence()
-        // The first tap's tiny recording may still be closing; a double tap replaces it.
-        let replacesFirstTap = doubleTap && voiceDisplay.phase == .finalizing
-        if recordingGesture == nil,
-           voiceDisplay.phase != .finalizing || replacesFirstTap, voiceSubmissionTask == nil {
-            wasWorkingAtShortcutDown = workingAtDown
-            shortcutSounds.play(.press)
-            // Hands-free turns skip the screenshot: its upload is the largest wait before the answer.
-            beginRecording(.hold, withScreen: !doubleTap)
-            if doubleTap { liveArmingPress = beginLiveListening() }
-        } else if workingAtDown {
-            wasWorkingAtShortcutDown = true
+        shortcutSounds.play(.press)
+        beginRecording(.hold)
+    }
+
+    private func shortcutReleased(_ release: ModifierHotkeyRelease) {
+        defer { talkPress = nil }
+        guard !isQuitting else { return }
+        switch talkPress {
+        case .send:
+            guard recordingGesture == .live else { return } // The turn just ended by itself.
+            liveTurnSentByPress = true
+            shortcut.absorbExtraTaps()
+            shortcutSounds.play(.release)
+            keyUp()
+        case .leave where release == .tap:
+            shortcutSounds.play(.cancel)
+            stopAnswer()
+        case .talk, .leave:
+            guard recordingGesture == .hold else { return }
+            if release == .tap, beginLiveConversation() { return }
+            shortcutSounds.play(.release)
+            keyUp()
+        case nil:
+            break
         }
+    }
+
+    /// The press was short: its recording goes on hands-free. Hands-free turns send no screenshot,
+    /// so what this one captured of the screen as the keys went down is given up. The setup's
+    /// trial question is asked by holding.
+    private func beginLiveConversation() -> Bool {
+        guard !(onboarding.shown && onboarding.step == .keys), beginLiveListening() else { return false }
+        shortcut.absorbExtraTaps()
+        recordingContext.discardContext()
+        composerTargets.replace(nil, invocation: narrationPolicy.latestVoice)
+        displaySnapshots.replace(nil, invocation: narrationPolicy.latestVoice)
+        panelPresentation.updateVoiceContext(nil)
+        sceneContextMessage = Self.handsFreeContextMessage
+        return true
     }
 
     /// Turns the held recording into a hands-free one.
@@ -1270,7 +1278,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard recordingGesture == .hold,
               voice.listenHandsFree(onTurnEnd: { [weak self] end in self?.liveTurnEnded(end) }) else { return false }
         recordingGesture = .live
-        liveTurnSentByTap = false
+        liveTurnSentByPress = false
         liveConversation = .listening
         activeTrace?.event(.liveListeningStarted)
         refreshOverlay()
@@ -1335,7 +1343,6 @@ final class AppCoordinator: NSObject, ObservableObject {
     /// The turn detector decided. `frameCount` records the silence it waited, in 16 kHz frames.
     private func liveTurnEnded(_ end: LiveTurnEnd) {
         guard recordingGesture == .live else { return }
-        liveArmingPress = false
         activeTrace?.event(.liveTurnEnded, frameCount: Int(end.afterSpeech * Double(WAVEncoding.rate)))
         if end.reason == .nothingSaid {
             // Quiet for the whole listen: the conversation is over.
@@ -1371,7 +1378,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
         recordingGesture = nil
         endLiveConversation()
-        wasWorkingAtShortcutDown = false
+        talkPress = nil
         shortcut.resetHeldState()
         voice.cancel()
         stopSpeech()
@@ -1652,7 +1659,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
     private func cancelVoiceInput() {
-        wasWorkingAtShortcutDown = false
+        talkPress = nil
         endLiveConversation()
         // Stop includes capture/finalization, without resetting the runtime or
         // taking the base draft. Late provider callbacks remain generation fenced.
@@ -1672,7 +1679,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         #if DEBUG
         testStopAnswerCount += 1
         #endif
-        wasWorkingAtShortcutDown = false
         let voiceToCancel = (isRecordingHeld || voiceSubmissionTask != nil || [.preparing, .listening, .finalizing].contains(voiceDisplay.phase)) ? islandInteractionID : nil
         let agentWasActive = agentDisplay.phase.isRunning || agentDisplay.phase == .stopping
         cancelVoiceInput()
