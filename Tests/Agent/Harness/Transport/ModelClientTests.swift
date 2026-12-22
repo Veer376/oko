@@ -38,6 +38,8 @@ final class ModelClientTests: XCTestCase {
         await Self.assertError(.init(status: 429, body: Data(#"{"error":{"resets_at":2000000000}}"#.utf8)),
                                .rateLimited(retryAt: Date(timeIntervalSince1970: 2_000_000_000)))
         await Self.assertError(.init(status: 429), .rateLimited(retryAt: nil))
+        await Self.assertError(.init(status: 429, body: Data(#"{"error":{"code":"insufficient_quota","message":"You exceeded your current quota."}}"#.utf8)),
+                               .http(status: 429, message: "You exceeded your current quota."))
         await Self.assertError(.init(status: 403, body: Data(#"{"detail":"Rejected fixture-secret"}"#.utf8)),
                                .http(status: 403, message: "Rejected [redacted]"))
         await Self.assertError(.init(status: 503, body: Data(#"{"error":{"message":"Unavailable"}}"#.utf8)),

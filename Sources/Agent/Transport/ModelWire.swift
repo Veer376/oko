@@ -23,14 +23,6 @@ enum ModelWire: Sendable, Equatable {
         case .claudeMessages: ClaudeStreamParser()
         }
     }
-
-    /// What an HTTP 401 means on this wire: an expired sign-in, or a key the provider refused.
-    var rejectedCredentials: ModelError {
-        switch self {
-        case .responses: .signInExpired
-        case .claudeMessages: .http(status: 401, message: "Claude did not accept the API key.")
-        }
-    }
 }
 
 /// Turns stream bytes into harness events. One frame can complete several events.

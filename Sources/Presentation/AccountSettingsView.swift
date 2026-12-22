@@ -1,24 +1,21 @@
 import AppKit
 import SwiftUI
 
-/// Shows the connected ChatGPT account and the Claude API key for Oko.
+/// Shows what Oko thinks with: the connected ChatGPT account and the person's API keys.
 struct AccountSettingsView: View {
     @ObservedObject var account: AccountStore
-    @ObservedObject var claude: ClaudeKeySettings
-    @State private var claudeDraft = ""
+    let keys: [ProviderKeySettings]
     @State private var confirmingSignOut = false
     @AppStorage("Harness.planUsageNoticeAcknowledged") private var planNoticeAcknowledged = false
     @State private var showingPlanNotice = false
 
     private var ink: Color { Color(nsColor: SidePanelTokens.ink) }
     private var secondary: Color { Color(nsColor: SidePanelTokens.secondary) }
-    private var line: Color { Color(nsColor: SidePanelTokens.line) }
-    private var soft: Color { Color(nsColor: SidePanelTokens.soft) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             chatGPTAccount
-            claudeAccount
+            ForEach(keys) { ProviderKeyPane(key: $0) }
         }
         .foregroundStyle(ink)
         .tint(Color(nsColor: SidePanelTokens.controlTint))
@@ -49,9 +46,9 @@ struct AccountSettingsView: View {
 
     private var chatGPTAccount: some View {
         VStack(alignment: .leading, spacing: 18) {
-            pane {
+            AccountPane {
                 HStack(spacing: 11) {
-                    avatar("person.crop.circle", tint: ink)
+                    AccountAvatar(symbol: "person.crop.circle")
                     VStack(alignment: .leading, spacing: 4) {
                         Text("ChatGPT").fontWeight(.semibold)
                         Text(account.snapshot?.summary.permitsInference == true ? "Using ChatGPT plan" : "Use your ChatGPT plan in \(AppBrand.displayName)")
@@ -66,13 +63,13 @@ struct AccountSettingsView: View {
                     }
                     if let model = summary.model { detailRow("Model", model.name) }
                     if summary.signedIn && !summary.permitsInference {
-                        description("ChatGPT plan usage is disabled. Continue with ChatGPT to enable it.")
+                        AccountNote("ChatGPT plan usage is disabled. Continue with ChatGPT to enable it.")
                     }
                 }
                 if account.isChangingAccount {
                     ProgressView("Updating connection…").controlSize(.small)
                 } else if account.isAwaitingLogin {
-                    description("Finish signing in to ChatGPT in your browser, then return to \(AppBrand.displayName).")
+                    AccountNote("Finish signing in to ChatGPT in your browser, then return to \(AppBrand.displayName).")
                     Button("Cancel sign-in") { account.cancelSignIn() }
                         .buttonStyle(AccountActionStyle(primary: false))
                 } else {
@@ -96,7 +93,7 @@ struct AccountSettingsView: View {
                                 .buttonStyle(AccountActionStyle(primary: false))
                         }
                     }
-                    description("Connecting an account starts a new chat.")
+                    AccountNote("Connecting an account starts a new chat.")
                 }
                 if let error = account.error {
                     Label(error, systemImage: "exclamationmark.triangle")
@@ -104,61 +101,10 @@ struct AccountSettingsView: View {
                     Button("Retry connection check") { account.refresh(includeDetails: false) }
                         .buttonStyle(AccountActionStyle(primary: false)).disabled(account.isRefreshing)
                 }
-                if let message = account.message { description(message) }
+                if let message = account.message { AccountNote(message) }
             }
             Link("Manage ChatGPT plan usage", destination: URL(string: "https://chatgpt.com/settings/usage")!)
                 .font(.system(size: 12))
-        }
-    }
-
-    private var claudeAccount: some View {
-        pane {
-            HStack(spacing: 11) {
-                avatar("key", tint: ink)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Claude").fontWeight(.semibold)
-                    Text(claude.hasKey ? "Using your Anthropic API key" : "Use Claude with your own Anthropic API key")
-                        .font(.system(size: 11)).foregroundStyle(secondary)
-                }
-                Spacer()
-                HStack(spacing: 5) {
-                    Circle().fill(claude.hasKey ? Color.green : secondary).frame(width: 6, height: 6)
-                    Text(claude.hasKey ? "Key saved" : "No key")
-                }.font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(claude.hasKey ? Color.green : secondary)
-            }
-            if claude.hasKey {
-                Button("Remove key", role: .destructive) { claude.remove() }
-                    .buttonStyle(AccountActionStyle(primary: false))
-            } else {
-                HStack(spacing: 10) {
-                    SecureField("Claude API key", text: $claudeDraft)
-                        .textFieldStyle(.roundedBorder).font(.system(size: 12))
-                        .onSubmit(saveClaudeKey)
-                    Button("Save key", action: saveClaudeKey)
-                        .buttonStyle(AccountActionStyle(primary: true))
-                        .disabled(claudeDraft.isEmpty || claude.isChecking)
-                }
-                description("Requests are billed to your Anthropic account. \(AppBrand.displayName) keeps the key in a file only you can read.")
-            }
-            if claude.isChecking { ProgressView("Checking the key…").controlSize(.small) }
-            if let note = claude.note {
-                if note.isError {
-                    Label(note.text, systemImage: "exclamationmark.triangle")
-                        .font(.system(size: 11)).foregroundStyle(Color(nsColor: SidePanelTokens.error))
-                } else {
-                    description(note.text)
-                }
-            }
-        }
-    }
-
-    private func saveClaudeKey() {
-        let key = claudeDraft
-        guard !key.isEmpty, !claude.isChecking else { return }
-        Task {
-            await claude.save(key)
-            if claude.hasKey { claudeDraft = "" }
         }
     }
 
@@ -174,16 +120,6 @@ struct AccountSettingsView: View {
         }.font(.system(size: 10, weight: .medium))
             .foregroundStyle(tint)
     }
-    private func avatar(_ icon: String, tint: Color) -> some View {
-        Image(systemName: icon).font(.system(size: 17, weight: .medium))
-            .foregroundStyle(tint)
-            .frame(width: 36, height: 36)
-            .background(soft, in: RoundedRectangle(cornerRadius: 10))
-    }
-    private func description(_ text: String) -> some View {
-        Text(text).font(.system(size: 11)).foregroundStyle(secondary)
-            .fixedSize(horizontal: false, vertical: true)
-    }
     private func detailRow(_ title: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(title).foregroundStyle(secondary).frame(width: 99, alignment: .leading)
@@ -191,19 +127,40 @@ struct AccountSettingsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }.font(.system(size: 11))
     }
-    private func pane<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 13, content: content)
+}
+
+/// The outlined block each account or key sits in.
+struct AccountPane<Content: View>: View {
+    @ViewBuilder let content: Content
+    var body: some View {
+        VStack(alignment: .leading, spacing: 13) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .background(
-                RoundedRectangle(cornerRadius: 11)
-                    .stroke(line, lineWidth: 1)
-            )
+            .background(RoundedRectangle(cornerRadius: 11).stroke(Color(nsColor: SidePanelTokens.line), lineWidth: 1))
+    }
+}
+
+struct AccountAvatar: View {
+    let symbol: String
+    var body: some View {
+        Image(systemName: symbol).font(.system(size: 17, weight: .medium))
+            .foregroundStyle(Color(nsColor: SidePanelTokens.ink))
+            .frame(width: 36, height: 36)
+            .background(Color(nsColor: SidePanelTokens.soft), in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+struct AccountNote: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View {
+        Text(text).font(.system(size: 11)).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
 /// Draw explicit label and fill contrast, independent of macOS control tint.
-private struct AccountActionStyle: ButtonStyle {
+struct AccountActionStyle: ButtonStyle {
     let primary: Bool
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

@@ -214,6 +214,12 @@ actor ChatGPTAuthorization: ModelAuthorizing {
         message = tokens.permitsInference ? "ChatGPT is connected to Oko." : ChatGPTAuthError.planDisabled.localizedDescription
     }
 
+    /// Whether a signed-in account may use its plan, by what is saved here. Asks nobody.
+    var isConnected: Bool {
+        guard (try? load()) != nil else { return false }
+        return active?.tokens?.permitsInference == true
+    }
+
     func authorization() async throws -> ModelAuthorization {
         do {
             let grant = try await accessToken()

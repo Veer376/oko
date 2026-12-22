@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import XCTest
 @testable import Oko
 
@@ -194,9 +195,9 @@ final class ClaudeWireTests: XCTestCase {
     func testKeyFileIsPrivateAndRemovable() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let store = ClaudeAPIKeyStore(directory: directory)
+        let store = ProviderKeyStore(.claude, directory: directory)
         XCTAssertNil(store.load())
-        XCTAssertThrowsError(try store.save("not a key")) { XCTAssertEqual($0 as? ClaudeAPIKeyStore.StoreError, .invalidKey) }
+        XCTAssertThrowsError(try store.save("not a key")) { XCTAssertEqual($0 as? ProviderKeyStore.StoreError, .invalidKey) }
         try store.save("  sk-ant-api03-fixture-0123456789\n")
         XCTAssertEqual(store.load(), "sk-ant-api03-fixture-0123456789")
         let attributes = try FileManager.default.attributesOfItem(atPath: directory.appendingPathComponent("claude-api-key").path)
@@ -209,7 +210,7 @@ final class ClaudeWireTests: XCTestCase {
     func testEveryLineOfClaudeCanBeChosenAndOnlyHaikuHasNoFallback() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let store = ClaudeAPIKeyStore(directory: directory)
+        let store = ProviderKeyStore(.claude, directory: directory)
         try store.save("sk-ant-api03-fixture-0123456789")
         let provider = ClaudeProvider(keys: store)
         let models = try await provider.models(refresh: false)
@@ -229,12 +230,13 @@ final class ClaudeWireTests: XCTestCase {
     func testSettingsSaveOnlyAKeyClaudeDoesNotRefuse() async {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let store = ClaudeAPIKeyStore(directory: directory)
-        var verdict = ClaudeAPI.KeyCheck.rejected, changes = 0
-        let settings = ClaudeKeySettings(store: store, check: { _ in verdict }, onChange: { changes += 1 })
+        let store = ProviderKeyStore(.claude, directory: directory)
+        let verdict = Mutex(KeyedProvider.KeyCheck.rejected)
+        var changes = 0
+        let settings = ProviderKeySettings(.checked { verdict.withLock { $0 } }, directory: directory, onChange: { changes += 1 })
         await settings.save("sk-ant-api03-fixture-0123456789")
         XCTAssertFalse(settings.hasKey); XCTAssertNil(store.load()); XCTAssertEqual(settings.note?.isError, true)
-        verdict = .unknown
+        verdict.withLock { $0 = .unknown }
         await settings.save("sk-ant-api03-fixture-0123456789")
         XCTAssertTrue(settings.hasKey); XCTAssertEqual(changes, 1); XCTAssertEqual(settings.note?.isError, false)
         settings.remove()
@@ -283,6 +285,16 @@ final class ClaudeWireTests: XCTestCase {
 private struct ClaudeStub: ModelAuthorizing {
     let url: URL
     func authorization() async throws -> ModelAuthorization {
-        .init(endpoint: url, headers: ClaudeAPI.headers(key: "sk-ant-fixture-secret"), supportsSocket: false, wire: .claudeMessages)
+        .init(endpoint: url, headers: ClaudeAPI.headers(key: "sk-ant-fixture-secret"), supportsSocket: false, wire: .claudeMessages,
+              rejection: .http(status: 401, message: "Claude did not accept the API key."))
+    }
+}
+
+extension KeyedProvider {
+    /// Claude's key with a scripted check instead of a request to Anthropic.
+    static func checked(_ verdict: @escaping @Sendable () -> KeyCheck) -> KeyedProvider {
+        KeyedProvider(id: "claude", name: "Claude", company: "Anthropic", keyFile: "claude-api-key",
+                      keyPage: URL(string: "https://example.invalid")!, starterModel: "claude-haiku-5-5", isFastest: true,
+                      check: { _ in verdict() })
     }
 }

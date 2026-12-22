@@ -8,12 +8,16 @@ struct ModelAuthorization: Sendable {
     let supportsSocket: Bool
     /// The request and stream format the endpoint speaks.
     let wire: ModelWire
+    /// What an HTTP 401 means for these credentials: an expired sign-in, or a refused key.
+    let rejection: ModelError
 
-    init(endpoint: URL, headers: [String: String], supportsSocket: Bool = true, wire: ModelWire = .responses) {
+    init(endpoint: URL, headers: [String: String], supportsSocket: Bool = true, wire: ModelWire = .responses,
+         rejection: ModelError = .signInExpired) {
         self.endpoint = endpoint
         self.headers = headers
         self.supportsSocket = supportsSocket
         self.wire = wire
+        self.rejection = rejection
     }
 
     func redact(_ value: String?) -> String? {

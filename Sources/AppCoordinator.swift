@@ -59,7 +59,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     var harnessModel: String? { agent.harnessModel }
     var canSelectModel: Bool {
         canChangePanelConversation && !loadingModelCatalog && !isQuitting &&
-        !account.isChangingAccount && (account.identityState == .connected || !openAIModels.isEmpty)
+        !account.isChangingAccount && hasMind
     }
     var reasoningOptions: [AgentReasoningEffort] {
         openAIModels.first { $0.id == selectedOpenAIModel }?.efforts ?? []
@@ -239,7 +239,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard let self else { return .init() }
             let paths = VoiceModelPaths.bundled
             let voice = (try? paths.manifest().packs.allSatisfy { paths.isInstalled($0) }) == true
-            return .init(account: account.identityState == .connected || !openAIModels.isEmpty, voice: voice,
+            return .init(account: hasMind, voice: voice,
                          microphone: AVCaptureDevice.authorizationStatus(for: .audio) == .authorized,
                          screen: CGPreflightScreenCaptureAccess(), accessibility: AXIsProcessTrusted())
         })
@@ -605,10 +605,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     private lazy var harnessAuthorization = ChatGPTAuthorization(
         preferredModel: initialAgentSettings.openAIModel, preferredEffort: initialAgentSettings.effort.rawValue)
-    private lazy var providerRegistry = ModelProviderRegistry(
+    lazy var providerRegistry = ModelProviderRegistry(
         providers: [
-            ChatGPTProvider(authorization: harnessAuthorization),
-            ClaudeProvider(keys: claudeKeys)
+            OpenAIProvider(plan: harnessAuthorization, keys: .init(.openAI)),
+            ClaudeProvider(keys: .init(.claude))
         ],
         initialModelID: initialAgentSettings.openAIModel)
     private lazy var harnessRuntime = makeHarnessRuntime()
@@ -634,8 +634,13 @@ final class AppCoordinator: NSObject, ObservableObject {
     )
 
     lazy var account = makeAccountStore()
-    private let claudeKeys = ClaudeAPIKeyStore()
-    lazy var claudeKey = ClaudeKeySettings(store: claudeKeys) { [weak self] in self?.refreshModels() }
+    lazy var providerKeys = KeyedProvider.all.map { provider in
+        ProviderKeySettings(provider) { [weak self] in self?.refreshModels() }
+    }
+    /// Something can answer: a connected plan, a saved key, or a model already listed.
+    private var hasMind: Bool {
+        account.identityState == .connected || !openAIModels.isEmpty || providerKeys.contains { $0.hasKey }
+    }
     private func makeAccountStore() -> AccountStore {
         let session = harnessAuthorization
         let read: @MainActor () async throws -> AccountSnapshot = { .init(summary: try await session.summary()) }

@@ -146,7 +146,7 @@ final class ScreenshotSizeBenchmarkTests: XCTestCase {
         var authorization: any ModelAuthorizing = chatGPT
         if plan.model.hasPrefix("claude-") {
             let folder = try XCTUnwrap(env["OKO_SCREENSHOT_SIZE_CLAUDE_KEY"], "Missing folder with the Claude key")
-            let claude = ClaudeProvider(keys: .init(directory: URL(fileURLWithPath: folder)))
+            let claude = ClaudeProvider(keys: .init(.claude, directory: URL(fileURLWithPath: folder)))
             XCTAssertTrue(claude.owns(modelID: plan.model))
             authorization = claude.authorizer
         }

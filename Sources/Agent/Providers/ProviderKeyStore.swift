@@ -1,17 +1,17 @@
 import Foundation
 import Darwin
 
-/// Holds the person's Claude API key in one file only they can read (0600, in a 0700 folder),
+/// Holds the person's API key for one company in a file only they can read (0600, in a 0700 folder),
 /// the same protection Oko gives its ChatGPT tokens. Reads come from disk each time, so a key
 /// saved or removed in Settings applies to the next request.
-final class ClaudeAPIKeyStore: Sendable {
+final class ProviderKeyStore: Sendable {
     enum StoreError: Error, Equatable { case invalidKey, storage }
 
     static var directory: URL { AppDirectories.root.appendingPathComponent("providers", isDirectory: true) }
     private let file: URL
 
-    init(directory: URL = ClaudeAPIKeyStore.directory) {
-        file = directory.appendingPathComponent("claude-api-key")
+    init(_ provider: KeyedProvider, directory: URL = ProviderKeyStore.directory) {
+        file = directory.appendingPathComponent(provider.keyFile)
     }
 
     var hasKey: Bool { load() != nil }
@@ -37,7 +37,7 @@ final class ClaudeAPIKeyStore: Sendable {
                                                     attributes: [.posixPermissions: 0o700])
         } catch { throw StoreError.storage }
         guard chmod(directory.path, 0o700) == 0 else { throw StoreError.storage }
-        let temporary = directory.appendingPathComponent(".claude-api-key-\(UUID().uuidString)")
+        let temporary = directory.appendingPathComponent(".\(file.lastPathComponent)-\(UUID().uuidString)")
         let fd = open(temporary.path, O_CREAT | O_EXCL | O_WRONLY | O_NOFOLLOW | O_CLOEXEC, 0o600)
         guard fd >= 0 else { throw StoreError.storage }
         let bytes = Array(key.utf8)

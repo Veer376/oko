@@ -208,7 +208,7 @@ struct ModelClient: Sendable {
                     http = response
                     if let usage = Self.planUsage(response) { onPlanUsage?(usage) }
                     onHeaders?(.init(uptime: uptime, approachingRateLimit: Self.nearLimit(response)))
-                    if response.statusCode == 401 { throw authorization.wire.rejectedCredentials }
+                    if response.statusCode == 401 { throw authorization.rejection }
                 case .body(let data):
                     guard let http else { throw ModelError.invalidResponse }
                     if !(200..<300).contains(http.statusCode) {
@@ -245,7 +245,8 @@ struct ModelClient: Sendable {
     private static func httpError(_ response: HTTPURLResponse, details: Data, authorization: ModelAuthorization) -> ModelError {
         let body = (try? JSONDecoder().decode(JSONValue.self, from: details)) ?? .null
         let error = body["error"]
-        if response.statusCode == 429 {
+        // An API account without credit answers 429 too, and waiting does not help it.
+        if response.statusCode == 429, error["code"].string != "insufficient_quota" {
             let now = Date()
             let retry = response.value(forHTTPHeaderField: "Retry-After").flatMap { retryAfter($0, now: now) }
             let reset = ["resets_at", "reset_at"].lazy.compactMap { (error[$0].modelInteger ?? body[$0].modelInteger) }.first

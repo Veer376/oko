@@ -24,9 +24,9 @@ final class ClaudeProvider: ModelProvider, Sendable {
     let id = ClaudeStreamParser.provider
     let displayName = "Claude"
     let authorizer: any ModelAuthorizing
-    private let keys: ClaudeAPIKeyStore
+    private let keys: ProviderKeyStore
 
-    init(keys: ClaudeAPIKeyStore) {
+    init(keys: ProviderKeyStore) {
         self.keys = keys
         authorizer = ClaudeAuthorization(keys: keys)
     }
@@ -67,27 +67,26 @@ enum ClaudeAPI {
         ["x-api-key": key, "anthropic-version": version, "anthropic-beta": betas]
     }
 
-    enum KeyCheck: Equatable { case accepted, rejected, unknown }
+}
 
-    /// Asks the free models endpoint whether the key works, before Oko saves it.
-    static func check(key: String, session: URLSession = .shared) async -> KeyCheck {
-        var request = URLRequest(url: models, timeoutInterval: 10)
-        for (field, value) in headers(key: key) where field != "anthropic-beta" { request.setValue(value, forHTTPHeaderField: field) }
-        guard let (_, response) = try? await session.data(for: request), let http = response as? HTTPURLResponse else { return .unknown }
-        switch http.statusCode {
-        case 200: return .accepted
-        case 401, 403: return .rejected
-        default: return .unknown
-        }
-    }
+extension KeyedProvider {
+    static let claude = KeyedProvider(
+        id: ClaudeStreamParser.provider, name: "Claude", company: "Anthropic", keyFile: "claude-api-key",
+        keyPage: URL(string: "https://platform.claude.com/settings/keys")!, starterModel: ClaudeProvider.catalog[0].id,
+        isFastest: true,
+        check: { key in
+            let headers = ClaudeAPI.headers(key: key).filter { $0.key != "anthropic-beta" }
+            return await verdict(ClaudeAPI.models, headers: headers, refused: [401, 403])
+        })
 }
 
 private struct ClaudeAuthorization: ModelAuthorizing {
-    let keys: ClaudeAPIKeyStore
+    let keys: ProviderKeyStore
 
     func authorization() async throws -> ModelAuthorization {
         guard let key = keys.load() else { throw ModelError.authorizationNotConfigured }
         return ModelAuthorization(endpoint: ClaudeAPI.messages, headers: ClaudeAPI.headers(key: key),
-                                  supportsSocket: false, wire: .claudeMessages)
+                                  supportsSocket: false, wire: .claudeMessages,
+                                  rejection: .http(status: 401, message: "Claude did not accept the API key."))
     }
 }
