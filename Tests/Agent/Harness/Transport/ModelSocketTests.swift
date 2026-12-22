@@ -68,6 +68,59 @@ final class ModelSocketTests: XCTestCase {
         XCTAssertEqual(sockets.opened.count, 1)
     }
 
+    /// Each piece must come out before the next one goes in, so a piece that waits for the end never gets out.
+    func testEachPieceOfTextLeavesTheSocketBeforeTheNextArrives() async throws {
+        let sockets = FakeSockets([[[.frame(Self.created)]]])
+        var diagnostics = HarnessTurnDiagnostics(diagnostics: nil, context: nil)
+        let stamp = diagnostics.begin(history: [], body: Self.body)
+        let heard = Recorded<String>()
+        let listening = Task {
+            for try await event in Self.client(sockets).stream(body: Self.body, onSocketTiming: stamp.recordSocketTiming) {
+                if case .textDelta(_, _, let text) = event { heard.append(text) }
+            }
+        }
+        try await Self.until { sockets.opened.first?.sent.count == 1 }
+        let socket = try XCTUnwrap(sockets.opened.first)
+        let pieces = ["Once ", "upon ", "a ", "time."]
+        for (index, piece) in pieces.enumerated() {
+            socket.feed(.frame(#"{"type":"response.output_text.delta","item_id":"msg_fixture","delta":"\#(piece)"}"#))
+            try await Self.until { heard.all.count == index + 1 }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertEqual(heard.all, pieces)
+        socket.feed(.frame(ModelStreamParserTests.completed))
+        try await listening.value
+        let timing = try XCTUnwrap(stamp.snapshot.socketTiming)
+        XCTAssertEqual(timing.textFrames, pieces.count)
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(timing.lastTextMS) - XCTUnwrap(timing.firstTextMS), 60,
+                                    "The journal must show when each piece arrived, not when the answer ended")
+    }
+
+    func testAHeldAnswerIsMarkedInTheJournalWithoutChangingItsEvents() async throws {
+        func timing(_ created: String, _ delta: String) async throws -> ModelSocketTiming {
+            let sockets = FakeSockets([[[.frame(created), .frame(delta), .frame(ModelStreamParserTests.completed)]]])
+            var diagnostics = HarnessTurnDiagnostics(diagnostics: nil, context: nil)
+            let stamp = diagnostics.begin(history: [], body: Self.body)
+            var events: [ModelEvent] = []
+            for try await event in Self.client(sockets).stream(body: Self.body, onSocketTiming: stamp.recordSocketTiming) { events.append(event) }
+            XCTAssertEqual(events, Self.answer)
+            return try XCTUnwrap(stamp.snapshot.socketTiming)
+        }
+        func marked(_ frame: String, _ field: String) -> String { frame.dropLast() + #","safety_buffering":"# + field + "}" }
+        let notice = #"{"use_cases":["cyber"],"reasons":["user_risk","A whole sentence."],"retry_model":"gpt-fixture"}"#
+
+        let held = try await timing(marked(Self.created, notice), marked(Self.delta, notice))
+        XCTAssertEqual(held.held?.useCases, ["cyber"])
+        XCTAssertEqual(held.held?.reasons, ["user_risk", "other"])
+        XCTAssertEqual(held.textFrames, 1)
+        XCTAssertEqual(held.firstTextMS, held.lastTextMS)
+        // The notice can also start with the text, and `false` on every frame means the answer streams.
+        let late = try await timing(marked(Self.created, "false"), marked(Self.delta, notice))
+        XCTAssertNotNil(late.held)
+        let free = try await timing(marked(Self.created, "false"), marked(Self.delta, "false"))
+        XCTAssertNil(free.held)
+    }
+
     func testPrepareOpensTheSocketBeforeTheRequest() async throws {
         let sockets = FakeSockets([[Self.turn]])
         let client = Self.client(sockets)
@@ -518,6 +571,16 @@ private final class FakeSocket: ModelSocketConnection {
     var sent: [Data] { state.withLock { $0.sent } }
     var closed: Bool { state.withLock { $0.closed } }
     var pings: Int { state.withLock { $0.pings } }
+
+    /// A frame the server sends on its own time, after the request's scripted reply.
+    func feed(_ step: Step) {
+        let waiter = state.withLock { state -> CheckedContinuation<Step, Error>? in
+            guard let waiter = state.waiter else { state.queue.append(step); return nil }
+            state.waiter = nil
+            return waiter
+        }
+        waiter?.resume(returning: step)
+    }
 
     /// A half-open socket: receives keep waiting, but sends fail.
     func breakSending() { state.withLock { $0.sendsFail = true } }
