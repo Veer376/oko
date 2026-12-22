@@ -16,6 +16,56 @@ The list is written by hand (`ClaudeProvider.catalog`): new models change what t
 
 The key lives in `~/.oko/providers/claude-api-key`. The file is mode 0600 and its folder 0700, the same protection Oko gives its ChatGPT tokens. Diagnostics and error text redact the `x-api-key` header value.
 
+## What Claude supports, next to OpenAI
+
+Checked on 22 December 2026 for a live mode that sends a screenshot with every turn. The Claude column is read in the docs and tried with live calls on Sonnet 5.5 and Haiku 5.5. The OpenAI column is read in its docs, not tried here.
+
+| What Oko needs | OpenAI | Claude | How, on Claude |
+| --- | --- | --- | --- |
+| Send only the new message | yes, `previous_response_id` | **yes** (beta) | message threads: `thread: {type: "continue", previous_message_id}` |
+| One open connection | yes, WebSocket | **another way** | a WebSocket is refused (HTTP 405); the HTTP connection stays open and is used again |
+| Send the picture while the person talks | yes, `generate: false` | **another way** | a request with `max_tokens: 0` puts it in the cache; the real request then names it again |
+| Send a picture once, name it later | yes, `file_id` | **yes** | `file_id` from the Files API; inside a thread an old picture is not sent again at all |
+| Add words to a running answer | yes, `response.steer`, GPT-6 models over WebSocket | **no** | stop the answer and ask again |
+| Stop an answer and go on | its docs do not say | **yes** | the connection survives; go on from the last finished answer, not from the stopped one |
+| Shorten a long chat (compaction) | yes | **yes** (beta) | on request; pictures go, a summary stays; a shortened chat cannot be a thread |
+| Read the same start again for less (caching) | yes, by itself | **yes** | Oko marks what to keep; it lasts 5 minutes from the last use, and costs a twentieth of the full price on Sonnet, a tenth on Haiku |
+
+### Measured, and built or not
+
+| What | Measured on 22 December 2026 | Built |
+| --- | --- | --- |
+| **Clock** out of `system` | Sonnet: the chat stays cached when the minute changes, input costs 21% less with one picture and 44% less with none, the first word comes no sooner. Haiku: it starts thinking before plain answers, first word 0.3 s later | **yes for Sonnet**, no for Haiku, see [The clock and the cache](#the-clock-and-the-cache) |
+| **Threads** | Sonnet: about 0.3 s sooner with one picture (somewhere between 0 and 0.7), 0.7 s with ten. Haiku: no gain with one picture. All 144 thread requests were accepted | no: `ModelClient` has to remember the last answer's id, and send the whole chat when Claude has lost it |
+| **Picture ahead of the words** | with one picture, Sonnet 0.6 s sooner inside a thread and about 0.4 s without one; Haiku about 0.4 s without a thread | no: the runtime has to send something before the turn starts |
+| **Going on** after a stopped answer | the connection is used again; the stopped answer is not found (404); the last finished one goes on at once | works as today; with threads, keep the last finished id |
+| **Compaction** | ten pictures became about 2,000 letters that still named all ten order numbers; 5 s on Haiku, 9 s on Sonnet, so between turns and never in front of an answer | no: no chat is that long yet |
+
+Seconds to the first word, middle of 12 shuffled runs. Oko's real request at effort low, a chat of nine earlier turns, made-up screens of 1280 × 832 (about 255 KB). The clock moved on before every run.
+
+| Model | Pictures in the chat | Facts in `system` | Facts after the question | Thread | Picture ahead | Thread, picture ahead |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sonnet 5.5 | 0 | 1.3 | **1.3** | 1.2 | | |
+| | 1 | 1.9 | **2.0** | 1.7 | 1.6 | 1.4 |
+| | 5 | 2.7 | **2.6** | 2.0 | | |
+| | 10 | 3.7 | **3.3** | 2.4 | 2.3 | 2.3 |
+| Haiku 5.5 | 0 | **0.7** | 1.1 | 1.0 | | |
+| | 1 | **1.3** | 1.3 | 1.3 | 0.8 | 1.2 |
+| | 5 | **1.5** | 1.3 | 1.4 | | |
+| | 10 | **2.1** | 2.1 | 1.3 | 0.8 | 1.1 |
+
+Bold is what Oko sends now. The three columns on the right have the facts after the question on both models, because `system` cannot change inside a thread. "Picture ahead" means uploaded early, put in the cache with `max_tokens: 0`, and then named by its `file_id`.
+
+What the numbers say:
+
+- **An old picture may stay in a Claude chat, but on Sonnet it should not.** Claude accepts it and reads it back from the cache for next to nothing. Even the first picture in a chat that had none left the cache whole. But with ten pictures instead of one, Sonnet's first word came 0.9 s later inside a thread and 1.2 s later when the whole chat was sent, everything cached. Haiku lost 0.4 s when the pictures were sent again and nothing when they were not. The notes Oko puts in place of old screenshots are right.
+- **A thread cannot swap a picture for a note.** A thread with many pictures should be started afresh from the notes, after about five.
+- **The picture has to go ahead in full.** With one picture, only uploading it early or only filling the cache saved nothing certain on either model. Doing both did, because then the request is small *and* the picture is already read. The upload took about 0.7 s, filling the cache 1.5 to 1.9 s more on Sonnet and 1 s on Haiku. So the person has to talk for 2 to 3 s before it pays off in full.
+- **A thread lives about five minutes.** Going on worked after 4.5 minutes and not after 6.5.
+- **Claude's answers really stream.** Five stories of about 1,400 letters per model through Oko's own client came in 65 to 171 pieces over 1.4 to 5.5 s. The longest gap was 0.1 s on Haiku and 0.6 s on Sonnet.
+
+Not answered here: threads and early pictures inside the app itself. All times come from a test program that uses Oko's own request code over one kept connection, on one network, on one morning.
+
 ## How a request travels
 
 The harness builds every request in the OpenAI Responses format and reads every answer as `ModelEvent`s. Claude is adapted at the transport edge ([ModelWire.swift](../../Sources/Agent/Transport/ModelWire.swift)). The turn loop, tools, timeline and history are unchanged.
