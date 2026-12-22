@@ -67,7 +67,7 @@ Done when: a fresh user sees no setting that names a provider, a model or a key.
 
 - [ ] Hands-on pass on the signed app: hover, selection and copy, capture and send, interruption, second display, Light and Dark.
 - [ ] Stop always works, and the app stays usable after any failure.
-- [x] **Send the window screenshot with every request** (Aryaveer's direction, 11 Nov). Done: a voice request sends the window's picture itself (a JPEG, at most 1280 pixels on its long side), with the focused field and any selected text from Accessibility alongside when they are available. Ticked 28 Nov 2026 from the code (`HarnessTurnInput`); the sub-points below were not re-checked.
+- [x] **Send the window screenshot with every request** (Aryaveer's direction, 11 Nov). Done: a voice request sends the window's picture itself (a JPEG, at most 1280 pixels on its long side), with the focused field and any selected text from Accessibility alongside when they are available. Ticked 28 Nov 2026 from the code (`HarnessTurnInput`); the sub-points below were not re-checked. Since 21 November the picture shows the whole display, not one window; Aryaveer kept it so on 22 December.
   - Screen Recording becomes a required permission, so it moves into onboarding.
   - Every request now sends a picture of the window to OpenAI. The privacy page says so. There is no switch to turn it off (Aryaveer's direction, 14 Nov).
   - Keep the Accessibility text: a long selection that runs off the visible window is not in the picture.
