@@ -1,0 +1,15 @@
+// Who signs Oko, for every target in project.yml.
+//
+//   Signing.xcconfig ── #include? ──► Local.xcconfig    your team and bundle ID, never in git
+//
+// macOS ties the microphone, screen and accessibility permissions to the certificate and the
+// bundle ID together, so nobody's values belong here. An unsigned build, such as a test run,
+// needs no Local.xcconfig.
+
+OKO_BUNDLE_ID = dev.oko.unsigned
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = Apple Development
+// No such team exists. Xcode names it in its error, so a missing Local.xcconfig says what to do.
+DEVELOPMENT_TEAM = none yet, run scripts/setup.sh
+
+#include? "Local.xcconfig"

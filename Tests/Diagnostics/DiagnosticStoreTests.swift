@@ -292,6 +292,21 @@ final class DiagnosticStoreTests: XCTestCase {
         XCTAssertFalse(String(decoding: try JSONEncoder().encode(evidence), as: UTF8.self).contains("private"))
     }
 
+    func testCrashEvidenceBelongsToTheRunningAppOnly() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("diagnostic-crash-owner-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let own = try XCTUnwrap(Bundle.main.bundleIdentifier), image = UUID()
+        for (bundle, date) in [(own, "2026-11-12"), ("example.other.app", "2026-11-11")] {
+            let body = try JSONSerialization.data(withJSONObject: ["procName": "Oko", "bundleInfo": ["CFBundleIdentifier": bundle],
+                "usedImages": [["name": "Oko", "uuid": image.uuidString]]])
+            try (Data("{}\n".utf8) + body).write(to: folder.appendingPathComponent("Oko-\(date).ips"))
+        }
+        let reports = DiagnosticCrashEvidence.collect(directory: folder).reports
+        XCTAssertEqual(reports.map(\.readable), [true, false])
+        XCTAssertEqual(reports.map(\.imageUUID), [image.uuidString, nil])
+    }
+
     func testProducerAdmissionMeasurements() async throws {
         let (store, root) = make(); defer { try? FileManager.default.removeItem(at: root) }
         await store.flush()

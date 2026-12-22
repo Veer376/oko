@@ -362,7 +362,7 @@ struct DiagnosticCrashEvidence: Encodable, Sendable {
             let body = pieces.count == 2 ? (try? JSONSerialization.jsonObject(with: pieces[1]) as? [String: Any]) : header
             guard let body else { return .init(timestamp: nil, imageUUID: nil, exception: nil, readable: false) }
             let bundle = (body["bundleInfo"] as? [String: Any])?["CFBundleIdentifier"] as? String
-            guard bundle.map({ $0 == "dev.macvoicecompanion.prototype" }) ??
+            guard bundle.map({ $0 == Bundle.main.bundleIdentifier }) ??
                     executableNames.contains(body["procName"] as? String ?? "") else {
                 return .init(timestamp: nil, imageUUID: nil, exception: nil, readable: false)
             }

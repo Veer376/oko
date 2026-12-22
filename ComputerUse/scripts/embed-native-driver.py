@@ -29,9 +29,10 @@ def embed(build, helpers, resources, environment):
     if digest(binary) != manifest.get("binary_sha256"):
         raise ValueError("Driver executable differs from its build provenance")
     signing = environment.get("CODE_SIGNING_ALLOWED", "NO") == "YES"
+    # Xcode's own choice for the whole app: a certificate, or "-" for ad hoc.
     identity = environment.get("EXPANDED_CODE_SIGN_IDENTITY")
-    if signing and (not identity or identity == "-"):
-        raise ValueError("A resolved Oko signing identity is required")
+    if signing and not identity:
+        raise ValueError("Xcode resolved no signing identity for Oko")
     helpers.mkdir(parents=True, exist_ok=True)
     resources.mkdir(parents=True, exist_ok=True)
     # Validate before replacing a prior build. Sign only the staged copy; the

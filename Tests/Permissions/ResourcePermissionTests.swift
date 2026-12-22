@@ -22,6 +22,9 @@ final class ResourcePermissionTests: XCTestCase {
             XCTAssertTrue(protected.contains(root.appendingPathComponent(name)))
         }
         XCTAssertFalse(protected.contains(root.appendingPathComponent("skills")))
+        let bundleID = try XCTUnwrap(Bundle.main.bundleIdentifier)
+        XCTAssertTrue(protected.contains(FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Preferences/\(bundleID).plist")))
     }
 
     func testHarnessCredentialsStayDeniedInDefaultAndLaunchProfiles() throws {

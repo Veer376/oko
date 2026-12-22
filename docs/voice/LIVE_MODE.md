@@ -96,7 +96,7 @@ Sending is the same path as releasing the keys (`keyUp()`). The words already re
 
 ## Switches
 
-Set with `defaults write dev.macvoicecompanion.prototype <key> -bool YES|NO`; deleting the key restores the default.
+Set with `defaults write <bundle ID> <key> -bool YES|NO`, where the bundle ID is the `OKO_BUNDLE_ID` of your `Configuration/Local.xcconfig`; deleting the key restores the default.
 
 | Key | Default | Read at |
 | --- | --- | --- |

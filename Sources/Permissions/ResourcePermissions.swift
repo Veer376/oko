@@ -312,8 +312,9 @@ final class ResourcePermissionStore: ObservableObject {
 
     static var defaultProtectedPaths: [URL] {
         let settings = AgentRuntimeSettings.standard, home = FileManager.default.homeDirectoryForCurrentUser
-        return protectedFolders(agentHome: settings.home, userHome: home) +
-            [home.appendingPathComponent("Library/Preferences/dev.macvoicecompanion.prototype.plist")]
+        // macOS names the preferences file after the bundle ID, which each builder chooses.
+        let preferences = Bundle.main.bundleIdentifier.map { home.appendingPathComponent("Library/Preferences/\($0).plist") }
+        return protectedFolders(agentHome: settings.home, userHome: home) + [preferences].compactMap { $0 }
     }
 
     static var defaultProtectedReadablePaths: [URL] {

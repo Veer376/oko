@@ -85,25 +85,28 @@ class NativeDriverEmbeddingTests(unittest.TestCase):
         self.assertEqual((self.helpers / "cua-driver").read_bytes(), previous)
 
     def test_signing_requires_resolved_identity(self):
-        for identity in [None, "-"]:
-            environment = {"CODE_SIGNING_ALLOWED": "YES"}
-            if identity:
-                environment["EXPANDED_CODE_SIGN_IDENTITY"] = identity
-            with self.assertRaises(ValueError):
-                self.embed(environment)
-            self.assertFalse(self.helpers.exists())
+        with self.assertRaises(ValueError):
+            self.embed({"CODE_SIGNING_ALLOWED": "YES"})
+        self.assertFalse(self.helpers.exists())
 
     def test_signing_changes_only_staged_binary_and_records_its_hash(self):
+        # "-" is an ad hoc signature, for a builder with no Apple account.
+        for identity in ["resolved-identity", "-"]:
+            with self.subTest(identity=identity):
+                self.check_signing(identity)
+
+    def check_signing(self, identity):
         def signer(command, check):
             self.assertTrue(check)
             if "--sign" in command:
+                self.assertEqual(command[command.index("--sign") + 1], identity)
                 Path(command[-1]).write_bytes(b"fixture signed driver")
 
         with patch.object(EMBED.subprocess, "run", side_effect=signer) as run:
             self.embed(
                 {
                     "CODE_SIGNING_ALLOWED": "YES",
-                    "EXPANDED_CODE_SIGN_IDENTITY": "resolved-identity",
+                    "EXPANDED_CODE_SIGN_IDENTITY": identity,
                 }
             )
         self.assertEqual(run.call_count, 2)

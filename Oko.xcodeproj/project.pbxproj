@@ -631,6 +631,7 @@
 		882B6D427093EC2717AD3436 /* OpenLiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenLiveTests.swift; sourceTree = "<group>"; };
 		891C31131BD4C3E9C9A921AB /* ResourcePermissionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourcePermissionTests.swift; sourceTree = "<group>"; };
 		894F3266451CDDDF3154D1B9 /* HarnessTurnDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessTurnDiagnostics.swift; sourceTree = "<group>"; };
+		89FB1259B419665AC53873BF /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		8B5B91C6265059B84483C681 /* VoiceCaptureLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCaptureLifecycleTests.swift; sourceTree = "<group>"; };
 		8D998B29A371874A4D1426E6 /* App-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "App-Bridging-Header.h"; sourceTree = "<group>"; };
 		8DB7B4808B83B0EC3F3E3D35 /* WindowContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowContext.swift; sourceTree = "<group>"; };
@@ -1211,6 +1212,7 @@
 			children = (
 				D6244BBF22ABCBA66E4E0B8F /* Assets.xcassets */,
 				837546933FEFC01E4EEF9C27 /* Brand.xcconfig */,
+				89FB1259B419665AC53873BF /* Signing.xcconfig */,
 			);
 			path = Configuration;
 			sourceTree = "<group>";
@@ -1444,13 +1446,6 @@
 				B31FFF006960E858AC01DDBE /* TestPaths.swift */,
 			);
 			path = Support;
-			sourceTree = "<group>";
-		};
-		946DF91AA752D167269B94A4 /* Harness */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = Harness;
 			sourceTree = "<group>";
 		};
 		963D422121E3D73A2108991D /* Claude */ = {
@@ -1787,7 +1782,6 @@
 		EC0847BB45FA1E5C84E9B8A6 /* Benchmarks */ = {
 			isa = PBXGroup;
 			children = (
-				946DF91AA752D167269B94A4 /* Harness */,
 				5565C29447D6EF6047D8049D /* Voice */,
 			);
 			path = Benchmarks;
@@ -1947,17 +1941,19 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					45B7027EC0D9541705C06803 = {
-						DevelopmentTeam = ZR8V3P2QB6;
+						DevelopmentTeam = "none yet, run scripts/setup.sh";
 						ProvisioningStyle = Manual;
 					};
 					550D44BD79EB64FE8537B372 = {
-						DevelopmentTeam = ZR8V3P2QB6;
+						DevelopmentTeam = "none yet, run scripts/setup.sh";
+						ProvisioningStyle = Manual;
 					};
 					8502AAE5422305B3B8F23356 = {
-						DevelopmentTeam = ZR8V3P2QB6;
+						DevelopmentTeam = "none yet, run scripts/setup.sh";
+						ProvisioningStyle = Manual;
 					};
 					F2703FEF27705F52511B4590 = {
-						DevelopmentTeam = ZR8V3P2QB6;
+						DevelopmentTeam = "none yet, run scripts/setup.sh";
 						ProvisioningStyle = Manual;
 					};
 				};
@@ -2505,8 +2501,7 @@
 			baseConfigurationReference = 837546933FEFC01E4EEF9C27 /* Brand.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "$(inherited)";
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -2516,7 +2511,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = dev.macvoicecompanion.prototype;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(OKO_BUNDLE_ID)";
 				SDKROOT = macosx;
 				SWIFT_OBJC_BRIDGING_HEADER = "Sources/App-Bridging-Header.h";
 				SWIFT_STRICT_CONCURRENCY = complete;
@@ -2538,7 +2533,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = dev.macvoicecompanion.prototype.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(OKO_BUNDLE_ID).tests";
 				SDKROOT = macosx;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Oko.app/Contents/MacOS/Oko";
@@ -2547,6 +2542,7 @@
 		};
 		690A6DB24592F3F34993BB87 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 89FB1259B419665AC53873BF /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ARCHS = arm64;
@@ -2581,7 +2577,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = ZR8V3P2QB6;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -2622,8 +2617,7 @@
 			baseConfigurationReference = 837546933FEFC01E4EEF9C27 /* Brand.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "$(inherited)";
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -2633,7 +2627,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = dev.macvoicecompanion.prototype;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(OKO_BUNDLE_ID)";
 				SDKROOT = macosx;
 				SWIFT_OBJC_BRIDGING_HEADER = "Sources/App-Bridging-Header.h";
 				SWIFT_STRICT_CONCURRENCY = complete;
@@ -2643,15 +2637,14 @@
 		C2F175307673052758A2BB57 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "$(inherited)";
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "dev.macvoicecompanion.prototype.script-host";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(OKO_BUNDLE_ID).script-host";
 				SDKROOT = macosx;
 				SWIFT_STRICT_CONCURRENCY = complete;
 			};
@@ -2659,6 +2652,7 @@
 		};
 		D948D4CE989FD916D45CDE3D /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 89FB1259B419665AC53873BF /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ARCHS = arm64;
@@ -2693,7 +2687,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = ZR8V3P2QB6;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -2737,7 +2730,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = dev.macvoicecompanion.prototype.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(OKO_BUNDLE_ID).tests";
 				SDKROOT = macosx;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Oko.app/Contents/MacOS/Oko";
@@ -2747,15 +2740,14 @@
 		E80BB1970F12390E4BFE493F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "$(inherited)";
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "dev.macvoicecompanion.prototype.script-host";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(OKO_BUNDLE_ID).script-host";
 				SDKROOT = macosx;
 				SWIFT_STRICT_CONCURRENCY = complete;
 			};

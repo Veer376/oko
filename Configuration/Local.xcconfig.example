@@ -1,0 +1,13 @@
+// scripts/setup.sh writes this file for you. By hand: copy it to Local.xcconfig, beside this one.
+// Git ignores Local.xcconfig.
+
+// Your own name for the app, in reverse-domain form. Keep it once you have given Oko its
+// permissions: under a new name macOS asks for all of them again.
+OKO_BUNDLE_ID = com.example.oko
+
+// The team of your Apple Development certificate, ten characters. A free Apple account has one.
+DEVELOPMENT_TEAM = ABCDE12345
+
+// No Apple account: delete the team line and use this one. macOS then sees a new app after
+// every build and asks for the permissions again.
+// CODE_SIGN_IDENTITY = -
