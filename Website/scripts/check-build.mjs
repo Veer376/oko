@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { pages } from './shared-assets.mjs';
+import { installCommand, pages } from './shared-assets.mjs';
 
 const dist = resolve(import.meta.dirname, '../dist');
 const read = (file) => readFile(resolve(dist, file.replace(/^\//, '')), 'utf8');
@@ -40,22 +40,12 @@ await Promise.all([...fonts].map((font) => readFile(resolve(dist, font.slice(1))
 assert.match(await read('geist-license.txt'), /SIL OPEN FONT LICENSE/);
 console.log(`Verified ${pages.length} built pages, bundled assets and the font licence.`);
 
-const release = JSON.parse(await readFile(resolve(import.meta.dirname, '../releases/preview.json'), 'utf8'));
-assert.match(release.version, /^\d+\.\d+\.\d+$/);
-assert(Number.isInteger(release.build) && release.build > 0);
-assert(Number.isSafeInteger(release.bytes) && release.bytes > 0);
-assert.match(release.sha256, /^[a-f0-9]{64}$/);
-assert.equal(release.architecture, 'arm64');
-for (const link of [release.downloadURL, release.checksumURL]) {
-  const url = new URL(link);
-  assert.equal(url.origin, 'https://github.com');
-  assert(url.pathname.startsWith('/Veer376/oko-releases/releases/download/'));
-  assert.equal(url.search, '');
+// The page, the address and the script have to agree, or people paste a command that fails.
+const script = await read('install.sh');
+assert.equal(script, await readFile(resolve(import.meta.dirname, '../../scripts/install.sh'), 'utf8'));
+assert.match(script, /certificate leaf = H\\"[0-9a-f]{40}\\"/, 'install.sh names no release certificate');
+assert.equal(script.trimEnd().split('\n').at(-1), 'main', 'A download that breaks off must run nothing');
+for (const page of ['index.html', 'download/index.html']) {
+  assert((await read(page)).includes(`data-copy="${installCommand}"`), `No install command on ${page}`);
 }
-const download = await read('download/index.html');
-assert(download.includes(`href="${release.downloadURL}"`), 'Installer link differs from the release manifest');
-assert(download.includes(`href="${release.checksumURL}"`), 'Checksum link differs from the release manifest');
-assert(download.includes(release.sha256), 'Download page is missing the exact checksum');
-assert.match(download, /It does not update automatically/);
-assert.doesNotMatch(await read('index.html'), /Downloads aren’t available yet/);
-console.log(`Verified preview ${release.version} build ${release.build}, installer URL and SHA-256.`);
+console.log('Verified the install command and its script.');

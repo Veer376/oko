@@ -1,6 +1,6 @@
 # Oko website
 
-Vite builds the landing page, its simulated demos, and the the preview download page and three information pages from plain HTML, CSS and JavaScript. Run from the repository root with Node 24:
+Vite builds the landing page, its simulated demos, the install page and three information pages from plain HTML, CSS and JavaScript. Run from the repository root with Node 24:
 
 ```sh
 npm ci --prefix Website
@@ -51,4 +51,6 @@ The notch uses the native design's blur and tint profile, with a 40% black under
 
 At mobile widths (820 px and below), demos reserve space above their headings for the expanded notch. On touch devices, action buttons and footer links gain invisible 44 px tap areas; menu rows have a 44 px minimum height. Desktop demo spacing and button dimensions stay unchanged. The intro's visible Skip intro button uses the existing exit path and focuses the hero's primary action.
 
-The current test installer is described once in `releases/preview.json`. Vite renders its version, size, public GitHub Release URLs and checksum into the download page. The public `Veer376/oko-releases` repository contains installers and release notes only. DMGs are release assets, never committed into the website source. Replace the manifest only after publishing and checking the new asset. These previews have no in-app updater.
+## The install command
+
+`curl -fsSL https://withoko.com/install.sh | bash` stands in the hero, above the footer and on `/download/`. Its text is written once, in [shared-assets.mjs](scripts/shared-assets.mjs), and the script it runs is [scripts/install.sh](../scripts/install.sh), copied into the build. The script asks GitHub for the newest release itself, so a new release needs no change here. `npm run check` fails when a page, the address and the script no longer agree. How a release is made: [docs/BUILDING.md](../docs/BUILDING.md#publish-a-release).

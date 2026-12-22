@@ -36,6 +36,7 @@
         <a href="privacy/">Privacy</a>
         <a href="terms/">Terms</a>
         <a href="licenses/">Licences</a>
+        <a href="{{repository}}">GitHub</a>
         <a href="mailto:contact@withoko.com">Contact</a>
         <span>© 2026 {{app_name}}</span>
       </nav>
@@ -43,16 +44,25 @@
   </div>
   <p class="hint" id="hint" data-hidden>That’s {{app_name}}. Click it, or press <kbd>/</kbd></p>
   <button class="skip-intro" id="skip-intro" type="button">Skip intro</button>
+  <a class="source" href="{{repository}}"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 
   <main>
     <section class="hero" id="top">
       <h1>Your Mac, awake.</h1>
       <p class="hero__lede">{{app_name}} is a voice companion that lives in your Mac’s notch. Hold a shortcut and ask. It answers out loud, draws the answer when a picture is clearer, and points to the right place in the app you’re using.</p>
-      <div class="hero__go">
-        <a class="button" href="#waitlist">Join the waitlist</a>
-        <a class="link" href="#watch">Watch it work</a>
+      <div class="hero__install">
+        <p class="kicker">Paste this into Terminal</p>
+        <div class="command">
+          <code>{{install_command}}</code>
+          <button type="button" data-copy="{{install_command}}">Copy</button>
+        </div>
       </div>
-      <p class="fine">Apple silicon · macOS 15 or later</p>
+      <div class="hero__go">
+        <a class="link" href="#watch">Watch it work</a>
+        <a class="link" href="download/">How installing works</a>
+        <a class="link" href="{{repository}}">Read the code</a>
+      </div>
+      <p class="fine">Free and open source · Apple silicon · macOS 15 or later</p>
     </section>
 
     <section class="watch" id="watch" aria-labelledby="watch-heading">
@@ -238,8 +248,8 @@
       <p class="kicker">What leaves your Mac</p>
       <ol class="plain__lines">
         <li><strong>Voice runs on your Mac.</strong><span>Transcription and speech playback use models downloaded to your Mac.</span></li>
-        <li><strong>Requests go to OpenAI.</strong><span>Submitted text, window screenshots and attached files are sent through your ChatGPT account.</span></li>
-        <li><strong>No separate account.</strong><span>Sign in with your existing ChatGPT account.</span></li>
+        <li><strong>Your question goes to the model you chose.</strong><span>The words, a picture of your whole screen and attached files go to Anthropic or OpenAI, through your own key or account.</span></li>
+        <li><strong>Nothing comes to us.</strong><span>There is no {{app_name}} account and there are no usage statistics. <a href="{{repository}}">Read the code</a> and check.</span></li>
       </ol>
       <a class="link" href="privacy/">Read the privacy page</a>
     </section>
@@ -249,26 +259,36 @@
       <ul class="need__list">
         <li><strong>A Mac with Apple silicon</strong><span>With or without a notch.</span></li>
         <li><strong>macOS 15 or later</strong><span>Three permissions, asked one at a time.</span></li>
-        <li><strong>A ChatGPT account</strong><span>{{app_name}} uses yours. There is no {{app_name}} account.</span></li>
+        <li><strong>Something to think with</strong><span>A Claude API key, a ChatGPT account or an OpenAI API key. Yours, so you pay them, not us.</span></li>
       </ul>
     </section>
 
+    <section class="get" id="install" aria-labelledby="install-heading">
+      <p class="kicker">Get {{app_name}}</p>
+      <h2 id="install-heading">One line, and it’s awake.</h2>
+      <p>Open Terminal, paste this and press Return. Already have {{app_name}}? The same line updates it.</p>
+      <div class="command">
+        <code>{{install_command}}</code>
+        <button type="button" data-copy="{{install_command}}">Copy</button>
+      </div>
+      <p class="get__note"><a href="download/">What the line does</a>, or <a href="{{repository}}#build-it">build it yourself</a>.</p>
+    </section>
 
     <section class="get" id="waitlist" aria-labelledby="waitlist-heading">
       <p class="kicker">Stay in the loop</p>
-      <h2 id="waitlist-heading">A place on the list.</h2>
-      <p>Leave your email for beta invitations and launch updates.</p>
+      <h2 id="waitlist-heading">News, now and then.</h2>
+      <p>Leave your email for launch updates.</p>
       <form class="waitlist" id="waitlist-form" action="/api/waitlist" method="post">
         <label for="waitlist-email">Email address</label>
         <div class="waitlist__fields">
           <input id="waitlist-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required aria-describedby="waitlist-note">
-          <button class="button" type="submit" disabled>Join the waitlist</button>
+          <button class="button" type="submit" disabled>Send me news</button>
         </div>
         <div class="waitlist__trap" aria-hidden="true" inert>
           <label for="waitlist-website">Website</label>
           <input id="waitlist-website" name="website" type="text" tabindex="-1" autocomplete="off" maxlength="200">
         </div>
-        <p class="waitlist__note" id="waitlist-note">By joining, you agree to receive Oko beta and launch emails. <a href="privacy/#waitlist">How we use your email</a>.</p>
+        <p class="waitlist__note" id="waitlist-note">By joining, you agree to receive {{app_name}} launch emails. <a href="privacy/#waitlist">How we use your email</a>.</p>
         <p class="waitlist__status" id="waitlist-status" role="status" aria-live="polite" aria-atomic="true"></p>
       </form>
       <noscript><p>Please enable JavaScript to join, or email <a href="mailto:contact@withoko.com">contact@withoko.com</a>.</p></noscript>
@@ -280,6 +300,7 @@
     <a href="privacy/">Privacy</a>
     <a href="terms/">Terms</a>
     <a href="licenses/">Licences</a>
+    <a href="{{repository}}">GitHub</a>
     <a href="mailto:contact@withoko.com">Contact</a>
     <span>© 2026 {{app_name}}</span>
   </footer>
@@ -287,5 +308,6 @@
   <div class="end-space" id="end-space" aria-hidden="true"></div>
   <script type="module" src="site/site.js"></script>
   <script type="module" src="site/waitlist.js"></script>
+  <script type="module" src="site/install.js"></script>
 </body>
 </html>

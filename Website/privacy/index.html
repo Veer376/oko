@@ -13,21 +13,23 @@
 <body>
   <a class="legal__home" href="../" aria-label="{{app_name}}, home"><img src="../assets/brand/eyes-small.svg" alt=""></a>
   <main class="legal">
-    <p class="kicker">Website and app preview</p>
+    <p class="kicker">Website and app</p>
     <h1>Privacy</h1>
-    <p class="draft">A Mac preview is available for testing. This page describes the website and that preview.</p>
+    <p class="draft">This page describes the website and version 0.2 of the app. The app is open source, so you can check every line of it <a href="{{repository}}">on GitHub</a>.</p>
     <h2>This website</h2>
-    <p>The demos run in your browser. The site does not ask for an account, use your microphone or include analytics scripts. Vercel hosts the site. GitHub hosts the downloadable installer. Those services process requests needed to serve pages and downloads.</p>
-    <h2 id="waitlist">Waitlist</h2>
-    <p>If you join the waitlist, we store your email address and signup date in Supabase to send beta invitations and launch updates. Vercel processes the signup request. Joining does not create an app account or guarantee access.</p>
+    <p>The demos run in your browser. The site does not ask for an account, use your microphone or include analytics scripts. Vercel hosts the site. GitHub hosts the app the install command downloads. Those services process requests needed to serve pages and downloads.</p>
+    <h2 id="waitlist">News by email</h2>
+    <p>If you leave your email, we store your email address and signup date in Supabase to send launch updates. Vercel processes the signup request. Joining does not create an account.</p>
     <p>To limit automated submissions, we temporarily store a one-way identifier derived from your IP address. The identifier changes daily; the waitlist database does not store your raw IP address. Old submission-limit records are removed as new requests arrive.</p>
     <p>To leave the list or request deletion of your email, contact <a href="mailto:contact@withoko.com">contact@withoko.com</a>. Signup does not send an automatic email.</p>
     <h2>What stays on your Mac</h2>
     <p>{{app_name}} transcribes your voice and plays back spoken answers with models that run on your Mac.</p>
     <h2>What is sent, and to whom</h2>
-    <p>When you submit a request, the transcript or typed text, the current window screenshot, available focused-field context and attachments are sent to OpenAI using your ChatGPT account. Automatic window capture is on for voice requests, and there is no setting to turn it off.</p>
+    <p>Your question goes to Anthropic or OpenAI, whichever model you chose, through your own key or account. With it go the chat so far, what {{app_name}} remembers about you, and files you attach.</p>
+    <p><strong>With everything you ask by voice goes a picture of your whole screen</strong>, with every window you can see on it, the title of the window in front, the file or web address it shows, the text of the field you are in and the text you selected. No setting turns this off. A question you type takes no picture.</p>
+    <p>While it works, {{app_name}} also sends the model what it looks at: the output of its commands, and the files and pictures it opens.</p>
     <h2>Local records</h2>
-    <p>Conversations, account state, downloaded models and diagnostic records are stored on your Mac. This preview collects local diagnostics automatically; diagnostic records can include interaction text and tool results. These records are not automatically sent to us. Removing the app does not delete this local data.</p>
+    <p>Conversations with their pictures, what {{app_name}} remembers, your sign-in and keys, the voice models and a log are stored on your Mac, in the folder <code>.oko</code> in your home folder. The log keeps the text of requests and answers for up to 24 hours, and Settings has a button to delete it. None of this is sent to us. Removing the app does not delete that folder.</p>
     <h2>Model downloads</h2>
     <p>Voice setup downloads Parakeet and Phonon model files from Hugging Face. Your audio is not sent there for transcription or speech playback.</p>
     <h2>Permissions</h2>

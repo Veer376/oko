@@ -33,7 +33,8 @@ new ResizeObserver(fit).observe(body);
 function open(...parts) { body.replaceChildren(...parts.filter(Boolean)); shape('open'); fit(); }
 function rest() { asking = false; if (phase === 'page') shape('rest'); }
 
-document.addEventListener('waitlist:joined', () => {
+// Somebody left their email or took the install command with them.
+for (const good of ['waitlist:joined', 'install:copied']) document.addEventListener(good, () => {
   if (phase !== 'page') return;
   stopDemo();
   rest();
@@ -125,7 +126,7 @@ root.addEventListener('pointerleave', () => eyes.clearPointer());
 
 // --- ask where to go -----------------------------------------------------------
 const PLACES = [['Watch it work', '#watch'], ['Show me', '#show'], ['Guide me', '#guide'], ['Explain this', '#explain'], ['Write this', '#write'], ['Do this', '#do'], ['What leaves your Mac', '#privacy'],
-  ['What you need', '#requirements'], ['Join the waitlist', '#waitlist'], ['Contact', 'mailto:contact@withoko.com']];
+  ['What you need', '#requirements'], ['Install', '#install'], ['Read the code on GitHub', 'https://github.com/Veer376/oko'], ['News by email', '#waitlist'], ['Contact', 'mailto:contact@withoko.com']];
 
 function ask() {
   stopDemo();

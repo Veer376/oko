@@ -12,7 +12,7 @@ if (form) {
     pending = true;
     email.readOnly = true;
     button.disabled = true;
-    button.textContent = 'Joining…';
+    button.textContent = 'Saving…';
     form.setAttribute('aria-busy', 'true');
     status.textContent = '';
     status.dataset.state = '';
@@ -40,7 +40,7 @@ if (form) {
       pending = false;
       email.readOnly = false;
       button.disabled = false;
-      button.textContent = 'Join the waitlist';
+      button.textContent = 'Send me news';
       form.removeAttribute('aria-busy');
     }
   });
