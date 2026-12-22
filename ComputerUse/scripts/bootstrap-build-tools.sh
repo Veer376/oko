@@ -4,6 +4,8 @@ ROOT="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 export RUSTUP_HOME="$ROOT/tools/rustup"
 export CARGO_HOME="$ROOT/tools/cargo"
 export RUSTUP_TOOLCHAIN=1.99.1
+# Everything stays in this folder, so a Rust that is already on the Mac is no conflict.
+export RUSTUP_INIT_SKIP_PATH_CHECK=yes
 mkdir -p "$ROOT/tools"
 if [[ ! -x "$CARGO_HOME/bin/rustup" ]]; then
   installer="$ROOT/tools/rustup-init"

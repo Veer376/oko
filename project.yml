@@ -116,9 +116,10 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           set -euo pipefail
-          NODE_BIN="$(PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" command -v node || true)"
-          if [ -z "${NODE_BIN}" ]; then
-            echo "error: node not found in PATH for Design/present/canvas/bundle.mjs" >&2
+          # Xcode does not read shell profiles, so a Node.js from nvm or similar needs OKO_NODE.
+          NODE_BIN="${OKO_NODE:-$(PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" command -v node || true)}"
+          if [ ! -x "${NODE_BIN}" ]; then
+            echo "error: Node.js not found. Run scripts/setup.sh, or set OKO_NODE in Configuration/Local.xcconfig." >&2
             exit 1
           fi
           "${NODE_BIN}" "${SRCROOT}/Design/present/canvas/bundle.mjs"

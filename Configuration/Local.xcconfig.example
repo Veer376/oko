@@ -11,3 +11,6 @@ DEVELOPMENT_TEAM = ABCDE12345
 // No Apple account: delete the team line and use this one. macOS then sees a new app after
 // every build and asks for the permissions again.
 // CODE_SIGN_IDENTITY = -
+
+// Only if the build cannot find Node.js, for example with nvm: the output of `which node`.
+// OKO_NODE = /Users/you/.nvm/versions/node/v24.0.0/bin/node
