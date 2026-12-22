@@ -1,5 +1,7 @@
 # Screenshot quality: 80 against 60
 
+This is the record of 28 November 2026. The question goes on, with real screens, sizes and formats, in the [screenshot size benchmark](../../docs/oko-harness/benchmark/screenshot-size/README.md).
+
 **Question.** Oko sends every voice request with a picture of the window: a JPEG, 1280 pixels on its long side, at quality 80 (about 315 KB as sent on real screens). At quality 60 the same picture is about a quarter smaller. Does the model still read small text and point at the right place?
 
 **Why it matters.** On this Mac the wait before the model starts grew by 374 to 559 ms per megabyte sent ([REQUEST_PLAN.md](../../docs/oko-harness/REQUEST_PLAN.md)). A quarter off 315 KB is about 30 to 45 ms per request. That is the whole prize, so any loss in reading or pointing is not worth it.

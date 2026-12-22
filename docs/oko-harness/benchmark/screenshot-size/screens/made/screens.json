@@ -1,0 +1,4207 @@
+[
+ {
+  "name": "article",
+  "layout": "article",
+  "display": "air",
+  "app": "Safari",
+  "title": "The river that would not stay put",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "Who wrote this article?",
+    "accept": [
+     "Lena Moreau"
+    ],
+    "box": [
+     255,
+     202.5,
+     72.83,
+     16.19
+    ],
+    "font": 12
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "What's the photo number in the caption under the big picture?",
+    "accept": [
+     "3Y5HH"
+    ],
+    "box": [
+     221,
+     502.59,
+     683,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "How many comments does “Which the did began of” have?",
+    "accept": [
+     "65"
+    ],
+    "box": [
+     1022,
+     413.59,
+     136.3,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the Subscribe button.",
+    "box": [
+     1143.83,
+     98.5,
+     84.17,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the bookmark icon next to the author's name.",
+    "box": [
+     548.16,
+     200.59,
+     20,
+     20
+    ],
+    "beside": [
+     [
+      520.16,
+      200.59,
+      20,
+      20
+     ],
+     [
+      576.16,
+      200.59,
+      20,
+      20
+     ],
+     [
+      604.16,
+      200.59,
+      20,
+      20
+     ],
+     [
+      632.16,
+      200.59,
+      20,
+      20
+     ]
+    ]
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the History menu.",
+    "box": [
+     214.64,
+     1.22,
+     61.45,
+     23.55
+    ],
+    "beside": [
+     [
+      87.05,
+      1.22,
+      39.06,
+      23.55
+     ],
+     [
+      126.11,
+      1.22,
+      41.36,
+      23.55
+     ],
+     [
+      167.47,
+      1.22,
+      47.17,
+      23.55
+     ],
+     [
+      276.09,
+      1.22,
+      85.33,
+      23.55
+     ],
+     [
+      361.42,
+      1.22,
+      66.41,
+      23.55
+     ],
+     [
+      427.83,
+      1.22,
+      46,
+      23.55
+     ],
+     [
+      904.33,
+      2.5,
+      27,
+      21
+     ],
+     [
+      931.33,
+      2.5,
+      27,
+      21
+     ],
+     [
+      958.33,
+      2.5,
+      27,
+      21
+     ],
+     [
+      985.33,
+      2.5,
+      27,
+      21
+     ],
+     [
+      1012.33,
+      0.5,
+      57.48,
+      25
+     ],
+     [
+      1069.81,
+      2.5,
+      27,
+      21
+     ],
+     [
+      1096.81,
+      2.5,
+      27,
+      21
+     ],
+     [
+      1123.81,
+      2.5,
+      27,
+      21
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "editor",
+  "layout": "editor",
+  "display": "air",
+  "app": "Xcode",
+  "title": "BeaconSender.swift",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "What is retryLimit set to?",
+    "accept": [
+     "69"
+    ],
+    "box": [
+     439,
+     215.16,
+     216.78,
+     16.19
+    ],
+    "font": 12
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "What is timeoutMs set to?",
+    "accept": [
+     "4620",
+     "4,620"
+    ],
+    "box": [
+     439,
+     232.66,
+     224.02,
+     16.19
+    ],
+    "font": 12
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "What's the build string in the gaveUp error? Read it exactly.",
+    "accept": [
+     "23cea3f2"
+    ],
+    "box": [
+     439,
+     530.16,
+     469.61,
+     16.19
+    ],
+    "font": 12
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the scheme menu that says iPhone 18.",
+    "box": [
+     724.53,
+     54.5,
+     176.69,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the play button that runs the app.",
+    "box": [
+     344.34,
+     57.5,
+     20,
+     20
+    ],
+    "beside": []
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the line with the catch.",
+    "box": [
+     401,
+     442,
+     864,
+     17.5
+    ],
+    "beside": [
+     [
+      401,
+      127,
+      864,
+      17.5
+     ],
+     [
+      401,
+      144.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      162,
+      864,
+      17.5
+     ],
+     [
+      401,
+      179.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      197,
+      864,
+      17.5
+     ],
+     [
+      401,
+      214.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      232,
+      864,
+      17.5
+     ],
+     [
+      401,
+      249.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      267,
+      864,
+      17.5
+     ],
+     [
+      401,
+      284.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      302,
+      864,
+      17.5
+     ],
+     [
+      401,
+      319.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      337,
+      864,
+      17.5
+     ],
+     [
+      401,
+      354.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      372,
+      864,
+      17.5
+     ],
+     [
+      401,
+      389.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      407,
+      864,
+      17.5
+     ],
+     [
+      401,
+      424.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      459.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      477,
+      864,
+      17.5
+     ],
+     [
+      401,
+      494.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      512,
+      864,
+      17.5
+     ],
+     [
+      401,
+      529.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      547,
+      864,
+      17.5
+     ],
+     [
+      401,
+      564.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      582,
+      864,
+      17.5
+     ],
+     [
+      401,
+      599.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      617,
+      864,
+      17.5
+     ],
+     [
+      401,
+      634.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      652,
+      864,
+      17.5
+     ],
+     [
+      401,
+      669.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      687,
+      864,
+      17.5
+     ],
+     [
+      401,
+      704.5,
+      864,
+      17.5
+     ],
+     [
+      401,
+      722,
+      864,
+      17.5
+     ],
+     [
+      401,
+      739.5,
+      864,
+      17.5
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "spreadsheet",
+  "layout": "spreadsheet",
+  "display": "air",
+  "app": "Numbers",
+  "title": "accounts",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "What's the amount on INV-1613?",
+    "accept": [
+     "2,146.39"
+    ],
+    "box": [
+     667.5,
+     516,
+     104,
+     20.5
+    ],
+    "font": 11
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "How much tax is on INV-5232?",
+    "accept": [
+     "583.53"
+    ],
+    "box": [
+     829.5,
+     229,
+     88,
+     20.5
+    ],
+    "font": 11
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "What sum does the bar at the bottom of the window show?",
+    "accept": [
+     "70,587.98"
+    ],
+    "box": [
+     268.73,
+     733.58,
+     79.97,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the Suppliers sheet tab.",
+    "box": [
+     366.45,
+     94,
+     78.89,
+     25
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the filter icon in the toolbar.",
+    "box": [
+     1174,
+     52.5,
+     22,
+     22
+    ],
+    "beside": [
+     [
+      958,
+      52.5,
+      22,
+      22
+     ],
+     [
+      982,
+      52.5,
+      22,
+      22
+     ],
+     [
+      1006,
+      52.5,
+      22,
+      22
+     ],
+     [
+      1030,
+      52.5,
+      22,
+      22
+     ],
+     [
+      1054,
+      52.5,
+      22,
+      22
+     ],
+     [
+      1078,
+      52.5,
+      22,
+      22
+     ],
+     [
+      1102,
+      52.5,
+      22,
+      22
+     ],
+     [
+      1126,
+      52.5,
+      22,
+      22
+     ],
+     [
+      1150,
+      52.5,
+      22,
+      22
+     ],
+     [
+      1198,
+      52.5,
+      22,
+      22
+     ]
+    ]
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the amount for INV-4908.",
+    "box": [
+     667.5,
+     618.5,
+     104,
+     20.5
+    ],
+    "beside": [
+     [
+      667.5,
+      167.5,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      188,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      208.5,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      229,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      249.5,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      270,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      290.5,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      311,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      331.5,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      352,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      372.5,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      393,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      413.5,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      434,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      454.5,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      475,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      495.5,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      516,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      536.5,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      557,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      577.5,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      598,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      639,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      659.5,
+      104,
+      20.5
+     ],
+     [
+      667.5,
+      680,
+      104,
+      20.5
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "mail",
+  "layout": "mail",
+  "display": "air",
+  "app": "Mail",
+  "title": "Inbox",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "What time did the email “Parking permit renewal” arrive?",
+    "accept": [
+     "08:39",
+     "8:39",
+     "8:39"
+    ],
+    "box": [
+     661.25,
+     381.34,
+     28.75,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "What's the reference number in the open email?",
+    "accept": [
+     "VLQ-38750"
+    ],
+    "box": [
+     816.95,
+     262.58,
+     71.2,
+     16
+    ],
+    "font": 13
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "How many emails are in the Receipts mailbox?",
+    "accept": [
+     "142"
+    ],
+    "box": [
+     354.88,
+     388.91,
+     20.13,
+     14.17
+    ],
+    "font": 10.5
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the School mailbox in the sidebar.",
+    "box": [
+     203,
+     432,
+     180,
+     24
+    ],
+    "beside": [
+     [
+      203,
+      312,
+      180,
+      24
+     ],
+     [
+      203,
+      336,
+      180,
+      24
+     ],
+     [
+      203,
+      360,
+      180,
+      24
+     ],
+     [
+      203,
+      384,
+      180,
+      24
+     ],
+     [
+      203,
+      408,
+      180,
+      24
+     ]
+    ]
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the forward button in the toolbar.",
+    "box": [
+     823,
+     53,
+     22,
+     22
+    ],
+    "beside": [
+     [
+      727,
+      53,
+      22,
+      22
+     ],
+     [
+      751,
+      53,
+      22,
+      22
+     ],
+     [
+      775,
+      53,
+      22,
+      22
+     ],
+     [
+      799,
+      53,
+      22,
+      22
+     ],
+     [
+      847,
+      53,
+      22,
+      22
+     ],
+     [
+      871,
+      53,
+      22,
+      22
+     ]
+    ]
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the email from Lars Marchetti.",
+    "box": [
+     397,
+     544,
+     305,
+     57
+    ],
+    "beside": [
+     [
+      397,
+      88,
+      305,
+      57
+     ],
+     [
+      397,
+      145,
+      305,
+      57
+     ],
+     [
+      397,
+      202,
+      305,
+      57
+     ],
+     [
+      397,
+      259,
+      305,
+      57
+     ],
+     [
+      397,
+      316,
+      305,
+      57
+     ],
+     [
+      397,
+      373,
+      305,
+      57
+     ],
+     [
+      397,
+      430,
+      305,
+      57
+     ],
+     [
+      397,
+      487,
+      305,
+      57
+     ],
+     [
+      397,
+      601,
+      305,
+      57
+     ],
+     [
+      397,
+      658,
+      305,
+      57
+     ],
+     [
+      397,
+      715,
+      305,
+      57
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "chat",
+  "layout": "chat",
+  "display": "air",
+  "app": "Messages",
+  "title": "Harbour Works",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "What's the tracking code in the chat?",
+    "accept": [
+     "6CYX-4885"
+    ],
+    "box": [
+     669.02,
+     234.16,
+     77.47,
+     16
+    ],
+    "font": 13
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "Which room did we move to?",
+    "accept": [
+     "4.42"
+    ],
+    "box": [
+     624.47,
+     554.59,
+     27.13,
+     16
+    ],
+    "font": 13
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "What time was the message with the photo sent?",
+    "accept": [
+     "13:50",
+     "13:50",
+     "1:50"
+    ],
+    "box": [
+     588.91,
+     330.28,
+     28.75,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the Join call button.",
+    "box": [
+     1100.7,
+     56.5,
+     91.3,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the paperclip in the message box.",
+    "box": [
+     617,
+     712,
+     20,
+     20
+    ],
+    "beside": [
+     [
+      479,
+      712,
+      20,
+      20
+     ],
+     [
+      502,
+      712,
+      20,
+      20
+     ],
+     [
+      525,
+      712,
+      20,
+      20
+     ],
+     [
+      548,
+      712,
+      20,
+      20
+     ],
+     [
+      571,
+      712,
+      20,
+      20
+     ],
+     [
+      594,
+      712,
+      20,
+      20
+     ],
+     [
+      640,
+      712,
+      20,
+      20
+     ],
+     [
+      663,
+      712,
+      20,
+      20
+     ],
+     [
+      686,
+      712,
+      20,
+      20
+     ]
+    ]
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the random channel.",
+    "box": [
+     254,
+     368.5,
+     190,
+     23
+    ],
+    "beside": [
+     [
+      254,
+      115.5,
+      190,
+      23
+     ],
+     [
+      254,
+      138.5,
+      190,
+      23
+     ],
+     [
+      254,
+      161.5,
+      190,
+      23
+     ],
+     [
+      254,
+      184.5,
+      190,
+      23
+     ],
+     [
+      254,
+      207.5,
+      190,
+      23
+     ],
+     [
+      254,
+      230.5,
+      190,
+      23
+     ],
+     [
+      254,
+      253.5,
+      190,
+      23
+     ],
+     [
+      254,
+      276.5,
+      190,
+      23
+     ],
+     [
+      254,
+      299.5,
+      190,
+      23
+     ],
+     [
+      254,
+      322.5,
+      190,
+      23
+     ],
+     [
+      254,
+      345.5,
+      190,
+      23
+     ],
+     [
+      254,
+      391.5,
+      190,
+      23
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "calendar",
+  "layout": "calendar",
+  "display": "air",
+  "app": "Calendar",
+  "title": "December 2026",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "Which room is the Book club in?",
+    "accept": [
+     "1.37"
+    ],
+    "box": [
+     489,
+     294.19,
+     90.39,
+     12.14
+    ],
+    "font": 9
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "What time does Team review start?",
+    "accept": [
+     "11:45",
+     "11:45",
+     "11:45"
+    ],
+    "box": [
+     601.39,
+     332.19,
+     90.39,
+     12.14
+    ],
+    "font": 9
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "Whose birthday is listed under Coming up?",
+    "accept": [
+     "Amara Halvorsen"
+    ],
+    "box": [
+     219,
+     441.5,
+     184,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the Today button.",
+    "box": [
+     1142.2,
+     52.5,
+     59.8,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the arrow that goes to the next week.",
+    "box": [
+     1208,
+     54.5,
+     22,
+     22
+    ],
+    "beside": [
+     [
+      1114.2,
+      54.5,
+      22,
+      22
+     ]
+    ]
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at Train to Hull in the calendar.",
+    "box": [
+     703.89,
+     290,
+     107.39,
+     34
+    ],
+    "beside": [
+     [
+      479,
+      153,
+      107.39,
+      72
+     ],
+     [
+      479,
+      278,
+      107.39,
+      72
+     ],
+     [
+      479,
+      378,
+      107.39,
+      47
+     ],
+     [
+      591.39,
+      128,
+      107.39,
+      47
+     ],
+     [
+      591.39,
+      203,
+      107.39,
+      34
+     ],
+     [
+      591.39,
+      316,
+      107.39,
+      72
+     ],
+     [
+      703.89,
+      128,
+      107.39,
+      34
+     ],
+     [
+      703.89,
+      453,
+      107.39,
+      47
+     ],
+     [
+      816.3,
+      153,
+      107.39,
+      34
+     ],
+     [
+      816.3,
+      240,
+      107.39,
+      47
+     ],
+     [
+      816.3,
+      316,
+      107.39,
+      47
+     ],
+     [
+      928.69,
+      153,
+      107.39,
+      47
+     ],
+     [
+      928.69,
+      253,
+      107.39,
+      72
+     ],
+     [
+      928.69,
+      453,
+      107.39,
+      72
+     ],
+     [
+      1041.09,
+      153,
+      107.39,
+      47
+     ],
+     [
+      1041.09,
+      253,
+      107.39,
+      47
+     ],
+     [
+      1041.09,
+      428,
+      107.39,
+      47
+     ],
+     [
+      1153.59,
+      128,
+      107.39,
+      72
+     ],
+     [
+      1153.59,
+      228,
+      107.39,
+      47
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "settings",
+  "layout": "settings",
+  "display": "air",
+  "app": "System Settings",
+  "title": "Wi-Fi",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "How fast is the Wi-Fi connection, in Mbps?",
+    "accept": [
+     "657"
+    ],
+    "box": [
+     1033.16,
+     178.75,
+     180.84,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "What's my IP address here?",
+    "accept": [
+     "192.168.30.145"
+    ],
+    "box": [
+     1134.16,
+     220.75,
+     79.84,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "What's the router's address, exactly?",
+    "accept": [
+     "e0:c7:ee:8b:67:5e"
+    ],
+    "box": [
+     1124.78,
+     262.75,
+     89.22,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at Printers in the sidebar.",
+    "box": [
+     197,
+     634,
+     210,
+     29
+    ],
+    "beside": [
+     [
+      197,
+      170,
+      210,
+      29
+     ],
+     [
+      197,
+      199,
+      210,
+      29
+     ],
+     [
+      197,
+      228,
+      210,
+      29
+     ],
+     [
+      197,
+      257,
+      210,
+      29
+     ],
+     [
+      197,
+      286,
+      210,
+      29
+     ],
+     [
+      197,
+      315,
+      210,
+      29
+     ],
+     [
+      197,
+      344,
+      210,
+      29
+     ],
+     [
+      197,
+      373,
+      210,
+      29
+     ],
+     [
+      197,
+      402,
+      210,
+      29
+     ],
+     [
+      197,
+      431,
+      210,
+      29
+     ],
+     [
+      197,
+      460,
+      210,
+      29
+     ],
+     [
+      197,
+      489,
+      210,
+      29
+     ],
+     [
+      197,
+      518,
+      210,
+      29
+     ],
+     [
+      197,
+      547,
+      210,
+      29
+     ],
+     [
+      197,
+      576,
+      210,
+      29
+     ],
+     [
+      197,
+      605,
+      210,
+      29
+     ]
+    ]
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the question mark button at the bottom.",
+    "box": [
+     1208,
+     676.19,
+     21,
+     21
+    ],
+    "beside": []
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the Window menu.",
+    "box": [
+     282.77,
+     1.22,
+     66.41,
+     23.55
+    ],
+    "beside": [
+     [
+      155.17,
+      1.22,
+      39.06,
+      23.55
+     ],
+     [
+      194.23,
+      1.22,
+      41.36,
+      23.55
+     ],
+     [
+      235.59,
+      1.22,
+      47.17,
+      23.55
+     ],
+     [
+      349.17,
+      1.22,
+      46,
+      23.55
+     ],
+     [
+      903.09,
+      2.5,
+      27,
+      21
+     ],
+     [
+      930.09,
+      2.5,
+      27,
+      21
+     ],
+     [
+      957.09,
+      2.5,
+      27,
+      21
+     ],
+     [
+      984.09,
+      2.5,
+      27,
+      21
+     ],
+     [
+      1011.09,
+      0.5,
+      58.72,
+      25
+     ],
+     [
+      1069.81,
+      2.5,
+      27,
+      21
+     ],
+     [
+      1096.81,
+      2.5,
+      27,
+      21
+     ],
+     [
+      1123.81,
+      2.5,
+      27,
+      21
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "finder",
+  "layout": "finder",
+  "display": "air",
+  "app": "Finder",
+  "title": "Documents",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "How big is interview.jpg?",
+    "accept": [
+     "406.7 KB"
+    ],
+    "box": [
+     860,
+     492.08,
+     86,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "What time was harbour-plan.txt last changed?",
+    "accept": [
+     "09:17",
+     "9:17"
+    ],
+    "box": [
+     684,
+     400.08,
+     176,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "How much space is left on the disk?",
+    "accept": [
+     "26.11"
+    ],
+    "box": [
+     745.86,
+     731.25,
+     134.28,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at Downloads in the sidebar.",
+    "box": [
+     182,
+     250.5,
+     174,
+     27
+    ],
+    "beside": [
+     [
+      182,
+      115.5,
+      174,
+      27
+     ],
+     [
+      182,
+      142.5,
+      174,
+      27
+     ],
+     [
+      182,
+      169.5,
+      174,
+      27
+     ],
+     [
+      182,
+      196.5,
+      174,
+      27
+     ],
+     [
+      182,
+      223.5,
+      174,
+      27
+     ],
+     [
+      182,
+      277.5,
+      174,
+      27
+     ],
+     [
+      182,
+      304.5,
+      174,
+      27
+     ],
+     [
+      182,
+      331.5,
+      174,
+      27
+     ]
+    ]
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the button that shows files as columns.",
+    "box": [
+     938,
+     56,
+     22,
+     20
+    ],
+    "beside": [
+     [
+      890,
+      56,
+      22,
+      20
+     ],
+     [
+      914,
+      56,
+      22,
+      20
+     ],
+     [
+      962,
+      56,
+      22,
+      20
+     ]
+    ]
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at press-kit.mov.",
+    "box": [
+     374,
+     442,
+     878,
+     23
+    ],
+    "beside": [
+     [
+      374,
+      120,
+      878,
+      23
+     ],
+     [
+      374,
+      143,
+      878,
+      23
+     ],
+     [
+      374,
+      166,
+      878,
+      23
+     ],
+     [
+      374,
+      189,
+      878,
+      23
+     ],
+     [
+      374,
+      212,
+      878,
+      23
+     ],
+     [
+      374,
+      235,
+      878,
+      23
+     ],
+     [
+      374,
+      258,
+      878,
+      23
+     ],
+     [
+      374,
+      281,
+      878,
+      23
+     ],
+     [
+      374,
+      304,
+      878,
+      23
+     ],
+     [
+      374,
+      327,
+      878,
+      23
+     ],
+     [
+      374,
+      350,
+      878,
+      23
+     ],
+     [
+      374,
+      373,
+      878,
+      23
+     ],
+     [
+      374,
+      396,
+      878,
+      23
+     ],
+     [
+      374,
+      419,
+      878,
+      23
+     ],
+     [
+      374,
+      465,
+      878,
+      23
+     ],
+     [
+      374,
+      488,
+      878,
+      23
+     ],
+     [
+      374,
+      511,
+      878,
+      23
+     ],
+     [
+      374,
+      534,
+      878,
+      23
+     ],
+     [
+      374,
+      557,
+      878,
+      23
+     ],
+     [
+      374,
+      580,
+      878,
+      23
+     ],
+     [
+      374,
+      603,
+      878,
+      23
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "terminal",
+  "layout": "terminal",
+  "display": "air",
+  "app": "Terminal",
+  "title": "zsh",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "Which port is the server listening on?",
+    "accept": [
+     "9828"
+    ],
+    "box": [
+     215,
+     536,
+     225.17,
+     13
+    ],
+    "font": 11
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "What's the sha256 digest of the pushed image? Read it exactly.",
+    "accept": [
+     "9034ff78dd2e"
+    ],
+    "box": [
+     215,
+     489.5,
+     291.41,
+     13
+    ],
+    "font": 11
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "How many milliseconds did testCancelTwice take?",
+    "accept": [
+     "750"
+    ],
+    "box": [
+     215,
+     396.5,
+     225.19,
+     13
+    ],
+    "font": 11
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the logs tab.",
+    "box": [
+     389,
+     95,
+     170,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the plus that opens a new tab.",
+    "box": [
+     1240,
+     98,
+     20,
+     20
+    ],
+    "beside": []
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the result of testLongName.",
+    "box": [
+     215,
+     427.5,
+     625.8,
+     15.5
+    ],
+    "beside": [
+     [
+      215,
+      133,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      148.5,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      164,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      179.5,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      195,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      210.5,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      226,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      241.5,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      257,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      272.5,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      288,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      303.5,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      319,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      334.5,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      350,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      365.5,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      381,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      396.5,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      412,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      443,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      458.5,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      474,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      489.5,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      505,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      520.5,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      536,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      551.5,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      567,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      582.5,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      598,
+      625.8,
+      15.5
+     ],
+     [
+      215,
+      613.5,
+      625.8,
+      15.5
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "map",
+  "layout": "map",
+  "display": "air",
+  "app": "Maps",
+  "title": "Station Square to Canal Walk",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "Which gate does the tram leave from?",
+    "accept": [
+     "RMS"
+    ],
+    "box": [
+     213,
+     286.88,
+     189.39,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "On the last walk, how high does the route climb?",
+    "accept": [
+     "397"
+    ],
+    "box": [
+     213,
+     380.25,
+     117.06,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "How many minutes does it take on foot, according to the row of icons at the top left?",
+    "accept": [
+     "16"
+    ],
+    "box": [
+     384.66,
+     177,
+     58.53,
+     26
+    ],
+    "font": 12
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the button that starts the route.",
+    "box": [
+     183,
+     460.44,
+     266,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the compass on the map.",
+    "box": [
+     1224,
+     106,
+     24,
+     24
+    ],
+    "beside": [
+     [
+      1224,
+      136,
+      24,
+      24
+     ],
+     [
+      1224,
+      166,
+      24,
+      24
+     ]
+    ]
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the hospital on the map.",
+    "box": [
+     668,
+     494,
+     22,
+     22
+    ],
+    "beside": [
+     [
+      548,
+      270,
+      22,
+      22
+     ],
+     [
+      784,
+      214,
+      22,
+      22
+     ],
+     [
+      1052,
+      342,
+      22,
+      22
+     ],
+     [
+      910,
+      422,
+      22,
+      22
+     ],
+     [
+      1130,
+      562,
+      22,
+      22
+     ],
+     [
+      842,
+      640,
+      22,
+      22
+     ],
+     [
+      582,
+      658,
+      22,
+      22
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "video",
+  "layout": "video",
+  "display": "air",
+  "app": "Safari",
+  "title": "Sailing round the cape in winter",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "At what time is the video now? Read the clock in the player.",
+    "accept": [
+     "18:25"
+    ],
+    "box": [
+     347,
+     470.58,
+     72.34,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "How many views does the video have?",
+    "accept": [
+     "715,536",
+     "715536"
+    ],
+    "box": [
+     235,
+     590.94,
+     658,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "In the list on the right, how long is “The moved could the the”?",
+    "accept": [
+     "27:54"
+    ],
+    "box": [
+     1011.52,
+     313.86,
+     33.48,
+     12.14
+    ],
+    "font": 9
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the Follow button.",
+    "box": [
+     345.88,
+     542.94,
+     63.14,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the icon that makes the video fill the screen.",
+    "box": [
+     873,
+     468,
+     20,
+     20
+    ],
+    "beside": [
+     [
+      795,
+      468,
+      20,
+      20
+     ],
+     [
+      821,
+      468,
+      20,
+      20
+     ],
+     [
+      847,
+      468,
+      20,
+      20
+     ]
+    ]
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the arrow that skips forward in the player.",
+    "box": [
+     291,
+     467,
+     22,
+     22
+    ],
+    "beside": [
+     [
+      235,
+      467,
+      22,
+      22
+     ],
+     [
+      263,
+      467,
+      22,
+      22
+     ],
+     [
+      319,
+      467,
+      22,
+      22
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "shop",
+  "layout": "shop",
+  "display": "air",
+  "app": "Safari",
+  "title": "Tannery Home",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "What does the tea kettle cost?",
+    "accept": [
+     "433.68"
+    ],
+    "box": [
+     1184.67,
+     569.83,
+     48.33,
+     16.19
+    ],
+    "font": 12
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "How many reviews does the side table have?",
+    "accept": [
+     "790"
+    ],
+    "box": [
+     1054.25,
+     367.19,
+     86.64,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "What's the item code of the coat rack? Read it exactly.",
+    "accept": [
+     "NFZAYQ"
+    ],
+    "box": [
+     823.5,
+     599.52,
+     188.75,
+     12.14
+    ],
+    "font": 9
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the Under €50 filter.",
+    "box": [
+     496.56,
+     158,
+     86.56,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the number on the shopping cart.",
+    "box": [
+     1222,
+     100.5,
+     16,
+     16
+    ],
+    "beside": []
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the heart on the desk lamp.",
+    "box": [
+     541.75,
+     213,
+     22,
+     22
+    ],
+    "beside": [
+     [
+      762.5,
+      213,
+      22,
+      22
+     ],
+     [
+      983.25,
+      213,
+      22,
+      22
+     ],
+     [
+      1204,
+      213,
+      22,
+      22
+     ],
+     [
+      541.75,
+      431.83,
+      22,
+      22
+     ],
+     [
+      762.5,
+      431.83,
+      22,
+      22
+     ],
+     [
+      983.25,
+      431.83,
+      22,
+      22
+     ],
+     [
+      1204,
+      431.83,
+      22,
+      22
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "dashboard",
+  "layout": "dashboard",
+  "display": "air",
+  "app": "Chrome",
+  "title": "Overview",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "What's the error rate for Turin?",
+    "accept": [
+     "0.581%"
+    ],
+    "box": [
+     811.41,
+     675.73,
+     133,
+     22.5
+    ],
+    "font": 11
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "Which version runs in Delhi?",
+    "accept": [
+     "v9.29.1",
+     "9.29.1"
+    ],
+    "box": [
+     944.41,
+     630.73,
+     131.05,
+     22.5
+    ],
+    "font": 11
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "What does the small label above the line chart say the peak was?",
+    "accept": [
+     "940"
+    ],
+    "box": [
+     819.3,
+     239.69,
+     105.38,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the button that exports the data.",
+    "box": [
+     1161.09,
+     100,
+     81.91,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the refresh icon at the top.",
+    "box": [
+     1105.09,
+     103,
+     20,
+     20
+    ],
+    "beside": [
+     [
+      1049.09,
+      103,
+      20,
+      20
+     ],
+     [
+      1077.09,
+      103,
+      20,
+      20
+     ],
+     [
+      1133.09,
+      103,
+      20,
+      20
+     ]
+    ]
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the three dots at the end of the row for Lisbon.",
+    "box": [
+     1214,
+     474.81,
+     20,
+     18
+    ],
+    "beside": [
+     [
+      1214,
+      497.31,
+      20,
+      18
+     ],
+     [
+      1214,
+      519.81,
+      20,
+      18
+     ],
+     [
+      1214,
+      542.31,
+      20,
+      18
+     ],
+     [
+      1214,
+      564.81,
+      20,
+      18
+     ],
+     [
+      1214,
+      587.31,
+      20,
+      18
+     ],
+     [
+      1214,
+      609.81,
+      20,
+      18
+     ],
+     [
+      1214,
+      632.31,
+      20,
+      18
+     ],
+     [
+      1214,
+      654.81,
+      20,
+      18
+     ],
+     [
+      1214,
+      677.56,
+      20,
+      18
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "pdf",
+  "layout": "pdf",
+  "display": "air",
+  "app": "Preview",
+  "title": "Supply agreement.pdf",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "What's the contract number at the top of the page? Read it exactly.",
+    "accept": [
+     "GBB-45154-N4"
+    ],
+    "box": [
+     983.41,
+     135,
+     77.59,
+     10
+    ],
+    "font": 9.5
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "According to 8.2, within how many days must notice be given?",
+    "accept": [
+     "50"
+    ],
+    "box": [
+     537.61,
+     496.44,
+     359.48,
+     12
+    ],
+    "font": 11
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "What amount is in the small footnote at the bottom of the page?",
+    "accept": [
+     "990.85"
+    ],
+    "box": [
+     517,
+     719,
+     544,
+     18
+    ],
+    "font": 9
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the page 4 thumbnail in the sidebar.",
+    "box": [
+     207,
+     501.64,
+     78,
+     100
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the highlighter in the toolbar.",
+    "box": [
+     1022,
+     58.5,
+     20,
+     20
+    ],
+    "beside": [
+     [
+      996,
+      58.5,
+      20,
+      20
+     ],
+     [
+      1048,
+      58.5,
+      20,
+      20
+     ],
+     [
+      1074,
+      58.5,
+      20,
+      20
+     ],
+     [
+      1100,
+      58.5,
+      20,
+      20
+     ]
+    ]
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at clause 8.2 on the page.",
+    "box": [
+     517,
+     495.44,
+     544,
+     15.94
+    ],
+    "beside": [
+     [
+      517,
+      407.69,
+      544,
+      15.94
+     ],
+     [
+      517,
+      429.63,
+      544,
+      15.94
+     ],
+     [
+      517,
+      451.56,
+      544,
+      15.94
+     ],
+     [
+      517,
+      473.5,
+      544,
+      15.94
+     ],
+     [
+      517,
+      517.38,
+      544,
+      15.94
+     ],
+     [
+      517,
+      539.31,
+      544,
+      15.94
+     ],
+     [
+      517,
+      561.25,
+      544,
+      15.94
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "slides",
+  "layout": "slides",
+  "display": "air",
+  "app": "Keynote",
+  "title": "Regions, autumn",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "What value does the chart show for Valley?",
+    "accept": [
+     "23"
+    ],
+    "box": [
+     635.86,
+     483.83,
+     14.77,
+     16.19
+    ],
+    "font": 12
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "In the speaker notes, who takes the questions?",
+    "accept": [
+     "Lars Achterberg"
+    ],
+    "box": [
+     372,
+     643.5,
+     645,
+     36
+    ],
+    "font": 12
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "What does the small source line under the chart give as the sheet number?",
+    "accept": [
+     "9.33"
+    ],
+    "box": [
+     391,
+     559.86,
+     607,
+     21.14
+    ],
+    "font": 9
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the Play button in the toolbar.",
+    "box": [
+     702.31,
+     51.5,
+     67.56,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the underline button on the right.",
+    "box": [
+     1115,
+     162.55,
+     22,
+     22
+    ],
+    "beside": [
+     [
+      1065,
+      162.55,
+      22,
+      22
+     ],
+     [
+      1090,
+      162.55,
+      22,
+      22
+     ],
+     [
+      1140,
+      162.55,
+      22,
+      22
+     ],
+     [
+      1165,
+      162.55,
+      22,
+      22
+     ],
+     [
+      1190,
+      162.55,
+      22,
+      22
+     ],
+     [
+      1215,
+      162.55,
+      22,
+      22
+     ],
+     [
+      1065,
+      187.55,
+      22,
+      22
+     ]
+    ]
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at slide 5 in the list on the left.",
+    "box": [
+     211,
+     390,
+     112,
+     63
+    ],
+    "beside": [
+     [
+      211,
+      106,
+      112,
+      63
+     ],
+     [
+      211,
+      177,
+      112,
+      63
+     ],
+     [
+      211,
+      248,
+      112,
+      63
+     ],
+     [
+      211,
+      319,
+      112,
+      63
+     ],
+     [
+      211,
+      461,
+      112,
+      63
+     ],
+     [
+      211,
+      532,
+      112,
+      63
+     ],
+     [
+      211,
+      603,
+      112,
+      63
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "music",
+  "layout": "music",
+  "display": "air",
+  "app": "Music",
+  "title": "Songs",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "How long is Slow Lanterns?",
+    "accept": [
+     "4:12"
+    ],
+    "box": [
+     1194,
+     554.08,
+     52,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "How many times was Salt Engines played?",
+    "accept": [
+     "803"
+    ],
+    "box": [
+     1032,
+     526.08,
+     62,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "How much time is left in the song that's playing?",
+    "accept": [
+     "2:57"
+    ],
+    "box": [
+     948.73,
+     58.42,
+     24.77,
+     12.14
+    ],
+    "font": 9
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the Shuffle button above the song list.",
+    "box": [
+     614.28,
+     196.44,
+     84.47,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the repeat icon in the player at the top.",
+    "box": [
+     547.5,
+     54.5,
+     20,
+     20
+    ],
+    "beside": [
+     [
+      443.5,
+      54.5,
+      20,
+      20
+     ],
+     [
+      469.5,
+      54.5,
+      20,
+      20
+     ],
+     [
+      495.5,
+      54.5,
+      20,
+      20
+     ],
+     [
+      521.5,
+      54.5,
+      20,
+      20
+     ]
+    ]
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the heart next to Paper Maps.",
+    "box": [
+     1171,
+     356.5,
+     20,
+     18
+    ],
+    "beside": [
+     [
+      1171,
+      244.5,
+      20,
+      18
+     ],
+     [
+      1171,
+      272.5,
+      20,
+      18
+     ],
+     [
+      1171,
+      300.5,
+      20,
+      18
+     ],
+     [
+      1171,
+      328.5,
+      20,
+      18
+     ],
+     [
+      1171,
+      384.5,
+      20,
+      18
+     ],
+     [
+      1171,
+      412.5,
+      20,
+      18
+     ],
+     [
+      1171,
+      440.5,
+      20,
+      18
+     ],
+     [
+      1171,
+      468.5,
+      20,
+      18
+     ],
+     [
+      1171,
+      496.5,
+      20,
+      18
+     ],
+     [
+      1171,
+      524.5,
+      20,
+      18
+     ],
+     [
+      1171,
+      552.5,
+      20,
+      18
+     ],
+     [
+      1171,
+      580.5,
+      20,
+      18
+     ],
+     [
+      1171,
+      608.5,
+      20,
+      18
+     ],
+     [
+      1171,
+      636.5,
+      20,
+      18
+     ],
+     [
+      1171,
+      664.5,
+      20,
+      18
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "form",
+  "layout": "form",
+  "display": "air",
+  "app": "Safari",
+  "title": "Parking permits",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "What's the reference number at the top right? Read it exactly.",
+    "accept": [
+     "4D279294"
+    ],
+    "box": [
+     1119.8,
+     102.25,
+     103.2,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "What's written in the number plate field?",
+    "accept": [
+     "BR6 365"
+    ],
+    "box": [
+     483,
+     347.03,
+     237.33,
+     28
+    ],
+    "font": 12
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "How many minutes are left before the form times out?",
+    "accept": [
+     "23"
+    ],
+    "box": [
+     239,
+     339,
+     206,
+     27
+    ],
+    "font": 10
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the Save and continue button.",
+    "box": [
+     546.75,
+     591.06,
+     131.98,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the question mark next to Permit zone.",
+    "box": [
+     1047.11,
+     330.78,
+     16,
+     16
+    ],
+    "beside": []
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the round button in front of Van.",
+    "box": [
+     595,
+     410.63,
+     14,
+     14
+    ],
+    "beside": [
+     [
+      483,
+      410.63,
+      14,
+      14
+     ],
+     [
+      707,
+      410.63,
+      14,
+      14
+     ],
+     [
+      819,
+      410.63,
+      14,
+      14
+     ],
+     [
+      931,
+      410.63,
+      14,
+      14
+     ],
+     [
+      1043,
+      410.63,
+      14,
+      14
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "design",
+  "layout": "design",
+  "display": "air",
+  "app": "Freeform",
+  "title": "Table booking",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "What's the X position of the selected layer?",
+    "accept": [
+     "786"
+    ],
+    "box": [
+     1093,
+     145.08,
+     20.98,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "What's the fill colour code? Read it exactly.",
+    "accept": [
+     "8F93E9"
+    ],
+    "box": [
+     1096,
+     262.13,
+     39.75,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "At what zoom is the drawing shown?",
+    "accept": [
+     "121"
+    ],
+    "box": [
+     1160.36,
+     60.08,
+     31.23,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the Prototype tab on the right.",
+    "box": [
+     1126.63,
+     107.58,
+     63.48,
+     20.84
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the pen in the toolbar.",
+    "box": [
+     333,
+     56.5,
+     22,
+     22
+    ],
+    "beside": [
+     [
+      249,
+      56.5,
+      22,
+      22
+     ],
+     [
+      277,
+      56.5,
+      22,
+      22
+     ],
+     [
+      305,
+      56.5,
+      22,
+      22
+     ],
+     [
+      361,
+      56.5,
+      22,
+      22
+     ],
+     [
+      389,
+      56.5,
+      22,
+      22
+     ],
+     [
+      417,
+      56.5,
+      22,
+      22
+     ]
+    ]
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the eye icon of the Rating layer.",
+    "box": [
+     328,
+     333.5,
+     18,
+     18
+    ],
+    "beside": [
+     [
+      328,
+      218.5,
+      18,
+      18
+     ],
+     [
+      328,
+      241.5,
+      18,
+      18
+     ],
+     [
+      328,
+      264.5,
+      18,
+      18
+     ],
+     [
+      328,
+      287.5,
+      18,
+      18
+     ],
+     [
+      328,
+      310.5,
+      18,
+      18
+     ],
+     [
+      328,
+      356.5,
+      18,
+      18
+     ],
+     [
+      328,
+      379.5,
+      18,
+      18
+     ],
+     [
+      328,
+      402.5,
+      18,
+      18
+     ],
+     [
+      328,
+      425.5,
+      18,
+      18
+     ],
+     [
+      328,
+      448.5,
+      18,
+      18
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "tabs",
+  "layout": "tabs",
+  "display": "air",
+  "app": "Chrome",
+  "title": "Northline departures",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "Which platform does the train to Morpeth leave from?",
+    "accept": [
+     "10B"
+    ],
+    "box": [
+     744,
+     280.59,
+     110,
+     16.19
+    ],
+    "font": 12
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "How many minutes late is the train to Kendal?",
+    "accept": [
+     "20"
+    ],
+    "box": [
+     854,
+     380.27,
+     58.23,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "What's the board number in the small line at the bottom of the page? Read it exactly.",
+    "accept": [
+     "39KR8"
+    ],
+    "box": [
+     230,
+     720.86,
+     1007,
+     12.14
+    ],
+    "font": 9
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the Arrivals button.",
+    "box": [
+     1110.05,
+     165.84,
+     68.52,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the star in the address bar.",
+    "box": [
+     1146,
+     89,
+     20,
+     20
+    ],
+    "beside": [
+     [
+      1092,
+      89,
+      20,
+      20
+     ],
+     [
+      1119,
+      89,
+      20,
+      20
+     ]
+    ]
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the Bills tab.",
+    "box": [
+     720.45,
+     50,
+     71.08,
+     30
+    ],
+    "beside": [
+     [
+      276,
+      50,
+      71.06,
+      30
+     ],
+     [
+      350.06,
+      50,
+      71.08,
+      30
+     ],
+     [
+      424.14,
+      50,
+      71.08,
+      30
+     ],
+     [
+      498.22,
+      50,
+      71.08,
+      30
+     ],
+     [
+      572.3,
+      50,
+      71.08,
+      30
+     ],
+     [
+      646.38,
+      50,
+      71.08,
+      30
+     ],
+     [
+      794.53,
+      50,
+      71.08,
+      30
+     ],
+     [
+      868.61,
+      50,
+      71.08,
+      30
+     ],
+     [
+      942.69,
+      50,
+      71.08,
+      30
+     ],
+     [
+      1016.77,
+      50,
+      71.08,
+      30
+     ],
+     [
+      1090.84,
+      50,
+      71.08,
+      30
+     ],
+     [
+      1164.92,
+      50,
+      71.08,
+      30
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "crowded",
+  "layout": "crowded",
+  "display": "air",
+  "app": "Reminders",
+  "title": "Errands",
+  "points": [
+   1280,
+   832
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "r1",
+    "kind": "read",
+    "ask": "When is “Book library books” due?",
+    "accept": [
+     "11:47",
+     "11:47"
+    ],
+    "box": [
+     343,
+     308.34,
+     105.16,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "r2",
+    "kind": "read",
+    "ask": "In the notifications, how much did the depot refund?",
+    "accept": [
+     "806.68"
+    ],
+    "box": [
+     994,
+     137.67,
+     188.42,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "r3",
+    "kind": "read",
+    "ask": "Which song is the small player at the bottom right playing?",
+    "accept": [
+     "Glass Harbour"
+    ],
+    "box": [
+     1075,
+     710.83,
+     96,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "Point at the Add task button.",
+    "box": [
+     319,
+     633,
+     93.64,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "Point at the pause icon in the small player at the bottom right.",
+    "box": [
+     1209,
+     715,
+     20,
+     20
+    ],
+    "beside": [
+     [
+      1180,
+      715,
+      20,
+      20
+     ],
+     [
+      1238,
+      715,
+      20,
+      20
+     ]
+    ]
+   },
+   {
+    "id": "p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "Point at the round checkbox of “Collect the sweep”.",
+    "box": [
+     319,
+     558.5,
+     15,
+     15
+    ],
+    "beside": [
+     [
+      319,
+      262.5,
+      15,
+      15
+     ],
+     [
+      319,
+      299.5,
+      15,
+      15
+     ],
+     [
+      319,
+      336.5,
+      15,
+      15
+     ],
+     [
+      319,
+      373.5,
+      15,
+      15
+     ],
+     [
+      319,
+      410.5,
+      15,
+      15
+     ],
+     [
+      319,
+      447.5,
+      15,
+      15
+     ],
+     [
+      319,
+      484.5,
+      15,
+      15
+     ],
+     [
+      319,
+      521.5,
+      15,
+      15
+     ],
+     [
+      319,
+      595.5,
+      15,
+      15
+     ]
+    ]
+   }
+  ]
+ }
+]

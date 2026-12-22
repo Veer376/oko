@@ -1,0 +1,1714 @@
+[
+ {
+  "name": "5k-1",
+  "layout": "large",
+  "display": "5k",
+  "app": "Mail",
+  "title": "Inbox",
+  "points": [
+   2560,
+   1440
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "w0-r1",
+    "kind": "read",
+    "ask": "In the Mail window: what time did the email “Can we move Thursday?” arrive?",
+    "accept": [
+     "10:24",
+     "10:24",
+     "10:24"
+    ],
+    "box": [
+     665.25,
+     443.34,
+     28.75,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "w0-p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "In the Mail window: point at the Receipts mailbox in the sidebar.",
+    "box": [
+     207,
+     389,
+     180,
+     24
+    ],
+    "beside": [
+     [
+      207,
+      317,
+      180,
+      24
+     ],
+     [
+      207,
+      341,
+      180,
+      24
+     ],
+     [
+      207,
+      365,
+      180,
+      24
+     ],
+     [
+      207,
+      413,
+      180,
+      24
+     ],
+     [
+      207,
+      437,
+      180,
+      24
+     ]
+    ]
+   },
+   {
+    "id": "w0-p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "In the Mail window: point at the forward button in the toolbar.",
+    "box": [
+     827,
+     58,
+     22,
+     22
+    ],
+    "beside": [
+     [
+      731,
+      58,
+      22,
+      22
+     ],
+     [
+      755,
+      58,
+      22,
+      22
+     ],
+     [
+      779,
+      58,
+      22,
+      22
+     ],
+     [
+      803,
+      58,
+      22,
+      22
+     ],
+     [
+      851,
+      58,
+      22,
+      22
+     ],
+     [
+      875,
+      58,
+      22,
+      22
+     ]
+    ]
+   },
+   {
+    "id": "w1-r2",
+    "kind": "read",
+    "ask": "In the Numbers window: how much tax is on INV-2492?",
+    "accept": [
+     "504.98"
+    ],
+    "box": [
+     2016.5,
+     357,
+     88,
+     20.5
+    ],
+    "font": 11
+   },
+   {
+    "id": "w1-r3",
+    "kind": "read",
+    "ask": "In the Numbers window: what sum does the bar at the bottom of the window show?",
+    "accept": [
+     "67,220.66"
+    ],
+    "box": [
+     1455.73,
+     1334.58,
+     80.42,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "w1-p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "In the Numbers window: point at the amount for INV-7625.",
+    "box": [
+     1854.5,
+     562,
+     104,
+     20.5
+    ],
+    "beside": [
+     [
+      1854.5,
+      172.5,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      193,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      213.5,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      234,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      254.5,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      275,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      295.5,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      316,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      336.5,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      357,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      377.5,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      398,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      418.5,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      439,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      459.5,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      480,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      500.5,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      521,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      541.5,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      582.5,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      603,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      623.5,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      644,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      664.5,
+      104,
+      20.5
+     ],
+     [
+      1854.5,
+      685,
+      104,
+      20.5
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "5k-2",
+  "layout": "large",
+  "display": "5k",
+  "app": "Xcode",
+  "title": "QueueSender.swift",
+  "points": [
+   2560,
+   1440
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "w0-r1",
+    "kind": "read",
+    "ask": "In the Xcode window: what is retryLimit set to?",
+    "accept": [
+     "25"
+    ],
+    "box": [
+     453,
+     216.16,
+     216.78,
+     16.19
+    ],
+    "font": 12
+   },
+   {
+    "id": "w0-p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "In the Xcode window: point at the scheme menu that says iPhone 18.",
+    "box": [
+     783.64,
+     55.5,
+     169.83,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "w0-p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "In the Xcode window: point at the play button that runs the app.",
+    "box": [
+     371.83,
+     58.5,
+     20,
+     20
+    ],
+    "beside": []
+   },
+   {
+    "id": "w1-r2",
+    "kind": "read",
+    "ask": "In the Terminal window: what's the sha256 digest of the pushed image? Read it exactly.",
+    "accept": [
+     "64328e435e1f"
+    ],
+    "box": [
+     1386,
+     491.5,
+     291.41,
+     13
+    ],
+    "font": 11
+   },
+   {
+    "id": "w1-r3",
+    "kind": "read",
+    "ask": "In the Terminal window: how many milliseconds did testOrder take?",
+    "accept": [
+     "765"
+    ],
+    "box": [
+     1386,
+     383,
+     225.19,
+     13
+    ],
+    "font": 11
+   },
+   {
+    "id": "w1-p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "In the Terminal window: point at the result of testReopen.",
+    "box": [
+     1386,
+     414,
+     684.59,
+     15.5
+    ],
+    "beside": [
+     [
+      1386,
+      135,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      150.5,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      166,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      181.5,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      197,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      212.5,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      228,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      243.5,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      259,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      274.5,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      290,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      305.5,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      321,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      336.5,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      352,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      367.5,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      383,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      398.5,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      429.5,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      445,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      460.5,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      476,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      491.5,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      507,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      522.5,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      538,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      553.5,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      569,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      584.5,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      600,
+      684.59,
+      15.5
+     ],
+     [
+      1386,
+      615.5,
+      684.59,
+      15.5
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "5k-3",
+  "layout": "large",
+  "display": "5k",
+  "app": "Safari",
+  "title": "The river that would not stay put",
+  "points": [
+   2560,
+   1440
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "w0-r1",
+    "kind": "read",
+    "ask": "In the Safari window: who wrote this article?",
+    "accept": [
+     "Priya Marchetti"
+    ],
+    "box": [
+     261,
+     206.5,
+     85.27,
+     16.19
+    ],
+    "font": 12
+   },
+   {
+    "id": "w0-p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "In the Safari window: point at the Subscribe button.",
+    "box": [
+     1235.83,
+     102.5,
+     84.17,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "w0-p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "In the Safari window: point at the bookmark icon next to the author's name.",
+    "box": [
+     570.06,
+     204.59,
+     20,
+     20
+    ],
+    "beside": [
+     [
+      542.06,
+      204.59,
+      20,
+      20
+     ],
+     [
+      598.06,
+      204.59,
+      20,
+      20
+     ],
+     [
+      626.06,
+      204.59,
+      20,
+      20
+     ],
+     [
+      654.06,
+      204.59,
+      20,
+      20
+     ]
+    ]
+   },
+   {
+    "id": "w1-r2",
+    "kind": "read",
+    "ask": "In the Calendar window: what time does Swim start?",
+    "accept": [
+     "09:30",
+     "9:30",
+     "9:30"
+    ],
+    "box": [
+     1793.3,
+     222.19,
+     103.3,
+     12.14
+    ],
+    "font": 9
+   },
+   {
+    "id": "w1-r3",
+    "kind": "read",
+    "ask": "In the Calendar window: whose birthday is listed under Coming up?",
+    "accept": [
+     "Mara Ferreira"
+    ],
+    "box": [
+     1398,
+     444.5,
+     184,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "w1-p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "In the Calendar window: point at Tasting in the calendar.",
+    "box": [
+     1908.59,
+     256,
+     120.3,
+     72
+    ],
+    "beside": [
+     [
+      1658,
+      131,
+      120.3,
+      72
+     ],
+     [
+      1658,
+      331,
+      120.3,
+      47
+     ],
+     [
+      1658,
+      431,
+      120.3,
+      34
+     ],
+     [
+      1783.3,
+      131,
+      120.3,
+      47
+     ],
+     [
+      1783.3,
+      206,
+      120.3,
+      47
+     ],
+     [
+      1783.3,
+      331,
+      120.3,
+      34
+     ],
+     [
+      1908.59,
+      131,
+      120.3,
+      47
+     ],
+     [
+      1908.59,
+      356,
+      120.3,
+      47
+     ],
+     [
+      2033.89,
+      131,
+      120.3,
+      72
+     ],
+     [
+      2033.89,
+      281,
+      120.3,
+      47
+     ],
+     [
+      2033.89,
+      406,
+      120.3,
+      72
+     ],
+     [
+      2159.09,
+      156,
+      120.3,
+      72
+     ],
+     [
+      2159.09,
+      256,
+      120.3,
+      47
+     ],
+     [
+      2159.09,
+      331,
+      120.3,
+      34
+     ],
+     [
+      2284.39,
+      156,
+      120.3,
+      47
+     ],
+     [
+      2284.39,
+      281,
+      120.3,
+      47
+     ],
+     [
+      2284.39,
+      381,
+      120.3,
+      72
+     ],
+     [
+      2409.69,
+      156,
+      120.3,
+      72
+     ],
+     [
+      2409.69,
+      306,
+      120.3,
+      72
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "5k-4",
+  "layout": "large",
+  "display": "5k",
+  "app": "Finder",
+  "title": "Documents",
+  "points": [
+   2560,
+   1440
+  ],
+  "scale": 2,
+  "questions": [
+   {
+    "id": "w0-r1",
+    "kind": "read",
+    "ask": "In the Finder window: how big is price-list.pdf?",
+    "accept": [
+     "154.2 MB"
+    ],
+    "box": [
+     885,
+     358.08,
+     86,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "w0-p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "In the Finder window: point at Downloads in the sidebar.",
+    "box": [
+     207,
+     254.5,
+     174,
+     27
+    ],
+    "beside": [
+     [
+      207,
+      119.5,
+      174,
+      27
+     ],
+     [
+      207,
+      146.5,
+      174,
+      27
+     ],
+     [
+      207,
+      173.5,
+      174,
+      27
+     ],
+     [
+      207,
+      200.5,
+      174,
+      27
+     ],
+     [
+      207,
+      227.5,
+      174,
+      27
+     ],
+     [
+      207,
+      281.5,
+      174,
+      27
+     ],
+     [
+      207,
+      308.5,
+      174,
+      27
+     ],
+     [
+      207,
+      335.5,
+      174,
+      27
+     ]
+    ]
+   },
+   {
+    "id": "w0-p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "In the Finder window: point at the button that shows files as columns.",
+    "box": [
+     1032,
+     60,
+     22,
+     20
+    ],
+    "beside": [
+     [
+      984,
+      60,
+      22,
+      20
+     ],
+     [
+      1008,
+      60,
+      22,
+      20
+     ],
+     [
+      1056,
+      60,
+      22,
+      20
+     ]
+    ]
+   },
+   {
+    "id": "w1-r2",
+    "kind": "read",
+    "ask": "In the Chrome window: which version runs in Tampa?",
+    "accept": [
+     "v4.16.9",
+     "4.16.9"
+    ],
+    "box": [
+     2194.97,
+     615.23,
+     143.83,
+     22.5
+    ],
+    "font": 11
+   },
+   {
+    "id": "w1-r3",
+    "kind": "read",
+    "ask": "In the Chrome window: what does the small label above the line chart say the peak was?",
+    "accept": [
+     "829"
+    ],
+    "box": [
+     2067.2,
+     246.69,
+     106.47,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "w1-p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "In the Chrome window: point at the three dots at the end of the row for Turin.",
+    "box": [
+     2490,
+     684.56,
+     20,
+     18
+    ],
+    "beside": [
+     [
+      2490,
+      481.81,
+      20,
+      18
+     ],
+     [
+      2490,
+      504.31,
+      20,
+      18
+     ],
+     [
+      2490,
+      526.81,
+      20,
+      18
+     ],
+     [
+      2490,
+      549.31,
+      20,
+      18
+     ],
+     [
+      2490,
+      571.81,
+      20,
+      18
+     ],
+     [
+      2490,
+      594.31,
+      20,
+      18
+     ],
+     [
+      2490,
+      616.81,
+      20,
+      18
+     ],
+     [
+      2490,
+      639.31,
+      20,
+      18
+     ],
+     [
+      2490,
+      661.81,
+      20,
+      18
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "wide-1",
+  "layout": "large",
+  "display": "wide",
+  "app": "Messages",
+  "title": "Harbour Works",
+  "points": [
+   3440,
+   1440
+  ],
+  "scale": 1,
+  "questions": [
+   {
+    "id": "w0-r1",
+    "kind": "read",
+    "ask": "In the Messages window: what's the tracking code in the chat?",
+    "accept": [
+     "BA4A-4764"
+    ],
+    "box": [
+     672.02,
+     234.16,
+     76.7,
+     16
+    ],
+    "font": 13
+   },
+   {
+    "id": "w0-p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "In the Messages window: point at the Join call button.",
+    "box": [
+     1626.7,
+     56.5,
+     91.3,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "w0-p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "In the Messages window: point at the paperclip in the message box.",
+    "box": [
+     620,
+     1312,
+     20,
+     20
+    ],
+    "beside": [
+     [
+      482,
+      1312,
+      20,
+      20
+     ],
+     [
+      505,
+      1312,
+      20,
+      20
+     ],
+     [
+      528,
+      1312,
+      20,
+      20
+     ],
+     [
+      551,
+      1312,
+      20,
+      20
+     ],
+     [
+      574,
+      1312,
+      20,
+      20
+     ],
+     [
+      597,
+      1312,
+      20,
+      20
+     ],
+     [
+      643,
+      1312,
+      20,
+      20
+     ],
+     [
+      666,
+      1312,
+      20,
+      20
+     ],
+     [
+      689,
+      1312,
+      20,
+      20
+     ]
+    ]
+   },
+   {
+    "id": "w1-r2",
+    "kind": "read",
+    "ask": "In the Preview window: according to 7.3, within how many days must notice be given?",
+    "accept": [
+     "57"
+    ],
+    "box": [
+     2431.73,
+     452.56,
+     358.25,
+     12
+    ],
+    "font": 11
+   },
+   {
+    "id": "w1-r3",
+    "kind": "read",
+    "ask": "In the Preview window: what amount is in the small footnote at the bottom of the page?",
+    "accept": [
+     "699.05"
+    ],
+    "box": [
+     2412.5,
+     1309,
+     544,
+     18
+    ],
+    "font": 9
+   },
+   {
+    "id": "w1-p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "In the Preview window: point at clause 7.3 on the page.",
+    "box": [
+     2412.5,
+     451.56,
+     544,
+     15.94
+    ],
+    "beside": [
+     [
+      2412.5,
+      407.69,
+      544,
+      15.94
+     ],
+     [
+      2412.5,
+      429.63,
+      544,
+      15.94
+     ],
+     [
+      2412.5,
+      473.5,
+      544,
+      15.94
+     ],
+     [
+      2412.5,
+      495.44,
+      544,
+      15.94
+     ],
+     [
+      2412.5,
+      517.38,
+      544,
+      15.94
+     ],
+     [
+      2412.5,
+      539.31,
+      544,
+      15.94
+     ],
+     [
+      2412.5,
+      561.25,
+      544,
+      15.94
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "wide-2",
+  "layout": "large",
+  "display": "wide",
+  "app": "Safari",
+  "title": "Tannery Home",
+  "points": [
+   3440,
+   1440
+  ],
+  "scale": 1,
+  "questions": [
+   {
+    "id": "w0-r1",
+    "kind": "read",
+    "ask": "In the Safari window: what does the tea kettle cost?",
+    "accept": [
+     "386.28"
+    ],
+    "box": [
+     1713.78,
+     570.83,
+     48.22,
+     16.19
+    ],
+    "font": 12
+   },
+   {
+    "id": "w0-p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "In the Safari window: point at the Under €50 filter.",
+    "box": [
+     517.56,
+     159,
+     86.56,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "w0-p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "In the Safari window: point at the number on the shopping cart.",
+    "box": [
+     1751,
+     101.5,
+     16,
+     16
+    ],
+    "beside": []
+   },
+   {
+    "id": "w1-r2",
+    "kind": "read",
+    "ask": "In the System Settings window: how many cycles has the battery had?",
+    "accept": [
+     "464"
+    ],
+    "box": [
+     3350.75,
+     220.75,
+     19.25,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "w1-r3",
+    "kind": "read",
+    "ask": "In the System Settings window: what's the battery serial, exactly?",
+    "accept": [
+     "F53H846LPP"
+    ],
+    "box": [
+     3305.8,
+     262.75,
+     64.2,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "w1-r1",
+    "kind": "read",
+    "ask": "In the System Settings window: what percentage of its original capacity does the battery have?",
+    "accept": [
+     "95"
+    ],
+    "box": [
+     3190.72,
+     178.75,
+     179.28,
+     13.5
+    ],
+    "font": 10
+   }
+  ]
+ },
+ {
+  "name": "wide-3",
+  "layout": "large",
+  "display": "wide",
+  "app": "Freeform",
+  "title": "Table booking",
+  "points": [
+   3440,
+   1440
+  ],
+  "scale": 1,
+  "questions": [
+   {
+    "id": "w0-r1",
+    "kind": "read",
+    "ask": "In the Freeform window: what's the X position of the selected layer?",
+    "accept": [
+     "962"
+    ],
+    "box": [
+     1620,
+     146.08,
+     20.98,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "w0-p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "In the Freeform window: point at the Prototype tab on the right.",
+    "box": [
+     1653.63,
+     108.58,
+     63.48,
+     20.84
+    ],
+    "beside": []
+   },
+   {
+    "id": "w0-p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "In the Freeform window: point at the pen in the toolbar.",
+    "box": [
+     356,
+     57.5,
+     22,
+     22
+    ],
+    "beside": [
+     [
+      272,
+      57.5,
+      22,
+      22
+     ],
+     [
+      300,
+      57.5,
+      22,
+      22
+     ],
+     [
+      328,
+      57.5,
+      22,
+      22
+     ],
+     [
+      384,
+      57.5,
+      22,
+      22
+     ],
+     [
+      412,
+      57.5,
+      22,
+      22
+     ],
+     [
+      440,
+      57.5,
+      22,
+      22
+     ]
+    ]
+   },
+   {
+    "id": "w1-r2",
+    "kind": "read",
+    "ask": "In the Chrome window: how many minutes late is the train to Malton?",
+    "accept": [
+     "24"
+    ],
+    "box": [
+     2472,
+     418.27,
+     58.22,
+     14.84
+    ],
+    "font": 11
+   },
+   {
+    "id": "w1-r3",
+    "kind": "read",
+    "ask": "In the Chrome window: what's the board number in the small line at the bottom of the page? Read it exactly.",
+    "accept": [
+     "X6K8C"
+    ],
+    "box": [
+     1848,
+     1330.86,
+     1537,
+     12.14
+    ],
+    "font": 9
+   },
+   {
+    "id": "w1-p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "In the Chrome window: point at the Bills tab.",
+    "box": [
+     2583.09,
+     55,
+     111.84,
+     30
+    ],
+    "beside": [
+     [
+      1894,
+      55,
+      111.84,
+      30
+     ],
+     [
+      2008.84,
+      55,
+      111.86,
+      30
+     ],
+     [
+      2123.7,
+      55,
+      111.84,
+      30
+     ],
+     [
+      2238.55,
+      55,
+      111.86,
+      30
+     ],
+     [
+      2353.41,
+      55,
+      111.84,
+      30
+     ],
+     [
+      2468.25,
+      55,
+      111.84,
+      30
+     ],
+     [
+      2697.94,
+      55,
+      111.84,
+      30
+     ],
+     [
+      2812.78,
+      55,
+      111.84,
+      30
+     ],
+     [
+      2927.63,
+      55,
+      111.84,
+      30
+     ],
+     [
+      3042.47,
+      55,
+      111.84,
+      30
+     ],
+     [
+      3157.31,
+      55,
+      111.84,
+      30
+     ],
+     [
+      3272.16,
+      55,
+      111.84,
+      30
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "wide-4",
+  "layout": "large",
+  "display": "wide",
+  "app": "Maps",
+  "title": "Foundry Lane to Harbour Lane",
+  "points": [
+   3440,
+   1440
+  ],
+  "scale": 1,
+  "questions": [
+   {
+    "id": "w0-r1",
+    "kind": "read",
+    "ask": "In the Maps window: which gate does the tram leave from?",
+    "accept": [
+     "T6P"
+    ],
+    "box": [
+     242,
+     287.88,
+     173.25,
+     13.5
+    ],
+    "font": 10
+   },
+   {
+    "id": "w0-p1",
+    "kind": "point",
+    "size": "normal",
+    "ask": "In the Maps window: point at the button that starts the route.",
+    "box": [
+     212,
+     461.44,
+     266,
+     26
+    ],
+    "beside": []
+   },
+   {
+    "id": "w0-p2",
+    "kind": "point",
+    "size": "small",
+    "ask": "In the Maps window: point at the compass on the map.",
+    "box": [
+     1758,
+     107,
+     24,
+     24
+    ],
+    "beside": [
+     [
+      1758,
+      137,
+      24,
+      24
+     ],
+     [
+      1758,
+      167,
+      24,
+      24
+     ]
+    ]
+   },
+   {
+    "id": "w1-r2",
+    "kind": "read",
+    "ask": "In the Safari window: what's written in the number plate field?",
+    "accept": [
+     "M6T 546"
+    ],
+    "box": [
+     2098,
+     355.03,
+     417.66,
+     28
+    ],
+    "font": 12
+   },
+   {
+    "id": "w1-r3",
+    "kind": "read",
+    "ask": "In the Safari window: how many minutes are left before the form times out?",
+    "accept": [
+     "48"
+    ],
+    "box": [
+     1854,
+     347,
+     206,
+     27
+    ],
+    "font": 10
+   },
+   {
+    "id": "w1-p3",
+    "kind": "point",
+    "size": "dense",
+    "ask": "In the Safari window: point at the round button in front of Trailer.",
+    "box": [
+     2434,
+     418.63,
+     14,
+     14
+    ],
+    "beside": [
+     [
+      2098,
+      418.63,
+      14,
+      14
+     ],
+     [
+      2210,
+      418.63,
+      14,
+      14
+     ],
+     [
+      2322,
+      418.63,
+      14,
+      14
+     ],
+     [
+      2546,
+      418.63,
+      14,
+      14
+     ],
+     [
+      2658,
+      418.63,
+      14,
+      14
+     ]
+    ]
+   }
+  ]
+ }
+]

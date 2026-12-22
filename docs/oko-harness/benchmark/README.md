@@ -4,6 +4,8 @@
 
 Oko moved from Codex to its own harness. This benchmark runs one fixed set of tasks through each version of it. Every speed or cost claim about the harness is then measured on the same tasks, on the same day, and can be traced to the change that caused it. It is also how step 8 of the [harness plan](../../HARNESS_PLAN.md#8-compare-and-switch) compares the two runtimes, so its results decide whether the harness becomes Oko's default.
 
+A second benchmark lives beside this one: [screenshot size](screenshot-size/README.md) measures how small the picture of the screen can be before the model reads or points worse, and when an old one should leave the chat.
+
 ## History
 
 What was measured before this benchmark, oldest first:

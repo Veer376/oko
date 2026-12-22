@@ -1,0 +1,368 @@
+[
+  {
+    "app" : "Numbers",
+    "display" : "air",
+    "layout" : "ledger",
+    "name" : "ledger-11",
+    "points" : [
+      1280,
+      832
+    ],
+    "questions" : [
+      {
+        "accept" : [
+          "3,630.20"
+        ],
+        "ask" : "What is the amount on invoice INV-6644?",
+        "id" : "read-amount",
+        "kind" : "read"
+      },
+      {
+        "accept" : [
+          "INV-7342",
+          "7342"
+        ],
+        "ask" : "Which invoice is overdue?",
+        "id" : "read-overdue",
+        "kind" : "read"
+      },
+      {
+        "ask" : "Point at the amount for INV-3862.",
+        "beside" : [
+
+        ],
+        "box" : [
+          818,
+          332,
+          78.3984375,
+          29
+        ],
+        "id" : "point-amount",
+        "kind" : "point",
+        "size" : "drawn"
+      }
+    ],
+    "scale" : 2,
+    "title" : "Invoices — Q4 2026"
+  },
+  {
+    "app" : "Numbers",
+    "display" : "air",
+    "layout" : "ledger",
+    "name" : "ledger-12",
+    "points" : [
+      1280,
+      832
+    ],
+    "questions" : [
+      {
+        "accept" : [
+          "8,983.17"
+        ],
+        "ask" : "What is the amount on invoice INV-1557?",
+        "id" : "read-amount",
+        "kind" : "read"
+      },
+      {
+        "accept" : [
+          "INV-3186",
+          "3186"
+        ],
+        "ask" : "Which invoice is overdue?",
+        "id" : "read-overdue",
+        "kind" : "read"
+      },
+      {
+        "ask" : "Point at the amount for INV-7136.",
+        "beside" : [
+
+        ],
+        "box" : [
+          818,
+          142,
+          78.3984375,
+          29
+        ],
+        "id" : "point-amount",
+        "kind" : "point",
+        "size" : "drawn"
+      }
+    ],
+    "scale" : 2,
+    "title" : "Invoices — Q4 2026"
+  },
+  {
+    "app" : "Xcode",
+    "display" : "air",
+    "layout" : "editor",
+    "name" : "editor-21",
+    "points" : [
+      1280,
+      832
+    ],
+    "questions" : [
+      {
+        "accept" : [
+          "5353"
+        ],
+        "ask" : "What is timeoutMs set to?",
+        "id" : "read-timeout",
+        "kind" : "read"
+      },
+      {
+        "accept" : [
+          "II81-II6Z",
+          "II81II6Z"
+        ],
+        "ask" : "What is the build tag? Write it exactly as shown.",
+        "id" : "read-tag",
+        "kind" : "read"
+      },
+      {
+        "ask" : "Point at the line that sets retryLimit.",
+        "beside" : [
+
+        ],
+        "box" : [
+          20,
+          191,
+          275.61328125,
+          22
+        ],
+        "id" : "point-retry",
+        "kind" : "point",
+        "size" : "drawn"
+      }
+    ],
+    "scale" : 2,
+    "title" : "SyncSettings.swift"
+  },
+  {
+    "app" : "Xcode",
+    "display" : "air",
+    "layout" : "editor",
+    "name" : "editor-22",
+    "points" : [
+      1280,
+      832
+    ],
+    "questions" : [
+      {
+        "accept" : [
+          "9520"
+        ],
+        "ask" : "What is timeoutMs set to?",
+        "id" : "read-timeout",
+        "kind" : "read"
+      },
+      {
+        "accept" : [
+          "II5I-IBlS",
+          "II5IIBlS"
+        ],
+        "ask" : "What is the build tag? Write it exactly as shown.",
+        "id" : "read-tag",
+        "kind" : "read"
+      },
+      {
+        "ask" : "Point at the line that sets retryLimit.",
+        "beside" : [
+
+        ],
+        "box" : [
+          20,
+          191,
+          275.61328125,
+          22
+        ],
+        "id" : "point-retry",
+        "kind" : "point",
+        "size" : "drawn"
+      }
+    ],
+    "scale" : 2,
+    "title" : "SyncSettings.swift"
+  },
+  {
+    "app" : "System Settings",
+    "display" : "air",
+    "layout" : "settings",
+    "name" : "settings-31",
+    "points" : [
+      1280,
+      832
+    ],
+    "questions" : [
+      {
+        "accept" : [
+          "7.30.5"
+        ],
+        "ask" : "Which version is shown?",
+        "id" : "read-version",
+        "kind" : "read"
+      },
+      {
+        "accept" : [
+          "13:57"
+        ],
+        "ask" : "When was it last synced?",
+        "id" : "read-synced",
+        "kind" : "read"
+      },
+      {
+        "ask" : "Point at General in the sidebar.",
+        "beside" : [
+
+        ],
+        "box" : [
+          20,
+          399,
+          240,
+          30
+        ],
+        "id" : "point-sidebar",
+        "kind" : "point",
+        "size" : "drawn"
+      }
+    ],
+    "scale" : 2,
+    "title" : "Storage"
+  },
+  {
+    "app" : "System Settings",
+    "display" : "air",
+    "layout" : "settings",
+    "name" : "settings-32",
+    "points" : [
+      1280,
+      832
+    ],
+    "questions" : [
+      {
+        "accept" : [
+          "9.35.1"
+        ],
+        "ask" : "Which version is shown?",
+        "id" : "read-version",
+        "kind" : "read"
+      },
+      {
+        "accept" : [
+          "10:06"
+        ],
+        "ask" : "When was it last synced?",
+        "id" : "read-synced",
+        "kind" : "read"
+      },
+      {
+        "ask" : "Point at Accounts in the sidebar.",
+        "beside" : [
+
+        ],
+        "box" : [
+          20,
+          399,
+          240,
+          30
+        ],
+        "id" : "point-sidebar",
+        "kind" : "point",
+        "size" : "drawn"
+      }
+    ],
+    "scale" : 2,
+    "title" : "Privacy"
+  },
+  {
+    "app" : "Tracker",
+    "display" : "air",
+    "layout" : "toolbar",
+    "name" : "toolbar-41",
+    "points" : [
+      1280,
+      832
+    ],
+    "questions" : [
+      {
+        "accept" : [
+          "47 min",
+          "47"
+        ],
+        "ask" : "How many minutes ago was the Blocked card updated?",
+        "id" : "read-updated",
+        "kind" : "read"
+      },
+      {
+        "accept" : [
+          "Export"
+        ],
+        "ask" : "What is the third toolbar button from the left called?",
+        "id" : "read-third",
+        "kind" : "read"
+      },
+      {
+        "ask" : "Point at the Archive button.",
+        "beside" : [
+
+        ],
+        "box" : [
+          128,
+          46,
+          76,
+          30
+        ],
+        "id" : "point-button",
+        "kind" : "point",
+        "size" : "drawn"
+      }
+    ],
+    "scale" : 2,
+    "title" : "Mobile app"
+  },
+  {
+    "app" : "Tracker",
+    "display" : "air",
+    "layout" : "toolbar",
+    "name" : "toolbar-42",
+    "points" : [
+      1280,
+      832
+    ],
+    "questions" : [
+      {
+        "accept" : [
+          "57 min",
+          "57"
+        ],
+        "ask" : "How many minutes ago was the Open issues card updated?",
+        "id" : "read-updated",
+        "kind" : "read"
+      },
+      {
+        "accept" : [
+          "Archive"
+        ],
+        "ask" : "What is the third toolbar button from the left called?",
+        "id" : "read-third",
+        "kind" : "read"
+      },
+      {
+        "ask" : "Point at the Label button.",
+        "beside" : [
+
+        ],
+        "box" : [
+          392,
+          46,
+          76,
+          30
+        ],
+        "id" : "point-button",
+        "kind" : "point",
+        "size" : "drawn"
+      }
+    ],
+    "scale" : 2,
+    "title" : "Mobile app"
+  }
+]
