@@ -184,16 +184,3 @@ struct CompactTrailingWing: View {
         .onTapGesture { controller.openCompactSurface() }
     }
 }
-
-
-// Fixture adapter; production uses the original separately anchored wings above.
-struct CompactWing: View {
-    let controller: IslandController
-    let leading: Bool
-    @StateObject private var motion = CompactWingAnimationState()
-    var body: some View {
-        Group { if leading { CompactLeadingWing(controller: controller, motion: motion) } else { CompactTrailingWing(controller: controller, motion: motion) } }
-            .onAppear { motion.update(from: controller.state) }
-            .onChange(of: controller.state) { _, value in motion.update(from: value) }
-    }
-}

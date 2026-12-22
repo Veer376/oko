@@ -86,7 +86,7 @@ This version has been used on one Mac, an M5 with macOS 27. There it does this:
 - Writing into the field you are in, opening apps and websites, web search, and commands that keep running in the background
 - Memory across chats, and your own skills in `~/.oko/skills`
 - A single click, key press or typed text in the app you are looking at, at most two for each answer. It does not ask first
-- Longer work in other apps by itself. This is off until you switch it on in Settings, and it asks once for each app
+- Longer work in other apps by itself. This is off until you switch it on in Settings, and it asks for each app
 
 Not yet:
 

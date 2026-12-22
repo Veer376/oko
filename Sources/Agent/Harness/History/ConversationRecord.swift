@@ -194,26 +194,6 @@ struct ConversationIndexEntry: Codable, Equatable, Sendable, Identifiable {
 
 // MARK: - Persisted Timeline Projections
 
-struct PersistedTurnInfo: Codable, Equatable, Sendable {
-    var id: String
-    var status: String
-    var startedAt: Date?
-    var completedAt: Date?
-    var durationMS: Int?
-
-    init(_ info: AgentTurnInfo) {
-        self.id = info.id
-        self.status = info.status
-        self.startedAt = info.startedAt
-        self.completedAt = info.completedAt
-        self.durationMS = info.durationMS
-    }
-
-    var timelineTurnInfo: AgentTurnInfo {
-        AgentTurnInfo(id: id, status: status, startedAt: startedAt, completedAt: completedAt, durationMS: durationMS)
-    }
-}
-
 struct PersistedFileChange: Codable, Equatable, Sendable {
     var path: String
     var kind: String

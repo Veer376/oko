@@ -188,7 +188,7 @@ The newest permission or question announces itself through the existing two-seco
 
 The app injects one shared `InteractionRequestCard` through the island's host-content slot. It offers permission decisions or question options and supported free-text/secure input. The side panel uses the same component and draft owner. An explicit editor click can opt the nonactivating notch or floating panel into keyboard focus; request arrival and normal island presentation never request key status. Resolution or replacement releases that capability. Actual installed-app keyboard/IME, focus return and appearance acceptance remain pending.
 
-The shared `FloatingActionPill` supplies panel toolbar groups and notch response actions, with opaque accessibility fallbacks. Human bubbles remain on the right; their text and wrapped attachment rows use their original leading alignment. Composer focus preserves its neutral border; actual capture retains its existing state treatment.
+Human bubbles remain on the right; their text and wrapped attachment rows use their original leading alignment. Composer focus preserves its neutral border; actual capture retains its existing state treatment.
 
 Tool details have no redundant Details heading. Arguments and results remain one selectable scroll viewport with a floating glass Copy control, tokenized top/bottom fades and protected end padding. Short output fits its content. Panel header and Jump to latest pills float above the transcript edge fades. The fade layers ignore input and accessibility and never own scroll or request state.
 
