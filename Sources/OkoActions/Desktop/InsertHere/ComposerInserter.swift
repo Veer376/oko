@@ -3,9 +3,6 @@ import Foundation
 
 enum ComposerInsertMethod: String, Codable, Sendable, Equatable { case accessibility, paste }
 
-/// Where the paste key goes. `system` exists only to measure against `process`.
-enum ComposerPasteDelivery: String, Codable, Sendable, Equatable { case process, system }
-
 struct ComposerInsertResult: Sendable {
     enum Outcome: String, Codable, Sendable, Equatable { case inserted, unconfirmed, failed }
     var outcome: Outcome
@@ -13,7 +10,6 @@ struct ComposerInsertResult: Sendable {
     var method: ComposerInsertMethod?
     /// The accessibility write was tried first and changed nothing.
     var fellBack = false
-    var delivery: ComposerPasteDelivery?
     var clipboardRestored: Bool?
     var replaceAll: Bool
     var application: String
@@ -43,7 +39,6 @@ struct ComposerInsertResult: Sendable {
 /// and never presses Return.
 struct ComposerInserter: Sendable {
     var os: any ComposerInsertOS = NativeComposerInsertOS()
-    var delivery = ComposerPasteDelivery.process
 
     func insert(_ text: String, into target: ComposerTarget, replaceAll: Bool) -> ComposerInsertResult {
         let started = os.uptime
@@ -168,13 +163,12 @@ struct ComposerInserter: Sendable {
         if !selected {
             // Some web editors never report the range back. The composer is focused, so
             // Command-A selects its contents.
-            guard os.selectAllKey(processID: processID, delivery: delivery) else { fail(.selectionRefused); return }
+            guard os.selectAllKey(processID: processID) else { fail(.selectionRefused); return }
             keyed = true
             os.wait(0.05)
         }
         mark()
-        result.delivery = delivery
-        switch os.paste(text, processID: processID, delivery: delivery, consumed: changed) {
+        switch os.paste(text, processID: processID, consumed: changed) {
         case .unavailable: fail(.clipboard)
         case .posted(let restored): result.clipboardRestored = restored; conclude(.paste)
         }
@@ -213,7 +207,6 @@ struct ComposerInsertDiagnostic: Codable, Sendable, Equatable {
     var detail: String?
     var method: ComposerInsertMethod?
     var fellBack: Bool
-    var delivery: ComposerPasteDelivery?
     var clipboardRestored: Bool?
     var replaceAll: Bool
     var bundleID: String
@@ -224,7 +217,7 @@ struct ComposerInsertDiagnostic: Codable, Sendable, Equatable {
 
 extension ComposerInsertResult {
     var diagnostic: ComposerInsertDiagnostic {
-        .init(outcome: outcome, failure: failure, detail: detail, method: method, fellBack: fellBack, delivery: delivery,
+        .init(outcome: outcome, failure: failure, detail: detail, method: method, fellBack: fellBack,
               clipboardRestored: clipboardRestored, replaceAll: replaceAll, bundleID: bundleID, role: role,
               characterCount: characterCount, targetAgeMS: targetAgeMS)
     }

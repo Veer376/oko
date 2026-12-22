@@ -52,19 +52,7 @@ Done when, in the signed app, the debug trigger works in TextEdit, Notes, Mail a
 
 The code is in [Sources/HostActions/InsertHere](../../Sources/HostActions/InsertHere): `ComposerTarget.swift` (handle, pre-checks, store), `ComposerInserter.swift` (method choice, verification, failure record) and `ComposerInsertOS.swift` (accessibility writes, paste key, clipboard). Fixture tests are in [ComposerInsertTests.swift](../../Tests/ComposerInsertTests.swift). They prove the logic, not any real app.
 
-To run the signed-app checks:
-
-1. Turn the debug menu on with `defaults write <bundle ID> ComposerInsert.debugMenu -bool YES` (the bundle ID is the `OKO_BUNDLE_ID` of your `Configuration/Local.xcconfig`) and restart Oko.
-2. Click into a composer, press and release the shortcut, then open the Oko menu. Click a command directly in the **Composer insert test** section. Each command waits 3 or 30 seconds before inserting, which leaves time to switch away or edit the field.
-3. Reopen the Oko menu to read the result below **Composer insert test**. It shows the outcome, method, target age and duration, and when no composer was captured, why. The same facts, without any text, are in the diagnostics as the `composerInsert` event.
-4. **Paste key goes to** switches between the app's process and the whole system, to compare the two in Chrome.
-
-The same checks can be run by a script, with no shortcut and no menu. While the debug menu is on, Oko listens for the distributed notification `dev.macvoicecompanion.composerInsert.debug`. Its object is one of four fixed command names and it never carries text:
-
-- `capture` keeps the focused composer of the frontmost app, as an invocation does, with no recording, screenshot or stored attachment. Every capture, by shortcut or by this command, records a `composerCapture` event with the app, the field's role, which readings and writes the field offers, or why no composer was kept.
-- `sentence`, `paragraphs` and `replaceAll` run the matching menu command with no wait.
-
-The script brings a scratch target to the front first (a text file in TextEdit, or a local page with an editable area in Chrome), then posts `capture` and the insert commands about two seconds apart, and reads the `composerInsert` events.
+The signed-app checks below ran from a debug menu and from four commands a script could send. Both are gone from Oko: they had done their job, and a menu nobody else needs should not ship. The results still name them. To repeat a check, ask Oko to write into the app you are in. The `composerCapture` and `composerInsert` events in the diagnostics say what happened, without any text: the app, the field's role, the method, the target's age, the duration, and the reason when nothing was captured or inserted.
 
 #### Slice 1 results, first signed-app run (14 November 2026)
 

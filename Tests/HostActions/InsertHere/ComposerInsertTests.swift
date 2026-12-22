@@ -39,7 +39,7 @@ private final class FixtureComposerOS: ComposerInsertOS, @unchecked Sendable {
     var readBack: ((String) -> String)?
     var uptime: TimeInterval = 0
     var now = Date(timeIntervalSince1970: 100)
-    private(set) var pastes: [(text: String, delivery: ComposerPasteDelivery, processID: Int32)] = []
+    private(set) var pastes: [(text: String, processID: Int32)] = []
     private(set) var writes = 0
 
     var frontmostProcessID: Int32? { frontmost }
@@ -50,7 +50,7 @@ private final class FixtureComposerOS: ComposerInsertOS, @unchecked Sendable {
         uptime += seconds
         if let pendingRange { range = pendingRange; self.pendingRange = nil }
     }
-    func selectAllKey(processID: Int32, delivery: ComposerPasteDelivery) -> Bool {
+    func selectAllKey(processID: Int32) -> Bool {
         selectAllKeys += 1
         if !selectAllKeyIgnored, let value { range = NSRange(location: 0, length: value.utf16.count) }
         return true
@@ -90,9 +90,9 @@ private final class FixtureComposerOS: ComposerInsertOS, @unchecked Sendable {
         if !webLike, let text = new as? String { replaceSelection(text) }
         return .success
     }
-    func paste(_ text: String, processID: Int32, delivery: ComposerPasteDelivery, consumed: () -> Bool) -> ComposerPasteResult {
+    func paste(_ text: String, processID: Int32, consumed: () -> Bool) -> ComposerPasteResult {
         guard clipboardAvailable else { return .unavailable }
-        pastes.append((text, delivery, processID))
+        pastes.append((text, processID))
         if !pasteIgnored { replaceSelection(text) }
         _ = consumed()
         return .posted(restored: !clipboardChangedByOther)
@@ -115,8 +115,8 @@ private final class FixtureComposerOS: ComposerInsertOS, @unchecked Sendable {
 
 final class ComposerInsertTests: XCTestCase {
     private func insert(_ os: FixtureComposerOS, _ text: String = "NEW", into target: ComposerTarget? = nil,
-                        replaceAll: Bool = false, delivery: ComposerPasteDelivery = .process) -> ComposerInsertResult {
-        ComposerInserter(os: os, delivery: delivery).insert(text, into: target ?? os.target(), replaceAll: replaceAll)
+                        replaceAll: Bool = false) -> ComposerInsertResult {
+        ComposerInserter(os: os).insert(text, into: target ?? os.target(), replaceAll: replaceAll)
     }
 
     func testNativeFieldIsWrittenThroughAccessibilityAtTheCursorWithoutFocus() {
@@ -144,7 +144,7 @@ final class ComposerInsertTests: XCTestCase {
         let os = FixtureComposerOS(); os.webLike = true; os.pasteFirst = true
         let result = insert(os)
         XCTAssertEqual(result.outcome, .inserted); XCTAssertEqual(result.method, .paste)
-        XCTAssertEqual(result.delivery, .process); XCTAssertEqual(result.clipboardRestored, true)
+        XCTAssertEqual(result.clipboardRestored, true)
         XCTAssertEqual(os.writes, 0); XCTAssertEqual(os.pastes.count, 1)
         XCTAssertEqual(os.pastes.first?.processID, 42); XCTAssertEqual(os.value, "before NEW after")
     }

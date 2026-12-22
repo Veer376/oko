@@ -21,9 +21,9 @@ protocol ComposerInsertOS: Sendable {
     func attribute(_ node: AXUIElement, _ name: String) -> (value: CFTypeRef?, error: AXError)
     func settable(_ node: AXUIElement, _ name: String) -> Bool?
     func set(_ node: AXUIElement, _ name: String, _ value: CFTypeRef) -> AXError
-    func paste(_ text: String, processID: Int32, delivery: ComposerPasteDelivery, consumed: () -> Bool) -> ComposerPasteResult
+    func paste(_ text: String, processID: Int32, consumed: () -> Bool) -> ComposerPasteResult
     /// Presses Command-A. Used only when a focused composer refuses a selection range.
-    func selectAllKey(processID: Int32, delivery: ComposerPasteDelivery) -> Bool
+    func selectAllKey(processID: Int32) -> Bool
     func wait(_ seconds: TimeInterval)
 }
 
@@ -83,7 +83,7 @@ struct NativeComposerInsertOS: ComposerInsertOS {
         return AXUIElementSetAttributeValue(node, name as CFString, value)
     }
 
-    func paste(_ text: String, processID: Int32, delivery: ComposerPasteDelivery, consumed: () -> Bool) -> ComposerPasteResult {
+    func paste(_ text: String, processID: Int32, consumed: () -> Bool) -> ComposerPasteResult {
         let pasteboard = NSPasteboard.general
         guard let saved = ClipboardSnapshot(pasteboard) else { return .unavailable }
         // Clipboard managers skip entries carrying these marker types.
@@ -95,7 +95,7 @@ struct NativeComposerInsertOS: ComposerInsertOS {
         pasteboard.clearContents()
         guard pasteboard.writeObjects([item]) else { _ = saved.restore(to: pasteboard); return .unavailable }
         let written = pasteboard.changeCount
-        let posted = Self.postCommand(9, processID: delivery == .process ? processID : nil)
+        let posted = Self.postCommand(9, processID: processID)
         if posted {
             // The app reads the clipboard when it handles the key, so hold the text
             // there until the field changes, or for one second.
@@ -108,17 +108,16 @@ struct NativeComposerInsertOS: ComposerInsertOS {
         return posted ? .posted(restored: restored) : .unavailable
     }
 
-    func selectAllKey(processID: Int32, delivery: ComposerPasteDelivery) -> Bool {
-        Self.postCommand(0, processID: delivery == .process ? processID : nil)
+    func selectAllKey(processID: Int32) -> Bool {
+        Self.postCommand(0, processID: processID)
     }
 
     /// Command-V (9) and Command-A (0) only. This type never posts Return or any other key.
-    private static func postCommand(_ key: CGKeyCode, processID: Int32?) -> Bool {
+    private static func postCommand(_ key: CGKeyCode, processID: Int32) -> Bool {
         guard let down = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: true),
               let up = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: false) else { return false }
         down.flags = .maskCommand; up.flags = .maskCommand
-        if let processID { down.postToPid(processID); up.postToPid(processID) }
-        else { down.post(tap: .cghidEventTap); up.post(tap: .cghidEventTap) }
+        down.postToPid(processID); up.postToPid(processID)
         return true
     }
 }
