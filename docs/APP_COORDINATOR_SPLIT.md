@@ -13,8 +13,8 @@ Its own job is to build the parts of Oko, connect them, and decide what needs se
 | 3 | Pictures from an iPhone: the switch, the code, the window | 80 | `IPhoneHandoff`, next to `IPhoneHandoffServer` | `IPhoneHandoffServerTests` for the settings, none for a picture that arrives |
 | 4 | Showing, deleting and exporting the log | 25 | `Sources/Diagnostics` | none |
 | 5 | Messages Oko sends by itself: a guided step was clicked, a job ended | 70 | `HostEvents`, next to `HostEventEnvelope` | `BackgroundCommandWakeupsTests` for a job that ended, none for a click |
-| 6 | What the notch shows | 225 | `NotchContent`, next to `IslandActivitySource` | `IslandIntegrationTests` (3 fail today) |
-| 7 | Which parts of an answer are spoken | 65 | `AnswerSpeech`, next to `ConversationSpeechPolicy` | `SpeechCoordinatorTests` (2 fail today) |
+| 6 | What the notch shows | 225 | `NotchContent`, next to `IslandActivitySource` | `IslandIntegrationTests` |
+| 7 | Which parts of an answer are spoken | 65 | `AnswerSpeech`, next to `ConversationSpeechPolicy` | `SpeechCoordinatorTests` |
 | 8 | Talking: the keys, recording, the hands-free conversation | 360 | `TalkSession` in `Sources/Voice` | `SpeechCoordinatorTests`, `AgentInstructionTests` |
 | 9 | Sending a transcript or a draft, and changing chats | 190 | `ChatSession`, next to the composer | `AgentInstructionTests`, `NotchOnboardingTests` |
 
@@ -44,7 +44,7 @@ Then move the code as it is, let `SettingsView` read `ModelChoice`, and delete t
 ## Rules for every step
 
 1. One job per commit. A commit that moves code changes no behavior.
-2. Where the table says "none" or "fail today", write or repair the tests first, in a commit of their own.
+2. Where the table says "none", write the tests first, in a commit of their own.
 3. State moves together with every function that changes it. AppCoordinator keeps no copy.
 4. A new owner gets functions or existing types. It never gets AppCoordinator itself.
 5. Extensions in more files are no solution: the state stays where it is, and has to give up `private`.
