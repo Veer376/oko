@@ -20,7 +20,8 @@ if [[ "$mode" == automated || "$mode" == all ]]; then
   python3 scripts/generate-signature-icons.py --check
   node scripts/export-signature-kit.mjs --check
 fi
-xcodegen generate --spec project.yml
+# In the same order every time, as in setup.sh.
+SWIFT_DETERMINISTIC_HASHING=1 xcodegen generate --spec project.yml
 
 options=(
   -project Oko.xcodeproj

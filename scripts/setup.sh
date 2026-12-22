@@ -169,7 +169,8 @@ tell_xcode_where_node_is() {
 
 write_project() {
   local notes
-  if ! notes="$(xcodegen generate --spec project.yml --quiet 2>&1)"; then
+  # Without the variable XcodeGen writes two groups of files in a random order, and git shows a change.
+  if ! notes="$(SWIFT_DETERMINISTIC_HASHING=1 xcodegen generate --spec project.yml --quiet 2>&1)"; then
     bad "XcodeGen stopped" "$notes"
   elif [[ "$notes" == *"settings found"* ]]; then
     # XcodeGen reports success in this case too, but the project it wrote does not build.
