@@ -77,14 +77,15 @@ main { max-width: 1040px; margin: 0 auto; padding: 0 22px 96px; }
 .actions .quiet { padding: 0 8px; background: none; color: rgb(var(--ink-rgb) / 0.66); }
 .actions .quiet:hover { background: none; color: var(--ink); }
 
-/* The ways in: three tiles in a row. The recommended one is solid, like every first answer. */
-.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
-.way { display: grid; gap: 3px; padding: 12px 4px 13px; border: 0; border-radius: 14px; background: rgb(var(--ink-rgb) / 0.12); cursor: pointer; transition: background 0.18s var(--out), scale 0.3s var(--spring), box-shadow 0.2s var(--out); }
-.way b { font-size: 14px; font-weight: 500; line-height: 1.25; }
-.way span { font-size: 11px; line-height: 1.3; white-space: nowrap; color: rgb(var(--ink-rgb) / 0.66); }
-.way:hover { background: rgb(var(--ink-rgb) / 0.2); } .way:active { scale: 0.96; }
-.way.best, .way.best:hover { background: var(--ink); color: #000; } .way.best span { color: rgb(0 0 0 / 0.62); }
-.way.best:hover { box-shadow: 0 0 0 4px rgb(var(--ink-rgb) / 0.16); }
+/* The ways in: three equal tiles. The fastest is edged with the setup light and wears it as a pill. */
+.ways { --light: linear-gradient(90deg, #FFB07A, #FF7CA6, #A283FF, #6CC4FF); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+.way { position: relative; display: grid; gap: 3px; padding: 14px 6px 13px; border: 0; border-radius: 15px; background: rgb(var(--ink-rgb) / 0.09); box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.1); cursor: pointer; transition: background 0.18s var(--out), scale 0.3s var(--spring), box-shadow 0.2s var(--out); }
+.way b { font-size: 14.5px; font-weight: 500; line-height: 1.25; }
+.way span { font-size: 11.5px; line-height: 1.3; white-space: nowrap; color: rgb(var(--ink-rgb) / 0.62); }
+.way:hover { background: rgb(var(--ink-rgb) / 0.17); } .way:active { scale: 0.96; }
+.way.best { background: rgb(var(--ink-rgb) / 0.15); } .way.best:hover { background: rgb(var(--ink-rgb) / 0.22); }
+.way.best::before { content: ""; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; background: var(--light); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+.pill { position: absolute; top: -10px; left: 50%; translate: -50% 0; padding: 3px 10px 4px; border-radius: 999px; background: var(--light); color: #000; font-size: 11px; font-weight: 600; font-style: normal; line-height: 1.2; white-space: nowrap; }
 /* A key, pasted into the card. */
 .keyrow { display: flex; gap: 8px; margin-top: 14px; }
 .keyrow input { flex: 1; min-width: 0; height: 34px; padding: 0 13px; border: 0; border-radius: 999px; background: rgb(var(--ink-rgb) / 0.1); box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.12); color: var(--ink); font: inherit; font-size: 13px; outline: none; }

@@ -22,7 +22,7 @@ const S = { step: 'wake', sense: {}, cases: new Set(), dl: fresh() };
 // The ways in, the fastest first. A key is pasted into the card; ChatGPT signs in through the browser.
 const KEYS = { claude: { name: 'Claude', company: 'Anthropic' }, openai: { name: 'OpenAI', company: 'OpenAI' } };
 const WAYS = [
-  { label: 'Claude key', why: 'Recommended · fastest', best: true, run: () => keyCard('claude') },
+  { label: 'Claude key', why: 'Paid by use', pill: 'Fastest', run: () => keyCard('claude') },
   { label: 'ChatGPT', why: 'Uses your plan', run: () => signIn() },
   { label: 'OpenAI key', why: 'Paid by use', run: () => keyCard('openai') },
 ];
@@ -259,8 +259,10 @@ const FLOW = {
     S.sense.think = 'now';
     const ways = el('div', 'ways');
     for (const way of WAYS) {
-      const tile = button('', way.best ? 'way best' : 'way', way.run);
-      tile.append(el('b', '', way.label), el('span', '', way.why)); ways.append(tile);
+      const tile = button('', way.pill ? 'way best' : 'way', way.run);
+      tile.append(el('b', '', way.label), el('span', '', way.why));
+      if (way.pill) tile.append(el('i', 'pill', way.pill));
+      ways.append(tile);
     }
     say('First, a mind.', { sub: 'Choose what Oko thinks with. You can add the others later in Settings.', extra: ways });
   },
