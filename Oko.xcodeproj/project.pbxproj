@@ -80,6 +80,7 @@
 		2BF0DD7C49C53B0542DA9F0E /* MicrophoneTapCompatibility.m in Sources */ = {isa = PBXBuildFile; fileRef = A2390588468FE4E7A9F402A8 /* MicrophoneTapCompatibility.m */; };
 		2BF70EB0BA784A0A1DD6DB41 /* NativeDriverAcceptanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A321B29E5C570F5211374AA /* NativeDriverAcceptanceTests.swift */; };
 		2C3EA31B1F83EFDF70F1010D /* CanvasPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDCC047DF79B94B35C01FBB1 /* CanvasPanel.swift */; };
+		2C43BDBA5B807B439F575B4C /* StreamArrivalLiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0D5CB01ABBFB4094B9EF357 /* StreamArrivalLiveTests.swift */; };
 		2D59FDAC440CABF22DEA38BA /* API.md in Resources */ = {isa = PBXBuildFile; fileRef = 022C1FA08A6E65E25F0CC930 /* API.md */; };
 		2DD35F2103FF4C4633C19762 /* ComputerUseModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB251DBB291440D53C03347 /* ComputerUseModelTests.swift */; };
 		2DDF44B9D18A7B9EDC44D093 /* MicrophoneCaptureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE415CD0A9AD425F55D10A80 /* MicrophoneCaptureTests.swift */; };
@@ -738,6 +739,7 @@
 		DFB22EC4FC017BFA34EF88CF /* computer_use_server.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = computer_use_server.py; sourceTree = "<group>"; };
 		E0452973DB7220B19FE5A267 /* AgentCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentCoordinatorTests.swift; sourceTree = "<group>"; };
 		E099F609D5EA57FD7432D24F /* HarnessOpenTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessOpenTool.swift; sourceTree = "<group>"; };
+		E0D5CB01ABBFB4094B9EF357 /* StreamArrivalLiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamArrivalLiveTests.swift; sourceTree = "<group>"; };
 		E1F54065D1CD914CFD47CDAF /* StagePenRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StagePenRendererTests.swift; sourceTree = "<group>"; };
 		E2F777465A498BC8D5E6EB5A /* ComposerInserter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerInserter.swift; sourceTree = "<group>"; };
 		E5D243E1D0010A4A462C51D0 /* CommandReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandReview.swift; sourceTree = "<group>"; };
@@ -1222,6 +1224,7 @@
 				EEEBD1D3B08B05C81D2A1982 /* ModelRetryTests.swift */,
 				69754FE9D32D000256649191 /* ModelSocketTests.swift */,
 				AEE0F197BCE4E2B117B5E1E4 /* ModelStreamParserTests.swift */,
+				E0D5CB01ABBFB4094B9EF357 /* StreamArrivalLiveTests.swift */,
 			);
 			path = Transport;
 			sourceTree = "<group>";
@@ -2440,6 +2443,7 @@
 				9DACA6348148B309D2529F46 /* StageCoordinatorTests.swift in Sources */,
 				0ADCFB1E0EF552AB6C8F2754 /* StagePacerTests.swift in Sources */,
 				4CAECA0A6748AD9476D262CA /* StagePenRendererTests.swift in Sources */,
+				2C43BDBA5B807B439F575B4C /* StreamArrivalLiveTests.swift in Sources */,
 				4E5441911DF69DF60BE3031D /* StreamingVoiceControllerTests.swift in Sources */,
 				0A5CB1D6CFF4EE09C9A7B755 /* StubModelProtocol.swift in Sources */,
 				D985A9AD22E3D1027A346CEB /* TestPaths.swift in Sources */,
