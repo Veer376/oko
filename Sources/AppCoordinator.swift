@@ -615,14 +615,17 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     #if DEBUG
     private(set) var testShortcutCues: [ShortcutSoundPlayer.Cue] = []
+    private(set) var testShortcutCueLevels: [Float] = []
     private(set) var testStopAnswerCount = 0
     #endif
     private lazy var shortcutSounds = ShortcutSoundPlayer(
         okoSoundsEnabled: { [weak self] in self?.soundsEnabled ?? true },
         isMicrophoneOpen: { [weak self] in self?.microphoneBlocksSpeech ?? false },
-        onEvent: { [weak self] cue, _, _, _, _ in
+        isInConversation: { [weak self] in self.map { $0.liveConversation != nil || $0.talkPress == .leave } ?? false },
+        onEvent: { [weak self] cue, _, volume, _, _ in
             #if DEBUG
             self?.testShortcutCues.append(cue)
+            self?.testShortcutCueLevels.append(volume / cue.volume)
             #endif
         }
     )

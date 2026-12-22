@@ -350,6 +350,20 @@ final class ModifierHotkeyMonitorTests: XCTestCase {
         )
         XCTAssertFalse(missing.play(.release))
 
+        // Half as loud inside a hands-free conversation; read at each cue.
+        var inConversation = false, played = [Float](), reported = [Float]()
+        let player = ShortcutSoundPlayer(enabled: true, loadBundledSound: { _ in nil }, isInConversation: { inConversation },
+                                         playSoundInstance: { played.append($0.volume); return true },
+                                         onEvent: { _, _, volume, _, _ in reported.append(volume) })
+        for conversation in [false, true, false] {
+            inConversation = conversation
+            for cue in [ShortcutSoundPlayer.Cue.press, .release, .cancel] { XCTAssertTrue(player.play(cue)) }
+        }
+        for (volume, expected) in zip(played, [0.30, 0.35, 0.30, 0.15, 0.175, 0.15, 0.30, 0.35, 0.30] as [Float]) {
+            XCTAssertEqual(volume, expected, accuracy: 0.001)
+        }
+        XCTAssertEqual(played.count, 9); XCTAssertEqual(reported.count, 9)
+
         // Verify real built-in macOS system sounds resolve on this host.
         for cue in ShortcutSoundPlayer.Cue.allCases {
             if let name = cue.systemSoundName {

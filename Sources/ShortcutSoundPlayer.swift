@@ -10,11 +10,15 @@ import OSLog
 /// - Oko's "Sounds" preference (`Companion.soundsEnabled`, default on)
 /// - Pacing: at most one cue every 350 ms globally, and the same cue skipped within 1.5 s
 /// - Microphone capture: skipped while capture is active so cues never trigger speech detection
+///
+/// Inside a hands-free conversation every cue plays at `conversationLevel`: there the shortcut
+/// cues come with every turn, not once per question.
 @MainActor
 final class ShortcutSoundPlayer {
     private static let logger = Logger(subsystem: "dev.macvoicecompanion.prototype", category: "SoundCues")
     static let globalCooldownSeconds: TimeInterval = 0.35
     static let perCueCooldownSeconds: TimeInterval = 1.5
+    static let conversationLevel: Float = 0.5
     static let okoSoundsPreferenceKey = "Companion.soundsEnabled"
 
     enum Cue: String, CaseIterable, Equatable, Sendable {
@@ -22,7 +26,7 @@ final class ShortcutSoundPlayer {
         case press
         /// Both Command and Option released to submit capture.
         case release
-        /// Extra modifier or key invalidated capture, or tapping Command+Option stopped the interaction.
+        /// Extra modifier or key invalidated capture, or a hands-free conversation was left.
         case cancel
         /// A new canvas appears (not on later parts or re-render).
         case canvasOpen
@@ -82,6 +86,7 @@ final class ShortcutSoundPlayer {
     private let systemUISoundsEnabled: () -> Bool
     private let okoSoundsEnabled: () -> Bool
     private let isMicrophoneOpen: () -> Bool
+    private let isInConversation: () -> Bool
     private let playSoundInstance: (NSSound) -> Bool
     private let onEvent: ((Cue, String, Float, Bool, String?) -> Void)?
     private var cache: [Cue: NSSound] = [:]
@@ -97,6 +102,7 @@ final class ShortcutSoundPlayer {
         systemUISoundsEnabled: @escaping () -> Bool = ShortcutSoundPlayer.readSystemUISoundsEnabled,
         okoSoundsEnabled: @escaping () -> Bool = { true },
         isMicrophoneOpen: @escaping () -> Bool = { false },
+        isInConversation: @escaping () -> Bool = { false },
         playSoundInstance: @escaping (NSSound) -> Bool = { sound in
             if sound.isPlaying { sound.stop() }
             sound.currentTime = 0
@@ -111,6 +117,7 @@ final class ShortcutSoundPlayer {
         self.systemUISoundsEnabled = systemUISoundsEnabled
         self.okoSoundsEnabled = okoSoundsEnabled
         self.isMicrophoneOpen = isMicrophoneOpen
+        self.isInConversation = isInConversation
         self.playSoundInstance = playSoundInstance
         self.onEvent = onEvent
         if enabled, preload {
@@ -175,7 +182,7 @@ final class ShortcutSoundPlayer {
                 record(cue, played: false, reason: "missingAsset")
                 return false
             }
-            sound.volume = cue.volume
+            sound.volume = volume(of: cue)
             let started = playSoundInstance(sound)
             if started {
                 lastGlobalCueTime = t
@@ -188,19 +195,24 @@ final class ShortcutSoundPlayer {
             record(cue, played: false, reason: "missingAsset")
             return false
         }
-        sound.volume = cue.volume
+        sound.volume = volume(of: cue)
         let started = playSoundInstance(sound)
         record(cue, played: started, reason: started ? nil : "playbackFailed")
         return started
     }
 
+    private func volume(of cue: Cue) -> Float {
+        cue.volume * (isInConversation() ? Self.conversationLevel : 1)
+    }
+
     private func record(_ cue: Cue, played: Bool, reason: String?) {
+        let volume = volume(of: cue)
         if played {
-            Self.logger.notice("soundCue played cue=\(cue.rawValue, privacy: .public) file=\(cue.assetLabel, privacy: .public) volume=\(cue.volume, format: .fixed(precision: 2))")
+            Self.logger.notice("soundCue played cue=\(cue.rawValue, privacy: .public) file=\(cue.assetLabel, privacy: .public) volume=\(volume, format: .fixed(precision: 3))")
         } else if cue.isCanvasCue {
-            Self.logger.notice("soundCue skipped cue=\(cue.rawValue, privacy: .public) file=\(cue.assetLabel, privacy: .public) volume=\(cue.volume, format: .fixed(precision: 2)) reason=\(reason ?? "unknown", privacy: .public)")
+            Self.logger.notice("soundCue skipped cue=\(cue.rawValue, privacy: .public) file=\(cue.assetLabel, privacy: .public) volume=\(volume, format: .fixed(precision: 3)) reason=\(reason ?? "unknown", privacy: .public)")
         }
-        onEvent?(cue, cue.assetLabel, cue.volume, played, reason)
+        onEvent?(cue, cue.assetLabel, volume, played, reason)
     }
 
     private func cachedSound(for cue: Cue) -> NSSound? {

@@ -440,6 +440,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         XCTAssertEqual(voice.releases, 1)
         XCTAssertEqual(voice.cancellations, 0)
         XCTAssertEqual(app.testShortcutCues, [.press, .release])
+        XCTAssertEqual(app.testShortcutCueLevels, [1, 1], "One question sounds as it always has")
         app.stopAnswer(); await agent.shutdown()
     }
 
@@ -585,6 +586,8 @@ final class SpeechCoordinatorTests: XCTestCase {
                 XCTAssertFalse(app.isRecordingHeld, "and leaves: nothing listens again")
                 XCTAssertEqual(voice.handsFree, 1)
                 XCTAssertFalse(voice.standingBy, "The microphone closes with the conversation")
+                XCTAssertEqual(app.testShortcutCues, [.press, .release, .press, .cancel])
+                XCTAssertEqual(app.testShortcutCueLevels, [1, 0.5, 0.5, 0.5], "Only the press that begins it is as loud as a single question")
                 await agent.shutdown(); continue
             }
             if ending == .pressAgainAfterStop {
@@ -592,6 +595,7 @@ final class SpeechCoordinatorTests: XCTestCase {
                 XCTAssertEqual(worker.stops, 1)
                 XCTAssertEqual(voice.handsFree, 2, "Leaving is over at once: the next press begins a new conversation")
                 XCTAssertTrue(app.isRecordingHeld)
+                XCTAssertEqual(app.testShortcutCueLevels.last, 1)
                 app.stopAnswer(); await agent.shutdown(); continue
             }
             if ending == .holdWhileAnswering {
