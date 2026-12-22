@@ -12,7 +12,10 @@ enum HarnessScreenshot {
 
     /// What the app sends. Measured 28 Nov 2026: 0.6 is about a quarter smaller (docs/oko-harness/REQUEST_PLAN.md).
     static let quality = 0.8
-    /// The long side of what the app sends, in pixels.
+    /// The long side of a picture of the screen, in pixels. At 768 the model misreads small print
+    /// (docs/oko-harness/benchmark/screenshot-size/).
+    static let screenMaxPixelSize = 1024
+    /// The long side of an image the user attached, or a file opened with `view_image`.
     static let maxPixelSize = 1280
 
     static func encode(_ png: Data, maxPixelSize: Int? = maxPixelSize, quality: Double = quality) throws -> Encoded {

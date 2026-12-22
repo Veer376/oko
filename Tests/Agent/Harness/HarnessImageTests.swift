@@ -8,8 +8,9 @@ extension OkoAgentRuntimeTests {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
-        for (width, height, expectedWidth, expectedHeight) in [(2560,1600,1280,800), (1125,2436,591,1280),
-            (800,2000,512,1280), (640,480,640,480), (1280,800,1280,800), (1,1,1,1)] {
+        // The file, the picture of the screen that is sent, and the same file sent as an attachment.
+        for (width, height, screen, attachment) in [(2560, 1600, [1024, 640], [1280, 800]), (1125, 2436, [472, 1024], [591, 1280]),
+            (800, 2000, [410, 1024], [512, 1280]), (640, 480, [640, 480], [640, 480]), (1280, 800, [1024, 640], [1280, 800]), (1, 1, [1, 1], [1, 1])] {
             let file = root.appendingPathComponent("\(width)-\(height).png")
             try HarnessDenseScreens.png(width: width, height: height, lines: []).write(to: file)
             let png = try Data(contentsOf: file)
@@ -24,17 +25,17 @@ extension OkoAgentRuntimeTests {
             XCTAssertEqual(input.attachedImages, [3: file.path])
             XCTAssertEqual(content[0]["text"].string, "Look", "Newest-message ordering is unchanged")
             XCTAssertFalse(content[1]["text"].string?.contains(file.path) == true)
-            for partIndex in [2, 3] {
+            for (partIndex, expected) in [(2, screen), (3, attachment)] {
                 let uri = try XCTUnwrap(content[partIndex]["image_url"].string)
                 XCTAssertTrue(uri.hasPrefix("data:image/jpeg;base64,"))
                 let jpeg = try XCTUnwrap(Data(base64Encoded: String(uri.split(separator: ",", maxSplits: 1)[1])))
                 let source = try XCTUnwrap(CGImageSourceCreateWithData(jpeg as CFData, nil))
                 let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
-                XCTAssertEqual(image.width, expectedWidth); XCTAssertEqual(image.height, expectedHeight)
+                XCTAssertEqual([image.width, image.height], expected)
             }
             XCTAssertEqual(input.images.map(\.source), [.window, .attachment])
-            XCTAssertEqual(input.images.map(\.width), [UInt32(expectedWidth), UInt32(expectedWidth)])
-            XCTAssertEqual(input.images.map(\.height), [UInt32(expectedHeight), UInt32(expectedHeight)])
+            XCTAssertEqual(input.images.map(\.width), [UInt32(screen[0]), UInt32(attachment[0])])
+            XCTAssertEqual(input.images.map(\.height), [UInt32(screen[1]), UInt32(attachment[1])])
             XCTAssertNotNil(input.imageEncodeMS)
             XCTAssertGreaterThan(input.encodedImageBytes ?? 0, 0)
             XCTAssertEqual(try Data(contentsOf: file), png, "Preparation never edits the staged PNG on disk")
@@ -100,7 +101,7 @@ extension OkoAgentRuntimeTests {
         XCTAssertEqual(shown.item?["type"].string, "imageView")
         let blocks = shown.response["output"].array
         XCTAssertTrue(blocks[0]["image_url"].string?.hasPrefix("data:image/jpeg;base64,") == true)
-        XCTAssertEqual(blocks[1]["text"].string, "Image: 1280 × 832", "A viewed image is sized like a screenshot")
+        XCTAssertEqual(blocks[1]["text"].string, "Image: 1280 × 832", "A viewed image is sized like an attachment")
 
         let relative = await HarnessImageTool.run(call(#"{"path":"earlier.png"}"#), workspace: root)
         XCTAssertNotNil(relative.path, "A bare name is a file in the workspace")

@@ -82,8 +82,8 @@ struct NativeWindowContext: WindowContextCapturing {
                     invokedAt: invokedAt,
                     capturedAt: pixels.capturedAt,
                     signature: signature,
-                    encodedWidth: min(1280, pixels.width),
-                    encodedHeight: min(1280, pixels.height),
+                    encodedWidth: min(HarnessScreenshot.screenMaxPixelSize, pixels.width),
+                    encodedHeight: min(HarnessScreenshot.screenMaxPixelSize, pixels.height),
                     imagePath: ""
                 )
                 result.packet.displaySignature = signature

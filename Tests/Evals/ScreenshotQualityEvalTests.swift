@@ -7,7 +7,7 @@ import XCTest
 /// screenshot is sent at a lower JPEG quality? Run with `scripts/test-harness-commands.py --suite screenshot-quality`.
 ///
 ///   made-up screen (2560 × 1664 PNG, known answers)
-///        │  HarnessTurnInput.prepare(screenshotQuality: 0.8 | 0.6)      the app's own path, 1280 px JPEG
+///        │  HarnessTurnInput.prepare(screenshotQuality: 0.8 | 0.6)      the app's own path and size
 ///        ▼
 ///   developer + instructions + [question, window context, screenshot] ──► model
 ///        │

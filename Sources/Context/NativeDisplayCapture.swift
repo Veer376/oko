@@ -23,7 +23,7 @@ protocol DisplayCapturing: Sendable {
 /// prematurely back to the background window context.
 ///
 /// Downstream `HarnessTurnInput` compresses the staged PNG through `HarnessScreenshot.encode`
-/// (<=1280px long side, JPEG quality 0.8) so token cost stays identical to the validated budget.
+/// (<=1024px long side, JPEG quality 0.8), the same as a picture of one window.
 struct NativeDisplayCapture: DisplayCapturing {
     struct TargetDisplay: Sendable {
         let displayID: UInt32

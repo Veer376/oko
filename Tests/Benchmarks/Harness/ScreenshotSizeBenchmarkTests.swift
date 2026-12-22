@@ -265,7 +265,7 @@ final class ScreenshotSizeBenchmarkTests: XCTestCase {
             packet.imageWidth = screen.pixels[0]; packet.imageHeight = screen.pixels[1]
         }
         let attachment = AgentAttachment(id: UUID(), name: "Context", path: "", kind: .file, createdAt: Date(), context: packet)
-        let size = turn.size ?? HarnessScreenshot.maxPixelSize, quality = turn.quality ?? HarnessScreenshot.quality
+        let size = turn.size ?? HarnessScreenshot.screenMaxPixelSize, quality = turn.quality ?? HarnessScreenshot.quality
         var input = try await HarnessTurnInput.prepare(prompt: turn.ask, scenes: [], attachments: [attachment],
                                                        screenshotMaxPixelSize: size, screenshotQuality: quality)
         if let ready = turn.file, let type = turn.fileType {
@@ -386,10 +386,13 @@ final class ScreenshotSizeBenchmarkTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: folder) }
         let file = folder.appendingPathComponent("screen.png")
         try XCTUnwrap(ScreenshotQualityEvalTests.screens().first).png.write(to: file)
-        let picture = AgentAttachment(id: UUID(), name: "Screen", path: file.path, kind: .image, createdAt: Date())
+        var packet = WindowContextPacket(source: nil, invokedAt: Date())
+        packet.screenshotStatus = "captured"; packet.screenshotPath = file.path
+        packet.imageWidth = 2560; packet.imageHeight = 1664
+        let picture = AgentAttachment(id: UUID(), name: "Screen", path: "", kind: .file, createdAt: Date(), context: packet)
 
         let today = try await HarnessTurnInput.prepare(prompt: "Look", scenes: [], attachments: [picture])
-        XCTAssertEqual(today.images.first?.width, 1280)
+        XCTAssertEqual(today.images.first?.width, UInt32(HarnessScreenshot.screenMaxPixelSize))
         let small = try await HarnessTurnInput.prepare(prompt: "Look", scenes: [], attachments: [picture], screenshotMaxPixelSize: 768)
         XCTAssertEqual(small.images.first?.width, 768); XCTAssertEqual(small.images.first?.height, 499)
         XCTAssertLessThan(try XCTUnwrap(Self.picture(in: small)).count, try XCTUnwrap(Self.picture(in: today)).count)

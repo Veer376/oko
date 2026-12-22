@@ -8,7 +8,7 @@ struct HarnessTurnInput {
     //   context attachment: [window context text, captured screenshot if available]
     //   image attachment:   [encoded JPEG; original PNG stays on disk for view_image]
     //   captured scene:     [scene metadata text, captured screenshot]
-    // Outgoing screenshots and image attachments become <=1280px JPEGs once here; staged files are untouched.
+    // Pictures of the screen become <=1024px JPEGs and image attachments <=1280px, once here; staged files are untouched.
     // capturedImages and attachedImages remember content offsets and source file paths for HarnessHistory.
     let user: JSONValue
     let images: [HarnessImageDiagnostic]
@@ -24,7 +24,7 @@ struct HarnessTurnInput {
 
     @concurrent static func prepare(prompt: String, scenes: [SceneEvidence], attachments: [AgentAttachment],
                                     skillInstructions: [String] = [],
-                                    screenshotMaxPixelSize: Int = HarnessScreenshot.maxPixelSize,
+                                    screenshotMaxPixelSize: Int = HarnessScreenshot.screenMaxPixelSize,
                                     screenshotQuality: Double = HarnessScreenshot.quality) async throws -> Self {
         try Task.checkCancellation()
         func text(_ value: String) -> JSONValue { .object(["type": .string("input_text"), "text": .string(value)]) }
@@ -41,7 +41,8 @@ struct HarnessTurnInput {
             }
             let detail = HarnessImageDiagnostic.Detail.auto
             let started = ContinuousClock.now
-            let encoded = try HarnessScreenshot.encode(rawBytes, maxPixelSize: screenshotMaxPixelSize, quality: screenshotQuality)
+            let longSide = source == .attachment ? HarnessScreenshot.maxPixelSize : screenshotMaxPixelSize
+            let encoded = try HarnessScreenshot.encode(rawBytes, maxPixelSize: longSide, quality: screenshotQuality)
             let parts = started.duration(to: .now).components
             encodeMS += max(0, Int(parts.seconds) * 1_000 + Int(parts.attoseconds / 1_000_000_000_000_000))
             encodedBytes += encoded.bytes.count
