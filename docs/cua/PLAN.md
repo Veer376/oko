@@ -26,7 +26,7 @@ Updated 2026-11-19 on `codex/cua-native-runtime`.
 - **Calls use the existing computer activity presentation**, with a bounded title. Stop, New chat and permission retirement fence native work and await cleanup. Each new turn starts with empty script state.
 - **Application grants appear in Settings.** The selected-apps list is not imported. The old foreground policy and timeline row were removed; the temporary demo default above now controls delivery.
 - **Slice 5 passes its automated, signed harness and spoken-request gates.** The live model edited disposable TextEdit content, Stop interrupted a confirmed sleeping cell, and a later turn recovered. Aryaveer then confirmed that a real spoken request focused the Codex composer and entered text. [Evidence](../INTEGRATION_TESTING.md#slice-5-model-tools).
-- **Legacy Node files remain for slice 6 qualification/removal.** Its bridge is test-only. The old installed driver path was unavailable at the rewrite baseline ([cleanup validation](../history/computer-use/reviews/CUA_CLEANUP_VALIDATION_2026-11-16.md)).
+- **Legacy Node files remain for slice 6 qualification/removal.** Its bridge is test-only. The old installed driver path was unavailable at the rewrite baseline (cleanup validation).
 
 ## Where to build
 
@@ -118,7 +118,7 @@ Comes before the full API, so every function is built with the check.
 
 ### 6. Qualify, then remove Node
 
-- Pick a fixed set of native tasks from [the task bank](../../evaluations/agent-lab/CATALOG.md) (Notes, Finder, documents, spreadsheets; no browser). Agree the pass bar before the run.
+- Pick a fixed set of native tasks from the task bank (Notes, Finder, documents, spreadsheets; no browser). Agree the pass bar before the run.
 - Delete the Node runtime: `ComputerUse/src`, its Node tests, `package*.json`, `node_modules`, the Python bootstrap and installer, the `connection.json` flow, the Swift code and tests that only serve them, and the diagnostics viewer's old API catalog. Keep the driver pin and build scripts.
 - Ask before deleting `~/Library/Application Support/CompanionComputerUse/`.
 - Update `ComputerUse/AGENTS.md`, `docs/ARCHITECTURE.md` and `docs/INTEGRATION_TESTING.md`. Mark the old `COMPUTER_USE_*` documents as history.

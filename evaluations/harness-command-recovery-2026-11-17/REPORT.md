@@ -25,7 +25,7 @@ Ordinary task language was sufficient for successful reconciliation, submission 
 
 The expected direct strategy is to read/reconcile, check dispatch state, submit once, confirm and verify. The final artifacts support the outcome, but cannot establish the actual decomposition. Cancellation during execution remains covered by deterministic tests, not this operator trial. A discriminating future live trial would stop a new fixture after the receipt appears while submit is still waiting, then require one receipt, one confirmation and a cancelled command result on continuation. Completed fixtures must not be resubmitted.
 
-Per-interaction [normal](../interaction-reviews/0994EBAB-C007-42D9-A09A-11205C2323BA/report.md), [stopped](../interaction-reviews/5C52A040-91CA-40AB-A474-77591E9C0401/report.md), [continued](../interaction-reviews/7993117D-5FE2-414C-B0B0-FD7900B8AAA6/report.md) and [declined](../interaction-reviews/51032DF4-B612-4995-B871-27377447E998/report.md) case files contain ordered event evidence and findings. Their schema checks pass; review processing remains `unreviewed`. These local case files are intentionally Git-ignored because they can reference sensitive local metadata.
+Per-interaction normal, stopped, continued and declined case files contain ordered event evidence and findings. Their schema checks pass; review processing remains `unreviewed`. These local case files are intentionally Git-ignored because they can reference sensitive local metadata.
 
 ## Original operator trials
 

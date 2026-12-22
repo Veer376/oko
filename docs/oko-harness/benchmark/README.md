@@ -206,9 +206,9 @@ Sign-in expiry is handled. The driver uses Oko's own sign-in code, which refresh
   - `files/`: the test folder, with the dates in `files.json`;
   - `make_inputs.py`: regenerates the screens and the test folder.
 - `results/<date>-<time>-live/`: each live run's `results.json`, `REPORT.md` and `dashboard.html`.
-- [`scripts/benchmark-harness-tasks.py`](../../../scripts/benchmark-harness-tasks.py): the runner, grading, report and dashboard. The dashboard's page is [`scripts/benchmark-harness-dashboard.html`](../../../scripts/benchmark-harness-dashboard.html); the runner fills in the run's data. The November 16 runner stays as it is, because it is built around that benchmark's replay setups.
-- [`Tests/HarnessTaskBenchmark.swift`](../../../Tests/HarnessTaskBenchmark.swift): the driver. Next to it are `HarnessTaskBenchmarkFixture.swift`, the offline stand-in, and `HarnessTaskBenchmarkTests.swift`. They live in `Tests/` because they build with the app.
-- [`HarnessTurnDiagnostics.swift`](../../../Sources/Agent/Harness/HarnessTurnDiagnostics.swift): the harness's per-call and per-turn telemetry, in the app.
+- `scripts/benchmark-harness-tasks.py`: the runner, grading, report and dashboard. The dashboard's page is `scripts/benchmark-harness-dashboard.html`; the runner fills in the run's data. The November 16 runner stays as it is, because it is built around that benchmark's replay setups.
+- `Tests/HarnessTaskBenchmark.swift`: the driver. Next to it are `HarnessTaskBenchmarkFixture.swift`, the offline stand-in, and `HarnessTaskBenchmarkTests.swift`. They live in `Tests/` because they build with the app.
+- [`HarnessTurnDiagnostics.swift`](../../../Sources/Agent/HarnessTurnDiagnostics.swift): the harness's per-call and per-turn telemetry, in the app.
 
 ## Results
 

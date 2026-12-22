@@ -50,7 +50,7 @@ Done when, in the signed app, the debug trigger works in TextEdit, Notes, Mail a
 
 #### Slice 1 status
 
-The code is in [Sources/HostActions/InsertHere](../../Sources/HostActions/InsertHere): `ComposerTarget.swift` (handle, pre-checks, store), `ComposerInserter.swift` (method choice, verification, failure record) and `ComposerInsertOS.swift` (accessibility writes, paste key, clipboard). Fixture tests are in [ComposerInsertTests.swift](../../Tests/ComposerInsertTests.swift). They prove the logic, not any real app.
+The code is in Sources/HostActions/InsertHere: `ComposerTarget.swift` (handle, pre-checks, store), `ComposerInserter.swift` (method choice, verification, failure record) and `ComposerInsertOS.swift` (accessibility writes, paste key, clipboard). Fixture tests are in [ComposerInsertTests.swift](../../Tests/HostActions/InsertHere/ComposerInsertTests.swift). They prove the logic, not any real app.
 
 The signed-app checks below ran from a debug menu and from four commands a script could send. Both are gone from Oko: they had done their job, and a menu nobody else needs should not ship. The results still name them. To repeat a check, ask Oko to write into the app you are in. The `composerCapture` and `composerInsert` events in the diagnostics say what happened, without any text: the app, the field's role, the method, the target's age, the duration, and the reason when nothing was captured or inserted.
 
@@ -199,7 +199,7 @@ Decided on 14 November 2026 (Aryaveer): slice 1 is committed as it stands and th
 
 The architecture is in [BLOCKS.md](BLOCKS.md). It replaces the first idea of one hook in the speech accumulator and one in the timeline, which would have run separate parsers and missed the compact answer.
 
-- **Scanner.** A pure, streaming parser for ```` ```oko <kind> <options> ```` blocks: fence opens, kind, options, raw body, fence closes. It honours longer fences and knows nothing about kinds. Code: [Sources/AgentBlocks](../../Sources/AgentBlocks).
+- **Scanner.** A pure, streaming parser for ```` ```oko <kind> <options> ```` blocks: fence opens, kind, options, raw body, fence closes. It honours longer fences and knows nothing about kinds. Code: Sources/AgentBlocks.
 - **Client.** `CodexClient` keeps one scanner per message and emits visible text only, plus one event per block. Whole-message text is scanned where it becomes a timeline row, which is also the history path.
 - **Gate.** In `CodexAgentCoordinator`. Blocks are forwarded for action only from a live answer of a running turn. Commentary, a stopped turn and replayed history produce no action.
 - **Router.** One handler per kind. Slice 2 registers none, so every block is hidden, recorded and ignored.
@@ -223,8 +223,8 @@ Coded and covered by unit tests: the automated suite ran 696 tests with 8 skippe
 
 After that run the contract in the agent prompt was cut to about half its length (one lead sentence, the example and three bullets), at Aryaveer's request, and the signed build was rebuilt and installed with it. `AgentInstructionTests` and `CodexClientTests` pass with the shorter text (99 tests, 0 failures); the full suite was not rerun for that change.
 
-- **Contract.** A paragraph, one example and five rules in section 3 of [agent.md](../../Resources/prompts/agent.md). It is part of the shared instructions sent when a chat starts or resumes. The agent learns whether there is a field, a selection or a caret from the window context attached to the request. A chat that is already open keeps its old instructions until it is resumed, which happens when Oko restarts.
-- **Handler.** [InsertHereHandler.swift](../../Sources/HostActions/InsertHere/InsertHereHandler.swift). The target is the composer captured for the voice invocation that the running turn last took in. The target store now records which invocation its composer belongs to, and the handler inserts only when the two match. `replace=all` is the only option read; any other option is ignored and counted.
+- **Contract.** A paragraph, one example and five rules in section 3 of agent.md. It is part of the shared instructions sent when a chat starts or resumes. The agent learns whether there is a field, a selection or a caret from the window context attached to the request. A chat that is already open keeps its old instructions until it is resumed, which happens when Oko restarts.
+- **Handler.** [InsertHereHandler.swift](../../Sources/OkoActions/Desktop/InsertHere/InsertHereHandler.swift). The target is the composer captured for the voice invocation that the running turn last took in. The target store now records which invocation its composer belongs to, and the handler inserts only when the two match. `replace=all` is the only option read; any other option is ignored and counted.
 - **Outcome.** The answer row shows the draft as plain text in a card, with the host's line and a Copy button, in the panel and in the notch. The notch also shows the line as a notice. Nothing about the outcome is spoken. The outcome is kept in memory only, so a reopened chat shows the draft and Copy without it.
 - **Cancellation.** Stop and a superseded turn are refused by the gate from slice 2. Pressing the shortcut again gives up the earlier composer at once, so a draft still being written for it is not inserted and is shown with Copy.
 - **A follow-up taken into a running turn** lets a block run again. A spoken one moves the turn to the composer captured for it; a typed one keeps the composer the turn had.
@@ -236,7 +236,7 @@ Not built in this slice:
 - **A typed request never inserts,** as in the V1 scope above. The agent now knows the block in every turn, so it may write one there; the draft is then shown with "Couldn't insert" and Copy.
 - **A reply that is only a block** shows its draft card in the panel and the notch conversation, but has no text for the notch's one-line preview or for speech.
 
-Tests: `InsertHereHandlerTests` in [ComposerInsertTests.swift](../../Tests/ComposerInsertTests.swift) (insert, `replace=all`, typed turn, no composer, new invocation, first block only, follow-ups, refused insert), one wiring test in [CodexAgentCoordinatorTests.swift](../../Tests/CodexAgentCoordinatorTests.swift) from the gate to the handler, the prompt check in `AgentInstructionTests`, and a reducer test for the notch's Copy.
+Tests: `InsertHereHandlerTests` in [ComposerInsertTests.swift](../../Tests/HostActions/InsertHere/ComposerInsertTests.swift) (insert, `replace=all`, typed turn, no composer, new invocation, first block only, follow-ups, refused insert), one wiring test in CodexAgentCoordinatorTests.swift from the gate to the handler, the prompt check in `AgentInstructionTests`, and a reducer test for the notch's Copy.
 
 #### On hold: what to pick up
 

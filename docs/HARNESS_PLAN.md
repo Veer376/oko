@@ -28,7 +28,7 @@ The reason is one measurement reported by Aryaveer on 2026-11-16: calling the mo
 
 Traced on 2026-11-16. Recheck before each step.
 
-- **Seam.** `CodexRunning` in [CodexAppServer.swift](../Sources/Agent/CodexAppServer.swift) is the Swift-facing protocol. `CodexAgentCoordinator` builds its worker through `makeWorker`. The harness is a second type conforming to `CodexRunning`, chosen there by a flag.
+- **Seam.** `CodexRunning` in CodexAppServer.swift is the Swift-facing protocol. `CodexAgentCoordinator` builds its worker through `makeWorker`. The harness is a second type conforming to `CodexRunning`, chosen there by a flag.
 - **Events.** The UI reads `CodexClientEvent`. Its `.item` case carries Codex-shaped JSON that `CodexTimelineProjection` turns into timeline rows. The harness emits the same shapes for messages and commands. This is a known debt against the "Keep Codex replaceable" rule; it is cheaper than changing every reader now.
 - **Tools.** Computer-use tools are already `CodexDynamicTool` values with a Swift `invoke` closure, so they become plain function tools without change.
 - **Consent.** Both runtimes use Oko's `ResourcePermissionStore` and existing request card. The harness holds `exec_command` for resource consent before launch; Codex's native request and response translation stays inside `Sources/Agent`.
@@ -56,7 +56,7 @@ Verification and live eligibility: [hosted tools and skills report](../evaluatio
 
 Each step ends in something that runs and is tested. Do not start a step before the one above it is done.
 
-One exception: steps 0 and 1 are built together. The measurement in step 0 needs a direct model client, so the step 1 client is written first and step 0 uses it. The working brief for both is [HARNESS_STEP_0_1_BRIEF.md](history/agent/HARNESS_STEP_0_1_BRIEF.md). Step 2 still waits for the step 0 result.
+One exception: steps 0 and 1 are built together. The measurement in step 0 needs a direct model client, so the step 1 client is written first and step 0 uses it. The working brief for both is HARNESS_STEP_0_1_BRIEF.md. Step 2 still waits for the step 0 result.
 
 ### 0. Fair measurement and sign-in route
 
@@ -128,7 +128,7 @@ The Debug flag `OKO_HARNESS=1` selects the Responses turn loop and Oko-owned Sig
 
 Built and tested alone, so the model never gets an unsandboxed shell.
 
-- The working brief is [HARNESS_STEP_3_BRIEF.md](history/agent/HARNESS_STEP_3_BRIEF.md).
+- The working brief is HARNESS_STEP_3_BRIEF.md.
 - Runs one command with `posix_spawn` in its own process group: stdin from `/dev/null`, timeout, output capped to head and tail, working directory set to the work folder. Foundation's `Process` cannot set the process group.
 - Stop sends SIGTERM to the group, then SIGKILL.
 - Generates a sandbox profile per command: writes only to the work folder and granted folders, protected paths denied, network off unless granted.

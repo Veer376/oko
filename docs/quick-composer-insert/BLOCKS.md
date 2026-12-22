@@ -122,7 +122,7 @@ A block that fails the gate stays on its row and does nothing. History never rea
 
 - **`insert_here` is the only registered kind.** `AppCoordinator` registers `InsertHereHandler` at start. A block of any other kind is hidden, recorded and ignored, which is the whole of "ignores unknown kinds". The router records `agentBlockUnhandled` for a forwarded block with no handler.
 - **Each handler validates its own options and owns its own rules.** "Only the first `insert_here` in a turn runs" belongs to that handler, not to the gate.
-- **A handler lives with its feature:** `insert_here` in [InsertHereHandler.swift](../../Sources/HostActions/InsertHere/InsertHereHandler.swift), `actions` with the notch buttons (slice 4).
+- **A handler lives with its feature:** `insert_here` in [InsertHereHandler.swift](../../Sources/OkoActions/Desktop/InsertHere/InsertHereHandler.swift), `actions` with the notch buttons (slice 4).
 - **A handler that needs the turn is told about it.** `AppCoordinator` passes the turn's start and each input the turn takes in to `InsertHereHandler`, from the same execution events that carry blocks. The router and the gate know nothing about composers.
 
 ## What a later change costs

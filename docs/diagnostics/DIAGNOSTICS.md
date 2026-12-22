@@ -226,7 +226,7 @@ executable, not the running daemon's provenance. Those fixture rows have no
 Oko `interactionID` and therefore intentionally produce **missing**
 cross-process trace coverage in integrated mode.
 
-See [COMPUTER_USE_P2_EVALUATION.md](../history/computer-use/COMPUTER_USE_P2_EVALUATION.md) for the
+See COMPUTER_USE_P2_EVALUATION.md for the
 scenario matrix and acceptance criteria. Existing P0/P1 acceptance remains a
 separate historical result; do not reuse it as an invented P2 sample.
 

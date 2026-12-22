@@ -10,4 +10,4 @@ Execution uses the pinned native catalog with Oko's tool policy. The worker read
 
 New chats register only `cua_repl_js` and `cua_repl_js_reset`. Existing chats retain their saved tool schemas and can still dispatch legacy aliases. App feature flags and model metadata determine native tool exposure; command permission profiles remain separate. These controls do not change the Codex desktop app or the user's `~/.codex/config.toml`.
 
-[Historical provider integration and verification](../history/agent/CODEX_MODELS_2026-10-30.md) is retained separately.
+Historical provider integration and verification is retained separately.

@@ -1,6 +1,6 @@
 # Reading Oko's Codex implementation
 
-Current source walkthrough, 27 October 2026. This explains existing behavior; the separate [memory research](../history/research/MEMORY_ARCHITECTURE_RESEARCH.md) is a proposal. The source comments added with this guide change no runtime instructions or behavior.
+Current source walkthrough, 27 October 2026. This explains existing behavior; the separate memory research is a proposal. The source comments added with this guide change no runtime instructions or behavior.
 
 ## Start here
 

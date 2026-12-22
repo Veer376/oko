@@ -6,7 +6,7 @@
 
 The user authorized implementation, confirmed the scratch folder, selected full access for this development phase and removed the whole-turn time cutoff. The foundation passed automated validation and was installed/relaunched with explicit approval. Window capture was subsequently implemented in source; its native acceptance is tracked in [SCENE_CAPTURE.md](../context/SCENE_CAPTURE.md). Live agent acceptance, approval UI and application-specific instructions remain pending. Sections describing future capabilities are proposals, not implemented behavior.
 
-The subsequent [Paper & Ink panel increment](../history/ui/SIDE_PANEL.md) implements single-thread history presentation, a native composer, structured streamed items/tools and staged image/file inputs. The panel owns presentation and draft state; the coordinator owns the conversation timeline and accepted inputs. The current presentation increment unifies compact/expanded content, ordinary history, native next-message skills and structured Working/file activity. New chats use Scratch; workspace selection is Coming soon and historical folder bindings remain. Human-message editing is removed. Voice-origin replies speak automatically while composer replies use manual Speak. Video analysis and explicit global-instruction bridging remain deferred. Panel build/test evidence and signed acceptance are recorded in that document independently of the foundation deployment below.
+The subsequent Paper & Ink panel increment implements single-thread history presentation, a native composer, structured streamed items/tools and staged image/file inputs. The panel owns presentation and draft state; the coordinator owns the conversation timeline and accepted inputs. The current presentation increment unifies compact/expanded content, ordinary history, native next-message skills and structured Working/file activity. New chats use Scratch; workspace selection is Coming soon and historical folder bindings remain. Human-message editing is removed. Voice-origin replies speak automatically while composer replies use manual Speak. Video analysis and explicit global-instruction bridging remain deferred. Panel build/test evidence and signed acceptance are recorded in that document independently of the foundation deployment below.
 
 This document explains the Codex foundation before we design screen context, application instructions or computer actions. The latest user choices below are the current contract; the implementation record at the end distinguishes delivered behavior from enhancements.
 
@@ -20,7 +20,7 @@ OpenAI recommends App Server for interactive product clients. The official TypeS
 
 **Scope now:** runtime ownership, configuration, authentication, typed protocol handling, conversations, cancellation, approval handling and tool execution plumbing.
 
-**Next design:** which screen/app context to collect, capture timing, privacy and retention, application-specific instructions, tool definitions and actual macOS actions. Microphone/Gemini correctness remains the separate pending task in [notes.md](../../notes.md).
+**Next design:** which screen/app context to collect, capture timing, privacy and retention, application-specific instructions, tool definitions and actual macOS actions. Microphone/Gemini correctness remains the separate pending task in notes.md.
 
 ## 2. Terms in plain language
 
@@ -40,7 +40,7 @@ These identities solve different problems. A recording ID identifies captured sp
 
 ## 3. Starting point: the previous M2 prototype
 
-The implemented baseline is [CodexAppServer.swift](../../Sources/Agent/CodexAppServer.swift), [CodexProtocol.swift](../../Sources/Agent/CodexProtocol.swift) and [AppCoordinator.swift](../../Sources/AppCoordinator.swift). [M2_CODEX_INTEGRATION.md](../history/milestones/M2_CODEX_INTEGRATION.md) describes that milestone. The broader [ARCHITECTURE.md](../ARCHITECTURE.md) includes future capabilities and is not proof they exist.
+The implemented baseline is CodexAppServer.swift, CodexProtocol.swift and [AppCoordinator.swift](../../Sources/AppCoordinator.swift). M2_CODEX_INTEGRATION.md describes that milestone. The broader [ARCHITECTURE.md](../ARCHITECTURE.md) includes future capabilities and is not proof they exist.
 
 | Current behavior | Proposed foundation |
 |---|---|
@@ -286,11 +286,11 @@ The adapter retains item lifecycle, arguments/results, structured files and turn
 
 Skills use native `skills/list`, including `~/.agents/skills`; selected native `skill` inputs apply to the next accepted message only. Same-name paths remain distinct and invalid selections are errors. No `$CODEX_HOME/AGENTS.md` rewrite occurs; explicit `~/.agents/AGENTS.md` bridging remains deferred. Embedded images/manual videos use native previews. Video attachments remain file references rather than native model ingestion.
 
-**Computer-control extension (15 October):** production workers register the bundled `companion-computer-use` root using 0.157.0's `skills/extraRoots/set`. Its skill input and current-run metadata accompany production turns without dynamic/MCP tools. Native sessions begin only on execution, preserve accepted foreground policy, and revoke on Stop/retirement/terminal turns. Test workers opt into this boundary explicitly. See [COMPUTER_CONTROL.md](../computer-use/COMPUTER_CONTROL.md).
+**Computer-control extension (15 October):** production workers register the bundled `companion-computer-use` root using 0.157.0's `skills/extraRoots/set`. Its skill input and current-run metadata accompany production turns without dynamic/MCP tools. Native sessions begin only on execution, preserve accepted foreground policy, and revoke on Stop/retirement/terminal turns. Test workers opt into this boundary explicitly. See COMPUTER_CONTROL.md.
 
 Voice-origin narration uses the existing streaming speech path; composer origin requires explicit Speak. Presentation changes do not change policy. New voice holds cancel/supersede narration and recording prevents automatic playback. Manual playback replaces the target. Stop/new chat/history navigation cancel playback; hiding preserves it.
 
-Current compact/expanded/voice automated verification passes; signed acceptance remains pending in [SIDE_PANEL.md](../history/ui/SIDE_PANEL.md). Baseline hosted slash testing did not reproduce the freeze; its cause and signed resolution remain unproven. The foundation's earlier build/deployment evidence does not establish this increment's behavior.
+Current compact/expanded/voice automated verification passes; signed acceptance remains pending in SIDE_PANEL.md. Baseline hosted slash testing did not reproduce the freeze; its cause and signed resolution remain unproven. The foundation's earlier build/deployment evidence does not establish this increment's behavior.
 
 ## October 15 latency implementation
 

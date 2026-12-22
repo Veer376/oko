@@ -28,7 +28,7 @@ Checked on this Mac on November 20 against the real diagnostics folder.
 **It can't explain time or cost.**
 - Model calls sit behind a collapsed "recorded model requests" line, as text, not a timeline.
 - There is no cost anywhere, no view across turns, and no way to find outliers.
-- The model is recorded as `openai-native` for gpt-6.2-sol, because the allowlist in [HarnessTurnDiagnostics](../../Sources/Agent/Harness/HarnessTurnDiagnostics.swift) only knows `gpt-6-luna`, `gpt-6-sol` and `gpt-6-astra`. Without the model, a turn can't be priced.
+- The model is recorded as `openai-native` for gpt-6.2-sol, because the allowlist in [HarnessTurnDiagnostics](../../Sources/Agent/HarnessTurnDiagnostics.swift) only knows `gpt-6-luna`, `gpt-6-sol` and `gpt-6-astra`. Without the model, a turn can't be priced.
 
 **History is short.**
 - The metadata journal keeps seven days or 16 MiB, and captured text keeps 24 hours. The size limit comes first: November 20 wrote 6.8 MiB, so 16 MiB holds about 2.4 days. 41% of those bytes came from test runs, which write into the same journal.
