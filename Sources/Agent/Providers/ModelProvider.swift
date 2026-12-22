@@ -1,6 +1,6 @@
 import Foundation
 
-/// One extensible model backend (for example, ChatGPT OAuth or a local CLIProxyAPI server).
+/// One extensible model backend (for example, OpenAI or Claude).
 /// Each provider owns its own endpoint, auth, catalog decoding, and model selection rules.
 protocol ModelProvider: Sendable {
     var id: String { get }

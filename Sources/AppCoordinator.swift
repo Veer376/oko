@@ -608,7 +608,6 @@ final class AppCoordinator: NSObject, ObservableObject {
     private lazy var providerRegistry = ModelProviderRegistry(
         providers: [
             ChatGPTProvider(authorization: harnessAuthorization),
-            CLIProxyProvider(),
             ClaudeProvider(keys: claudeKeys)
         ],
         initialModelID: initialAgentSettings.openAIModel)

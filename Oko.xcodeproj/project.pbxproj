@@ -186,7 +186,6 @@
 		8092B943FD805B8529D3ABD0 /* ComputerUseDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBCAAE5A9015BB7394D0796C /* ComputerUseDiscovery.swift */; };
 		8163105E0F5BB1A3B1892381 /* CanvasSVGSanitizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D43F642DD1121C92062C956 /* CanvasSVGSanitizer.swift */; };
 		816E7E99BCCAD42E75151966 /* ComputerUseConsentPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761D65EE614B896DB686680E /* ComputerUseConsentPanel.swift */; };
-		829698AFAC364C1806FA092D /* CLIProxyProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 965C8EC0B9B5083678204A77 /* CLIProxyProvider.swift */; };
 		82C3E1451900A37AA8620814 /* NativeDriverClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ADA9F02770E46D22FF088D9 /* NativeDriverClientTests.swift */; };
 		82E5D176FC813CD3A7E3CE95 /* cmark-gfm in Frameworks */ = {isa = PBXBuildFile; productRef = 434E79D6AD055A130737137B /* cmark-gfm */; };
 		8557AD5E3AAF403915697D88 /* DisplaySnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6230809DFA275779CBAE7EB3 /* DisplaySnapshot.swift */; };
@@ -648,7 +647,6 @@
 		956C4C53578AFDA98A6B3A81 /* AgentTurnDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentTurnDiagnostics.swift; sourceTree = "<group>"; };
 		95B416C2B87681928B06FA9D /* HarnessCommandTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandTool.swift; sourceTree = "<group>"; };
 		95FBAFF32DF7781798EDF76C /* ModelClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelClient.swift; sourceTree = "<group>"; };
-		965C8EC0B9B5083678204A77 /* CLIProxyProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CLIProxyProvider.swift; sourceTree = "<group>"; };
 		9AD42E2259399425F862D106 /* ClaudeKeySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeKeySettings.swift; sourceTree = "<group>"; };
 		9ADA9F02770E46D22FF088D9 /* NativeDriverClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDriverClientTests.swift; sourceTree = "<group>"; };
 		9D9A8D72558085EF04CCD073 /* NativeMicrophoneSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeMicrophoneSmokeTests.swift; sourceTree = "<group>"; };
@@ -1681,7 +1679,6 @@
 			isa = PBXGroup;
 			children = (
 				91574A934FCAF685E469223E /* ChatGPTProvider.swift */,
-				965C8EC0B9B5083678204A77 /* CLIProxyProvider.swift */,
 				67B56042232107464A9D110F /* ModelProvider.swift */,
 				B289466CB405784BDE7C0321 /* ModelProviderRegistry.swift */,
 				963D422121E3D73A2108991D /* Claude */,
@@ -2128,7 +2125,6 @@
 				544C967712E04537C71E79B4 /* BackgroundCommandWakeups.swift in Sources */,
 				200D2743B65767208E2D01C3 /* BackgroundCommands.swift in Sources */,
 				EC5B4463EB51DC059C51B906 /* BoundedSpeechPhrasePlanner.swift in Sources */,
-				829698AFAC364C1806FA092D /* CLIProxyProvider.swift in Sources */,
 				F39E9CAFDE5CC3AFB5056034 /* CanvasAppFiles.swift in Sources */,
 				B7F979480F44E9E62F87E029 /* CanvasCoordinator.swift in Sources */,
 				638A013924BD97085DC1B33E /* CanvasMediaRewriter.swift in Sources */,
