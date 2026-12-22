@@ -14,11 +14,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def require_oko_stopped():
-    state = subprocess.run(["/usr/bin/pgrep", "-x", "Oko"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    if state.returncode == 0:
-        raise RuntimeError("Quit Oko before this run; its active ChatGPT session must keep exclusive ownership of its credentials.")
-    if state.returncode != 1:
+    """The app or a live test may own the sign-in. An offline test host is also called Oko, but never opens its lock."""
+    owners = subprocess.run(["/usr/sbin/lsof", "-t", str(Path.home() / ".oko/harness/session.lock")], capture_output=True, text=True).stdout.split()
+    state = subprocess.run(["/usr/bin/pgrep", "-x", "Oko"], capture_output=True, text=True)
+    if state.returncode not in (0, 1):
         raise RuntimeError("Could not inspect running Oko processes. No live request was started.")
+    paths = [subprocess.run(["/bin/ps", "-o", "comm=", "-p", pid], capture_output=True, text=True).stdout for pid in state.stdout.split()]
+    if owners or any("/Build/Products/" not in path for path in paths if path):
+        raise RuntimeError("Quit Oko before this run; its active ChatGPT session must keep exclusive ownership of its credentials.")
 
 
 def main():

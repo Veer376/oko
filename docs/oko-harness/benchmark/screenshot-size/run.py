@@ -33,7 +33,7 @@ import score
 
 ROOT = questions.HERE.parents[3]
 TURN = Path("/private/tmp/oko-live-turn")
-OKO, OKO_ID = "/Applications/Oko.app", "dev.macvoicecompanion.prototype"
+OKO, LOCK = "/Applications/Oko.app", Path.home() / ".oko/harness/session.lock"
 DIAGNOSTICS = Path.home() / ".oko/diagnostics"
 TURN_SECONDS = 19 * 60
 FINAL = {"usage-limit", "sign-in", "failures", "disk"}
@@ -55,17 +55,28 @@ def oko_idle_seconds():
     return (datetime.now(timezone.utc) - datetime.fromisoformat(last.replace("Z", "+00:00"))).total_seconds()
 
 
+def pids(*command):
+    return subprocess.run(command, capture_output=True, text=True).stdout.split()
+
+
+def installed_oko():
+    """The app itself. The unit tests of other sessions also run as "Oko", from their build folders."""
+    return [pid for pid in running("Oko") if "".join(pids("ps", "-o", "comm=", "-p", pid)).startswith(OKO)]
+
+
 def quit_oko():
-    """True when Oko is closed. Asks it to quit; never forces it, and never while it is in use.
-    A test of another session also runs as "Oko" and would hear the same request, so that one is waited for."""
-    paths = [subprocess.run(["ps", "-o", "comm=", "-p", pid], capture_output=True, text=True).stdout.strip() for pid in running("Oko")]
-    if not paths:
-        return True
-    if any(not path.startswith(OKO) for path in paths) or oko_idle_seconds() < 300:
+    """True when nobody uses the ChatGPT sign-in: its lock is free and the installed Oko is closed.
+    Asks exactly that process to quit; never forces it, and never within 5 minutes of its last use."""
+    app = installed_oko()
+    if set(pids("lsof", "-t", str(LOCK))) - set(app):
+        return False  # a live test of another session holds the sign-in
+    if app and oko_idle_seconds() < 300:
         return False
-    subprocess.run(["osascript", "-e", f'tell application id "{OKO_ID}" to quit'], capture_output=True)
+    for pid in app:
+        subprocess.run(["osascript", "-l", "JavaScript", "-e",
+                        f'ObjC.import("AppKit"); $.NSRunningApplication.runningApplicationWithProcessIdentifier({pid}).terminate'], capture_output=True)
     for _ in range(30):
-        if not running("Oko"):
+        if not installed_oko() and not pids("lsof", "-t", str(LOCK)):
             return True
         time.sleep(1)
     return False
@@ -84,12 +95,12 @@ def take_turn(name):
         if quit_oko():
             return
         give_back(reopen=False)
-        say("Oko or a test of it is in use; asking again in 2 minutes")
+        say("Oko is in use, or a live test has the sign-in; asking again in 2 minutes")
         time.sleep(120)
 
 
 def give_back(reopen=True):
-    if reopen and not running("Oko"):
+    if reopen and not installed_oko():
         subprocess.run(["open", OKO])
     (TURN / "who").unlink(missing_ok=True)
     TURN.rmdir()
