@@ -319,6 +319,22 @@ final class LiveTurnTests: XCTestCase {
         XCTAssertEqual(judge.heard, ["Open Safari."])
     }
 
+    func testEachPauseIsToldOnceBeforeTheTurnCanEnd() async {
+        let turn = Turn(words: ["Look at this", "Look at this and at the chart?"])
+        turn.hear(.quiet, 3)
+        XCTAssertEqual(turn.pauses, 0, "Nobody has spoken")
+        turn.hear(.loud, 0.8); turn.hear(.quiet, 0.2)
+        XCTAssertEqual(turn.pauses, 0, "Too short to be a pause")
+        turn.hear(.quiet, 0.12); await turn.settle()
+        XCTAssertEqual(turn.pauses, 1)
+        turn.hear(.quiet, 0.24); await turn.settle()
+        XCTAssertEqual(turn.pauses, 1)
+        turn.hear(.loud, 0.8); turn.hear(.quiet, 0.32)
+        XCTAssertEqual([turn.pauses, turn.ends.count], [2, 0], "They went on: the next pause is another one")
+        await turn.settle(); turn.hear(.quiet, 0.4)
+        XCTAssertEqual([turn.pauses, turn.ends.count], [2, 1])
+    }
+
     func testAWaitKeepsListeningUntilTheTwoSecondFallback() async {
         let judge = TurnJudgeFixture(verdicts: [.wait])
         var ends: [LiveTurnEnd] = []
@@ -577,6 +593,7 @@ final class TurnJudgeFixture: TurnJudging, @unchecked Sendable {
 private final class Turn {
     private(set) var ends = [LiveTurnEnd]()
     private(set) var readings = 0
+    private(set) var pauses = 0
     private(set) var detector: LiveTurnDetector!
 
     init(person: Float? = nil, faintest: Float = SpeechActivity.quietest, words: [String]?, stuck: Bool = false) {
@@ -586,7 +603,7 @@ private final class Turn {
             if stuck { try await Task.sleep(for: .seconds(60)) }
             guard words != nil else { throw TranscriptionError.localInference }
             return words?.isEmpty == false ? words!.removeFirst() : ""
-        }) { [weak self] in self?.ends.append($0) }
+        }, onPause: { [weak self] in self?.pauses += 1 }) { [weak self] in self?.ends.append($0) }
     }
 
     /// Lets a reading in progress finish.

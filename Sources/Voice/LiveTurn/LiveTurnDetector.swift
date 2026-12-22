@@ -40,6 +40,9 @@ struct LiveTurnEnd: Codable, Sendable, Equatable {
 /// second to be heard, and a person who goes on before then only adds to their request.
 /// When they speak again after a reading, the next pause is read anew. Times are audio time,
 /// so a slow reading never shortens a pause.
+///
+/// `onPause` tells that the words up to a pause are about to be read. That is 0.3 s before the
+/// turn can end at the earliest, which is time to prepare what the request needs.
 @MainActor
 final class LiveTurnDetector {
     struct Timing: Sendable, Equatable {
@@ -81,6 +84,7 @@ final class LiveTurnDetector {
     private let judged: Bool
     /// The words in a part of the recording.
     private let transcribe: @MainActor (Range<TimeInterval>) async throws -> String
+    private let onPause: @MainActor () -> Void
     private let onEnd: @MainActor (LiveTurnEnd) -> Void
     /// Whether the person's voice was known before this turn, so that others can be told apart
     /// even before they speak.
@@ -94,6 +98,7 @@ final class LiveTurnDetector {
 
     init(person: PersonsVoice = .init(), timing: Timing = .init(), judge: any TurnJudging,
          transcribe: @escaping @MainActor (Range<TimeInterval>) async throws -> String,
+         onPause: @escaping @MainActor () -> Void = {},
          onEnd: @escaping @MainActor (LiveTurnEnd) -> Void) {
         activity = SpeechActivity(person: person)
         knowsPerson = person.loudness != nil
@@ -101,6 +106,7 @@ final class LiveTurnDetector {
         self.judge = judge
         judged = judge.isAvailable
         self.transcribe = transcribe
+        self.onPause = onPause
         self.onEnd = onEnd
         if judged { Task { await judge.prepare() } }
     }
@@ -200,6 +206,7 @@ final class LiveTurnDetector {
             running = nil
             evaluate()
         })
+        onPause()
     }
 
     private func wait(after ending: RequestEnding) -> TimeInterval {
