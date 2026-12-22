@@ -8,9 +8,16 @@ final class ClaudeProvider: ModelProvider, Sendable {
         let name: String
     }
 
+    /// Answers when no model from the catalog is chosen.
+    static let standard = CatalogEntry(id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5")
+    /// Every current line, lightest first. A model is listed once it has answered Oko's own kind
+    /// of request: a picture, a tool, a follow-up and a web search.
     static let catalog: [CatalogEntry] = [
-        .init(id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5"),
         .init(id: "claude-haiku-5-5", name: "Claude Haiku 5.5"),
+        standard,
+        .init(id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6"),
+        .init(id: "claude-opus-5-6", name: "Claude Opus 5.6"),
+        .init(id: "claude-fable-5-2", name: "Claude Fable 5.2"),
     ]
     static let efforts: [AgentReasoningEffort] = [.low, .medium, .high]
 
@@ -37,7 +44,7 @@ final class ClaudeProvider: ModelProvider, Sendable {
         guard keys.hasKey else {
             throw AgentError.localRequestFailed("Add a Claude API key in Settings → Account to use Claude.")
         }
-        let entry = Self.catalog.first { $0.id == model } ?? Self.catalog[0]
+        let entry = Self.catalog.first { $0.id == model } ?? Self.standard
         let models = try await models(refresh: false)
         let selected = models.first { $0.id == entry.id }
         let level = selected?.preferredEffort(effort.map { AgentReasoningEffort(rawValue: $0) }) ?? .low

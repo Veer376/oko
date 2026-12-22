@@ -1,6 +1,18 @@
 # Claude provider
 
-Oko can answer with Claude through the person's own Anthropic API key. Paste the key in **Settings → Account → Claude**. Oko checks it with Anthropic's free models endpoint before saving it. A key Anthropic refuses is not saved. If Anthropic can't be reached, the key is saved and the note says it wasn't checked. Once a key is saved, **Claude Sonnet 5.5** and **Claude Haiku 5.5** appear in the model menu. Requests are billed to the person's Anthropic account.
+Oko can answer with Claude through the person's own Anthropic API key. Paste the key in **Settings → Account → Claude**. Oko checks it with Anthropic's free models endpoint before saving it. A key Anthropic refuses is not saved. If Anthropic can't be reached, the key is saved and the note says it wasn't checked. Once a key is saved, Claude's models appear in the model menu. Requests are billed to the person's Anthropic account.
+
+| In the menu | Price per million tokens, in / out | First word* |
+| --- | --- | --- |
+| Claude Haiku 5.5 | $0.10 / $0.50 | 0.8 s |
+| Claude Sonnet 5.5 | $2 / $10 | 1.1 s |
+| Claude Sonnet 5.6 | $2 / $10 | 0.7 s |
+| Claude Opus 5.6 | $4 / $20 | 1.3 s |
+| Claude Fable 5.2 | $8 / $40 | 0.8 s |
+
+\* The middle of 5 plain questions with a prompt of two lines, at effort `low`, 22 December. Oko's own prompt and the screen are much longer, so in the app it takes longer; compare the models there before choosing one for speed. Haiku costs five times as much for prompts over 100,000 tokens.
+
+The list is written by hand (`ClaudeProvider.catalog`): new models change what they accept, so each one is first tried with Oko's kind of request. On 22 December all five handled a picture, a tool call with its result, a follow-up after the clock had changed, and a web search.
 
 The key lives in `~/.oko/providers/claude-api-key`. The file is mode 0600 and its folder 0700, the same protection Oko gives its ChatGPT tokens. Diagnostics and error text redact the `x-api-key` header value.
 
@@ -25,7 +37,7 @@ Responses body ── ClaudeRequest ──► POST /v1/messages (HTTP, streamed)
 
 Claude takes no persistent socket, so each request is an HTTP POST. When a recording starts, `ModelClient.prepareConnection()` sends a bare `HEAD` to the API's origin, without the key, and the request that follows reuses that connection. On 18 December a new connection cost about 0.3 s, and twice 1.8 s and 3.3 s, on the person's network.
 
-Sonnet 5.5 requests ask for server-side refusal fallback (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`). Haiku 5.5 has none. A whole request is cached through a top-level `cache_control`.
+Every model but Haiku asks for server-side refusal fallback (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`). Haiku 5.5 has none ([which model takes over](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/fallback-models)). A whole request is cached through a top-level `cache_control`.
 
 ## Claude's answer in the history
 

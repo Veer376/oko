@@ -34,7 +34,8 @@ enum ClaudeRequest {
         "block_binding": .object(["prefix_mismatch_behavior": .string("drop_block")]),
     ])
     /// Models that accept server-side refusal fallback (`fallbacks: "default"`).
-    static let fallbackModels: Set<String> = ["claude-sonnet-5-5", "claude-opus-5-5"]
+    static let fallbackModels: Set<String> = ["claude-sonnet-5-5", "claude-sonnet-5-6", "claude-opus-5-5", "claude-opus-5-6",
+                                              "claude-fable-5-2"]
 
     static func messagesBody(fromResponses body: Data) throws -> Data {
         let request: JSONValue

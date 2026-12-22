@@ -206,6 +206,25 @@ final class ClaudeWireTests: XCTestCase {
         XCTAssertNoThrow(try store.remove())
     }
 
+    func testEveryLineOfClaudeCanBeChosenAndOnlyHaikuHasNoFallback() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = ClaudeAPIKeyStore(directory: directory)
+        try store.save("sk-ant-api03-fixture-0123456789")
+        let provider = ClaudeProvider(keys: store)
+        let models = try await provider.models(refresh: false)
+        for line in ["Haiku", "Sonnet", "Opus", "Fable"] {
+            XCTAssertTrue(models.contains { $0.name.contains(line) }, line)
+        }
+        for model in models {
+            let selection = try await provider.modelSelection(model: model.id, effort: nil)
+            XCTAssertEqual([selection.slug, selection.name], [model.id, model.name])
+            XCTAssertEqual(ClaudeRequest.fallbackModels.contains(model.id), !model.name.contains("Haiku"), model.name)
+        }
+        let unknown = try await provider.modelSelection(model: "claude-nobody-knows", effort: nil)
+        XCTAssertEqual(unknown.slug, ClaudeProvider.standard.id)
+    }
+
     @MainActor
     func testSettingsSaveOnlyAKeyClaudeDoesNotRefuse() async {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
