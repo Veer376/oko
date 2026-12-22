@@ -15,7 +15,7 @@ Three things to ask it:
 | --- | --- |
 | Hold ⌘⌥, talk, let go | Ask, with a picture of the window in front |
 | Double-tap ⌘⌥ | Talk [hands-free](docs/voice/LIVE_MODE.md). Oko notices when you have finished, answers, and listens again |
-| Tap ⌘⌥ while it works | Stop. This also ends a hands-free conversation, like Esc or a minute of silence |
+| Tap ⌘⌥ while it works | Stop. This also ends a hands-free conversation, and so does a minute of silence |
 | ⌃Space | Open the conversation, to read or to type |
 
 ## What you need
