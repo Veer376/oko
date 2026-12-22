@@ -1,0 +1,47 @@
+name: Install Oko
+
+# Runs the install command on Macs that never had Oko, whenever there is a new release.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-26, xcode-27]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install on a Mac without Oko
+        run: |
+          sw_vers
+          bash < scripts/install.sh
+          sleep 10
+          pgrep -lx Oko
+      - name: Picture of the first start
+        if: always()
+        run: screencapture -x first-start.png || true
+      - name: Run it again, with nothing to do
+        run: bash < scripts/install.sh | tee again.txt && grep -q "it is the newest" again.txt
+      - name: Replace an Oko somebody built
+        run: |
+          pkill -x Oko && sleep 2
+          codesign --force --sign - /Applications/Oko.app
+          bash < scripts/install.sh | tee other.txt && grep -q "took the place\|in the Trash" other.txt
+          sleep 10
+          pgrep -lx Oko
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: first-start-${{ matrix.mac }}
+          path: first-start.png
+          if-no-files-found: ignore
