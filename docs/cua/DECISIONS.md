@@ -32,6 +32,7 @@ For attended use/demos, Aryaveer authorized foreground delivery by default befor
 | 2026-11-18 | **Bind the exact grant when approval completes and check it at the native pipe write.** Revocation cancels in-flight work; regranting does not revive it. | Checks before an asynchronous actor hop alone allow stale queued input. Already-sent input remains unknown. |
 | 2026-11-18 | **Remember application decline and revocation for the turn, including script resets.** | A script must not immediately reopen the same card through a later cell or route; a new user turn may ask again. |
 | 2026-11-18 | **Disconnect the legacy bridge while removing its selected-apps UI.** Model registration remains slice 5. | The old bridge cannot enforce the new application grants, and preserving its route would bypass them. |
+| 2026-12-22 | **The picture that goes with a voice request shows the whole display**, as it has since 21 November. A look or an action through `cua` still targets one window. | Oko points at things anywhere on the screen. The [privacy page](../product/PRIVACY.md) says what is sent. |
 
 ### Slice 4 decisions, 2026-11-18
 
@@ -58,7 +59,6 @@ For attended use/demos, Aryaveer authorized foreground delivery by default befor
 - **A look is one window:** the front window of the app in front (never Oko's own), or a handle's own window. Never the whole display.
 - **`state` lasts for one turn**, like today's bindings. Looks and handles are per turn too.
 - **Invocation screenshot through the driver, later** (slice 7). Not needed for `cua.click()`: the model looks first. Worth it only if a measurement shows the driver's look, which always reads the accessibility tree too, is fast enough.
-- **Invocation context stays one window.** Other visible apps could be named in text so the model knows they exist and can ask for them.
 
 ## Open
 

@@ -20,10 +20,12 @@ invocation window is known), and one of:
 - Neither, when a field/selection is absent, protected, inconsistent or cannot
   be associated with the invocation window.
 
-When a window image is available, `screenshot` has a **local file path**,
-`scope: "window"`, and `pixels: [width,height]`. The saved `window.png` is
-not added as a `localImage` input. Explicit image attachments retain their
-normal behavior. Screenshots are historical visual context, **not** CUA
+When there is a picture, the local record has a `screenshot` with its **file
+path**, `pixels: [width,height]` and `scope`: `"display"` for a voice request,
+which shows the whole display, or `"window"` for `/context`. The file is called
+`window.png` in both cases. The model gets the picture as an image, without
+this part of the record. Explicit image attachments retain their normal
+behavior. Screenshots are historical visual context, **not** CUA
 coordinate-click capture tokens.
 
 Avoid flooding model context: no `schemaVersion`, `captureId`, launch time,
