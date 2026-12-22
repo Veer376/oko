@@ -15,9 +15,17 @@ const STEPS = ['wake', 'think', 'speak', 'hear', 'see', 'touch', 'keys', 'rest']
 const LABEL = { wake: 'Wake', think: 'Think', speak: 'Speak', hear: 'Hear', see: 'See', touch: 'Touch', keys: 'Keys', rest: 'Awake' };
 const SENSES = ['think', 'speak', 'hear', 'see', 'touch'];
 const WORD = { closed: 'not yet', now: 'now', open: 'awake', skipped: 'skipped' };
-const CASES = [['plan', 'Plan can’t run Oko'], ['stall', 'Download stops at 41%'], ['granted', 'Permissions already allowed'], ['nonotch', 'Mac without a notch'], ['intel', 'Intel Mac']];
+const CASES = [['refused', 'Key is refused'], ['plan', 'Plan can’t run Oko'], ['stall', 'Download stops at 41%'], ['granted', 'Permissions already allowed'], ['nonotch', 'Mac without a notch'], ['intel', 'Intel Mac']];
 const fresh = (done = false) => ({ got: +done, p: done * 100, v: 0, is: done ? 'done' : 'idle', stalled: false, quiet: false });
 const S = { step: 'wake', sense: {}, cases: new Set(), dl: fresh() };
+
+// The ways in, the fastest first. A key is pasted into the card; ChatGPT signs in through the browser.
+const KEYS = { claude: { name: 'Claude', company: 'Anthropic' }, openai: { name: 'OpenAI', company: 'OpenAI' } };
+const WAYS = [
+  { label: 'Claude key', why: 'Recommended · fastest', best: true, run: () => keyCard('claude') },
+  { label: 'ChatGPT', why: 'Uses your plan', run: () => signIn() },
+  { label: 'OpenAI key', why: 'Paid by use', run: () => keyCard('openai') },
+];
 
 // Timers belong to the step that set them: entering another step drops them.
 let run = 0;
@@ -249,8 +257,12 @@ const FLOW = {
   },
   think() {
     S.sense.think = 'now';
-    say('First, a mind.', { sub: 'Oko thinks with your ChatGPT account. It has no account of its own, so there is nothing new to sign up for.',
-      actions: [{ label: 'Sign in with ChatGPT', kind: 'solid', run: signIn }] });
+    const ways = el('div', 'ways');
+    for (const way of WAYS) {
+      const tile = button('', way.best ? 'way best' : 'way', way.run);
+      tile.append(el('b', '', way.label), el('span', '', way.why)); ways.append(tile);
+    }
+    say('First, a mind.', { sub: 'Choose what Oko thinks with. You can add the others later in Settings.', extra: ways });
   },
   speak() {
     if (S.dl.is === 'done') { enter('hear'); return; }
@@ -327,9 +339,42 @@ const FLOW = {
 
 function hello(listed) {
   const needs = el('dl', 'needs');
-  for (const [name, why] of [['Think', 'Your ChatGPT account. Oko has none of its own.'], ['Speak', 'Two voice models, about 770 MB, kept on this Mac.'], ['Hear', 'The microphone, only while you hold its keys.'], ['See', 'Screen Recording, to look at the window you ask about.'], ['Touch', 'Accessibility, to read a selection and write at your cursor.']]) needs.append(el('dt', '', name), el('dd', '', why));
+  for (const [name, why] of [['Think', 'A Claude key, your ChatGPT account or an OpenAI key.'], ['Speak', 'Two voice models, about 770 MB, kept on this Mac.'], ['Hear', 'The microphone, only while you hold its keys.'], ['See', 'Screen Recording, to look at the window you ask about.'], ['Touch', 'Accessibility, to read a selection and write at your cursor.']]) needs.append(el('dt', '', name), el('dd', '', why));
   say(`This is Oko. It lives ${S.cases.has('nonotch') ? 'up here' : 'in your notch'}.`, { sub: listed ? null : 'It wakes up one sense at a time. About two minutes, and you can skip any of them.', extra: listed ? needs : null,
     actions: [next('think', 'Wake Oko'), ...(listed ? [] : [{ label: 'What will it ask for?', kind: 'quiet', run: () => hello(true) }])] });
+}
+
+/// A key goes into the card itself. Getting one means leaving: the card folds away and a click brings it back.
+function keyCard(id, note) {
+  const { name, company } = KEYS[id], row = el('div', 'keyrow'), field = el('input');
+  Object.assign(field, { type: 'password', placeholder: `Paste your ${name} key`, autocomplete: 'off', spellcheck: false });
+  field.setAttribute('aria-label', `${name} key`);
+  const use = button('Use this key', 'solid', () => checkKey(id)); use.disabled = true;
+  field.addEventListener('input', () => { use.disabled = !field.value.trim(); });
+  field.addEventListener('keydown', (event) => { if (event.key === 'Enter' && field.value.trim()) checkKey(id); });
+  row.append(field, use);
+  say(`Paste your ${name} key.`, { tone: note ? 'warn' : null, extra: row,
+    sub: note ?? `It stays in a file on this Mac and goes only to ${company}, who bill you for what you use.`,
+    actions: [{ label: 'Where do I get one?', kind: 'quiet', run: () => keysPage(id) }, { label: 'Back', kind: 'quiet', run: () => enter('think') }] });
+  field.focus();
+}
+function keysPage(id) {
+  const { name } = KEYS[id];
+  shape('peek'); eyes.setSignal('attention'); tell('Oko waits in the notch. Click it when you have your key.', 5200);
+  const box = el('div', 'pane'), body = el('div', 'pane__body'), row = el('div', 'pane__go');
+  box.innerHTML = `<div class="pane__bar"><i></i><i></i><i></i><span>${name} · API keys</span></div>`;
+  row.append(button('Copy the key and go back', 'dark', () => { closeSystem(); keyCard(id); }));
+  body.append(el('p', '', `The page where ${KEYS[id].company} makes a key for you opens here.`), row); box.append(body);
+  system(box, 'Stand-in for your browser');
+}
+function checkKey(id) {
+  const { name } = KEYS[id];
+  eyes.setState('loading'); say('Checking the key…', { sub: `Oko asks ${KEYS[id].company} whether it works. This is free.` });
+  later(1200, () => {
+    eyes.setState('idle');
+    if (S.cases.has('refused')) { eyes.playBit('doubt'); keyCard(id, `${name} didn’t accept this key. Copy it again.`); return; }
+    got('think'); say(`${name} is connected.`, { sub: 'Oko can think now.' }); later(1700, () => enter('speak'));
+  });
 }
 
 function signIn() {
