@@ -54,7 +54,7 @@ The code is in [Sources/HostActions/InsertHere](../../Sources/HostActions/Insert
 
 To run the signed-app checks:
 
-1. Turn the debug menu on with `defaults write dev.macvoicecompanion.prototype ComposerInsert.debugMenu -bool YES` and restart Oko.
+1. Turn the debug menu on with `defaults write <bundle ID> ComposerInsert.debugMenu -bool YES` (the bundle ID is the `OKO_BUNDLE_ID` of your `Configuration/Local.xcconfig`) and restart Oko.
 2. Click into a composer, press and release the shortcut, then open the Oko menu. Click a command directly in the **Composer insert test** section. Each command waits 3 or 30 seconds before inserting, which leaves time to switch away or edit the field.
 3. Reopen the Oko menu to read the result below **Composer insert test**. It shows the outcome, method, target age and duration, and when no composer was captured, why. The same facts, without any text, are in the diagnostics as the `composerInsert` event.
 4. **Paste key goes to** switches between the app's process and the whole system, to compare the two in Chrome.

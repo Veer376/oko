@@ -1104,17 +1104,15 @@ final class CanvasCoordinatorTests: XCTestCase {
         let paperBlur = try await web.call(#"return getComputedStyle(document.querySelector('section[data-id="top"]')).backdropFilter || getComputedStyle(document.querySelector('section[data-id="top"]')).webkitBackdropFilter"#, [:]) as? String ?? ""
         XCTAssertEqual(paperBlur, "none", "Paper style must remain unaffected (no blur cascade)")
 
-        // Restore glass and snapshot overlapping canvases for visual inspection
+        // Restore glass and keep a picture of the overlapping canvases in the test result, to look at by eye
         try await web.setStyle(.glass)
         try await Task.sleep(for: .milliseconds(150))
-        let outDir = URL(fileURLWithPath: "/Users/aryaveer/.local-system/scratch/2026-11-26/canvas-visual-check", isDirectory: true)
-        try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
         let cfg = WKSnapshotConfiguration()
         cfg.rect = CGRect(x: 100, y: 70, width: 700, height: 480)
-        let img = try await web.webView.takeSnapshot(configuration: cfg)
-        if let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff), let png = rep.representation(using: .png, properties: [:]) {
-            try png.write(to: outDir.appendingPathComponent("overlap-blur-and-live-resize.png"))
-        }
+        let picture = XCTAttachment(image: try await web.webView.takeSnapshot(configuration: cfg))
+        picture.name = "overlap-blur-and-live-resize"
+        picture.lifetime = .keepAlways
+        add(picture)
     }
 
     func testTitleBarControlsHitZonesAndResizeExclusion() {

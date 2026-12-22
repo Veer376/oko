@@ -394,10 +394,11 @@ class DiagnosticsCLI(unittest.TestCase):
     def testExplicitSystemReportExportChecksAppIdentity(self):
         reports = self.root / 'Library/Logs/DiagnosticReports'
         reports.mkdir(parents=True)
-        app = {'procName': 'Oko', 'bundleInfo': {'CFBundleIdentifier': 'dev.macvoicecompanion.prototype'}}
+        app = {'procName': 'Oko', 'bundleInfo': {'CFBundleIdentifier': 'com.example.oko'}}
         other = {'procName': 'Oko', 'bundleInfo': {'CFBundleIdentifier': 'example.other.app'}}
         (reports / 'Oko-2026-11-12.ips').write_bytes(b'{}\n' + diagnostics.encode(app))
         (reports / 'Oko-other.ips').write_bytes(b'{}\n' + diagnostics.encode(other))
+        (self.root / 'status.json').write_bytes(diagnostics.encode({'build': {'bundleID': 'com.example.oko'}}))
         self.rows(1)
         output = self.root / 'out'
         with mock.patch.object(diagnostics.Path, 'home', return_value=self.root):

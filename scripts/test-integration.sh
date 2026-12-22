@@ -15,12 +15,22 @@ command -v xcodebuild >/dev/null || { echo "Install Xcode Command Line Tools bef
 
 # Isolate build artifacts from the running signed Oko app and its TCC identity.
 derived="${COMPANION_TEST_DERIVED_DATA:-${TMPDIR:-/tmp/}oko-integration-derived-data}"
+
+# `automated` and `all` run every part, so that one stale file or failing test hides nothing.
+# The last lines name the parts that failed, and the run then ends with an error.
+failed=()
+part() {
+  local name="$1"; shift
+  "$@" || failed+=("$name")
+}
+
 if [[ "$mode" == automated || "$mode" == all ]]; then
-  python3 scripts/generate-design-tokens.py --check
-  python3 scripts/generate-signature-icons.py --check
-  node scripts/export-signature-kit.mjs --check
+  part "design tokens" python3 scripts/generate-design-tokens.py --check
+  part "signature icons" python3 scripts/generate-signature-icons.py --check
+  part "signature kit" node scripts/export-signature-kit.mjs --check
 fi
-xcodegen generate --spec project.yml
+# In the same order every time, as in setup.sh.
+SWIFT_DETERMINISTIC_HASHING=1 xcodegen generate --spec project.yml
 
 options=(
   -project Oko.xcodeproj
@@ -258,16 +268,24 @@ else
       selectors+=("-only-testing:OkoTests/$suite")
     done
   fi
+  # A home folder of their own for the tests. In the real one they would write their
+  # copy of the chat list over the one of the Oko this person uses.
+  rm -rf "$derived/home"; mkdir -p "$derived/home"
+  export TEST_RUNNER_CFFIXED_USER_HOME="$derived/home"
   if [[ "$mode" == all ]]; then
-    xcodebuild test "${options[@]}" CODE_SIGNING_ALLOWED=NO
+    part "Swift tests" xcodebuild test "${options[@]}" CODE_SIGNING_ALLOWED=NO
   else
-    xcodebuild test "${options[@]}" "${selectors[@]}" CODE_SIGNING_ALLOWED=NO
+    part "Swift tests" xcodebuild test "${options[@]}" "${selectors[@]}" CODE_SIGNING_ALLOWED=NO
   fi
 fi
 
 if [[ "$mode" == automated || "$mode" == all ]]; then
   # Recursive discovery includes feature-owned Python contracts and offline benchmark tests.
   # Native/service acceptance is opt-in in the Swift suites above.
-  python3 -B -m unittest discover -s Tests -p "test_*.py"
-  python3 -B -m unittest discover -s ComputerUse/tests -p "test_native_driver_embedding.py"
+  part "Python tests" python3 -B -m unittest discover -s Tests -p "test_*.py"
+  part "driver embedding tests" python3 -B -m unittest discover -s ComputerUse/tests -p "test_native_driver_embedding.py"
+  if (( ${#failed[@]} )); then
+    printf 'Failed: %s\n' "${failed[@]}" >&2
+    exit 1
+  fi
 fi

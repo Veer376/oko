@@ -2,7 +2,7 @@
 
 Implemented and installed/relaunched with explicit approval on 12 October 2026; signed-app capture and live-model acceptance pending. The installed executable matches tested staging and retains the previous signing requirement. That stage captured one window per invocation. The current 14 October source contract also keeps explicit composer screenshots separate from a recording-bound screenshot in one submission; its fixture verification passes; signed acceptance remains pending. Accessibility snapshots, selected text, pointer targeting, drawing, recording history and native actions remain subsequent capabilities.
 
-Current source: automatic voice context and `/context` use [invocation context](WINDOW_CONTEXT.md), which sends semantic text and any captured screenshot as image input. `/screenshot` retains its separate image-input behavior. The older installation and acceptance evidence below applies to the original explicit capture path.
+Current source: automatic voice context and `/context` use [invocation context](WINDOW_CONTEXT.md), which sends semantic text and any captured screenshot as image input. A voice request's picture shows the whole display, and the attachment setting named below is gone. `/screenshot` retains its separate image-input behavior. The older installation and acceptance evidence below applies to the original explicit capture path.
 
 ## User contract
 

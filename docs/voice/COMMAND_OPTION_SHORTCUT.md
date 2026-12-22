@@ -15,7 +15,7 @@ Either side of the keyboard works. Recording always starts as soon as Command + 
 
 **Outside a conversation a press never stops Oko's work.** It silences Oko's voice at once and leaves the running turn alone; what you then say joins that turn. To stop the work, use Stop in the notch or the menu. Stop does not undo completed actions.
 
-Ending a recording with no audio, less audio than the selected provider accepts, or no recognized speech closes voice activity quietly without submitting to the agent. The app checks the retained clip after stopping and draining the microphone; microphone startup and transcription failures still report errors.
+Ending a recording with no audio, less audio than the selected provider accepts, or no recognized speech closes voice activity quietly without submitting to the agent. The app checks the retained clip after stopping and draining the microphone; a microphone that does not start, a model that does not load and a transcription that fails each report their own error. A held recording has no time limit: letting go or Stop ends it. Without the keys, **Start recording** and **Finish recording** in the Oko menu do the same.
 
 ## Gesture recognition and ownership
 

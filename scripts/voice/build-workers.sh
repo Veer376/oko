@@ -31,7 +31,7 @@ for worker in ParakeetWorker PhononWorker; do
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>${PRODUCT_BUNDLE_IDENTIFIER:-dev.macvoicecompanion.prototype}.$worker</string>
+<key>CFBundleIdentifier</key><string>${PRODUCT_BUNDLE_IDENTIFIER:-dev.oko.unsigned}.$worker</string>
 <key>CFBundleName</key><string>$worker</string>
 <key>CFBundleExecutable</key><string>$worker</string>
 <key>CFBundlePackageType</key><string>APPL</string>

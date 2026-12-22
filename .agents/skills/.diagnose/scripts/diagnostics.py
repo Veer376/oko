@@ -505,17 +505,25 @@ def crash_report_parts(data):
     return header, json.loads(parts[1]) if len(parts) > 1 and parts[1].strip() else header
 
 
-def is_app_crash_report(body):
+def recorded_bundle_id(root):
+    """The bundle ID Oko wrote about itself; every builder chooses their own."""
+    try:
+        return status(root)['build'].get('bundleID')
+    except EvidenceError:
+        return None
+
+
+def is_app_crash_report(body, bundle_id):
     if not isinstance(body, dict):
         return False
     bundle_info = body.get('bundleInfo')
     bundle = bundle_info.get('CFBundleIdentifier') if isinstance(bundle_info, dict) else None
     if isinstance(bundle, str):
-        return bundle == 'dev.macvoicecompanion.prototype'
+        return bundle == bundle_id
     return body.get('procName') in CRASH_EXECUTABLES
 
 
-def crash_metadata(reports=None):
+def crash_metadata(reports=None, bundle_id=None):
     reports = reports or Path.home() / 'Library/Logs/DiagnosticReports'
     result = {'scanned': reports.is_dir(), 'reports': []}
     types = {'EXC_BAD_ACCESS', 'EXC_CRASH', 'EXC_RESOURCE', 'EXC_GUARD', 'EXC_BREAKPOINT', 'EXC_BAD_INSTRUCTION', 'EXC_ARITHMETIC'}
@@ -523,7 +531,7 @@ def crash_metadata(reports=None):
         try:
             raw = read_file(reports, path.name, min(path.stat().st_size, 2 * 1024 * 1024))
             header, body = crash_report_parts(raw)
-            if not isinstance(header, dict) or not is_app_crash_report(body):
+            if not isinstance(header, dict) or not is_app_crash_report(body, bundle_id):
                 raise EvidenceError('unrecognized report')
             images = body.get('usedImages', [])
             image = next((v for v in images if isinstance(v, dict) and v.get('name') in CRASH_EXECUTABLES), {})
@@ -581,7 +589,8 @@ def bundle(root, args, rows, files, warnings):
                 except EvidenceError:
                     info['complete'] = False; info['warnings'].append('selected artifact unavailable')
                     info.setdefault('unavailableArtifacts', []).append({'sessionID': sid, 'artifactID': item['id'], 'kind': item['kind']})
-        crashes = crash_metadata()
+        bundle_id = recorded_bundle_id(root)
+        crashes = crash_metadata(bundle_id=bundle_id)
         data = encode(crashes); private_write(out / 'crashes.json', data)
         info['files'].append({'file': 'crashes.json', 'bytes': len(data), 'kind': 'classifiedCrashMetadata'})
         if not crashes['scanned']: info['warnings'].append('crash reports unavailable'); info['complete'] = False
@@ -592,7 +601,7 @@ def bundle(root, args, rows, files, warnings):
                 try:
                     data = read_file(reports, path.name)
                     _, body = crash_report_parts(data)
-                    if not is_app_crash_report(body):
+                    if not is_app_crash_report(body, bundle_id):
                         continue
                 except (EvidenceError, ValueError):
                     info['complete'] = False; info['warnings'].append('system report unavailable or invalid')
