@@ -1,6 +1,6 @@
 # Claude provider
 
-Oko can answer with Claude through the person's own Anthropic API key. Paste the key in **Settings → Account → Claude**. Oko checks it with Anthropic's free models endpoint before saving it. A key Anthropic refuses is not saved. If Anthropic can't be reached, the key is saved and the note says it wasn't checked. Once a key is saved, Claude's models appear in the model menu. Requests are billed to the person's Anthropic account.
+Oko can answer with Claude through the person's own Anthropic API key. Paste the key at the first start, or later in **Settings → Account → Claude**. Oko checks it with Anthropic's free models endpoint before saving it. A key Anthropic refuses is not saved. If Anthropic can't be reached, the key is saved and the note says it wasn't checked. Once a key is saved, Claude's models appear in the model menu. Requests are billed to the person's Anthropic account.
 
 | In the menu | Price per million tokens, in / out | First word* |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Oko can answer with Claude through the person's own Anthropic API key. Paste the
 | Claude Opus 5.6 | $4 / $20 | 1.3 s |
 | Claude Fable 5.2 | $8 / $40 | 0.8 s |
 
-\* The middle of 5 plain questions with a prompt of two lines, at effort `low`, 22 December. Oko's own prompt and the screen are much longer, so in the app it takes longer; compare the models there before choosing one for speed. Haiku costs five times as much for prompts over 100,000 tokens.
+\* The middle of 5 plain questions with a prompt of two lines, at effort `low`, 22 December. Oko's own prompt and the screen are much longer, so in the app it takes longer; compare the models there before choosing one for speed. The first start calls the Claude key **Fastest** because of a second run that day, with 20 questions for each model about a 1024-pixel picture of a screen, at effort `low`: Haiku 5.5 0.77 s, Sonnet 5.6 0.80 s, GPT-6.2 Sol 0.94 s, GPT-6.1 Terra 1.19 s, GPT-6 Luna 1.33 s, GPT-6.3 Astra 1.53 s. Measure again before keeping that word when either company changes its models. Haiku costs five times as much for prompts over 100,000 tokens.
 
 The list is written by hand (`ClaudeProvider.catalog`): new models change what they accept, so each one is first tried with Oko's kind of request. On 22 December all five handled a picture, a tool call with its result, a follow-up after the clock had changed, and a web search.
 

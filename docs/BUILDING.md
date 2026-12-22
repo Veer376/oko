@@ -66,17 +66,6 @@ xcodebuild -project Oko.xcodeproj -scheme Oko -configuration Release \
 
 The app and the agent read it as `CFBundleDisplayName`, and a script that packs the app can read it from the built `Contents/Info.plist`. Everything else keeps its name: `Oko.app`, the executable, the bundle ID, the signature, the preferences and the folders on disk.
 
-## Only a Claude key
-
-At the first start Oko asks for a ChatGPT sign-in, and that step cannot be skipped. The field for a Claude key is in Settings, which opens only when the first start is done. Until that is fixed, save the key where Settings would save it. Copy the key, then run this before you start Oko for the first time:
-
-```sh
-mkdir -p -m 700 ~/.oko/providers
-(umask 077; pbpaste > ~/.oko/providers/claude-api-key)
-```
-
-Oko should then find Claude's models and accept that step as done. This was read in the code and not tried.
-
 ## Where Oko keeps its files
 
 Everything is in `~/.oko`: chats, memories, sign-in, voice models and the log. All copies of Oko on a Mac use this one folder, whatever their name or bundle ID, and they all listen to ⌘⌥. So quit an installed Oko before you start your own build. Only the choices in Settings are separate, because macOS keeps them by bundle ID.

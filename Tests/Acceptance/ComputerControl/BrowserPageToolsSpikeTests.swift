@@ -10,6 +10,10 @@ import XCTest
 /// 2. What does `get_browser_state` + `browser_prepare` return on live Chrome, and how fast is it?
 @MainActor
 final class BrowserPageToolsSpikeTests: XCTestCase {
+    /// `evaluations/browser-benchmark/results` in this checkout, four folders up from this file.
+    private static let results = (0..<4).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() }
+        .appendingPathComponent("evaluations/browser-benchmark/results").path
+
     func testPageToolsExistingProfileSpike() async throws {
         let env = ProcessInfo.processInfo.environment
         guard env["OKO_RUN_PAGE_TOOLS_SPIKE"] == "1" else {
@@ -17,7 +21,7 @@ final class BrowserPageToolsSpikeTests: XCTestCase {
         }
 
         let outputURL = URL(fileURLWithPath: env["OKO_PAGE_TOOLS_SPIKE_OUT"]
-            ?? "/Users/aryaveer/Projects/mac-voice-companion/evaluations/browser-benchmark/results/page-tools-spike.json")
+            ?? Self.results + "/page-tools-spike.json")
         try FileManager.default.createDirectory(at: outputURL.deletingLastPathComponent(), withIntermediateDirectories: true)
 
         var report: [String: JSONValue] = [

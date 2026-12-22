@@ -8,6 +8,10 @@ import XCTest
 /// front-window computer-use route. Opt-in via `OKO_RUN_BROWSER_BENCHMARK=1`.
 @MainActor
 final class BrowserBenchmarkAcceptanceTests: XCTestCase {
+    /// `evaluations/browser-benchmark/results` in this checkout, four folders up from this file.
+    private static let results = (0..<4).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() }
+        .appendingPathComponent("evaluations/browser-benchmark/results").path
+
     private struct TaskSpec {
         let id: String
         let title: String
@@ -106,7 +110,7 @@ final class BrowserBenchmarkAcceptanceTests: XCTestCase {
             throw XCTSkip("Existing Oko macOS Accessibility and Screen Recording permissions are required")
         }
         let baseURL = env["OKO_BROWSER_FIXTURE_BASE"] ?? "http://localhost:18725"
-        let outputDir = URL(fileURLWithPath: env["OKO_BROWSER_RESULTS_DIR"] ?? "/Users/aryaveer/Projects/mac-voice-companion/evaluations/browser-benchmark/results")
+        let outputDir = URL(fileURLWithPath: env["OKO_BROWSER_RESULTS_DIR"] ?? Self.results)
         try FileManager.default.createDirectory(at: outputDir, withIntermediateDirectories: true)
 
         let filterIDs: Set<String>? = env["OKO_BROWSER_TASKS"].map { raw in

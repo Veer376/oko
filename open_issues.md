@@ -4,6 +4,7 @@ maintenance: Keep one short, self-contained bullet per problem. Record observed 
 
 # Open issues
 
+- An answer can say the same thing twice: once as written text and once in `say()`. That adds a delay before the useful part.
 - Oko’s `type_text` rejects drafts over 500 characters before typing. The journal records `quickActionRejected` without the rejection reason.
 - `canvas/SKILL.md` enforces ~600-character opening `html()`, ~300-character `add()` beats, and a fixed semantic token palette with no custom colors; on figurative illustration prompts, low-reasoning models collapse into crude geometric blobs while high-reasoning models sometimes invoke external tools (`rsvg-convert`) to compensate (`Resources/Skills/canvas/SKILL.md`, observed in session `AE09E939`).
 - `say()`-before-`add()` beat ordering plus splitting complex opening scenes into 3 sequential `add()` chunks under the 300-char rule produces 1-full-beat voice-to-screen lag, empty-canvas narration, and 3.3–5.0s dead-air voice stalls (`Design/present/canvas/timeline.js` / `Resources/Skills/canvas/SKILL.md`, observed in `2026-11-25-extreme-5` Tasks 59, 60, 62, 63).

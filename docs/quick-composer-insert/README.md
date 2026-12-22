@@ -6,7 +6,7 @@
 
 You invoke Oko on an email or message composer and say "write me an email". The draft goes straight into that composer, and Oko shows Refine, Undo and Copy. It must feel fast and never put text in the wrong place.
 
-This is the "Write this" promise in [LAUNCH_CHECKLIST.md](../../LAUNCH_CHECKLIST.md).
+This is the "Write this" promise in [the launch checklist](../product/LAUNCH_CHECKLIST.md).
 
 ## V1: what we build
 

@@ -4,7 +4,7 @@ First build Oko as the [README](README.md#build-it) says. `scripts/setup.sh` als
 
 Oko is under the [GPL, version 3 only](LICENSE). What you contribute comes in under the same licence, `GPL-3.0-only`.
 
-<!-- BEFORE PUBLISHING: say how somebody reports a security problem in private. -->
+**Found a security problem?** Please don't open a public issue. Write to [contact@withoko.com](mailto:contact@withoko.com).
 
 ## Run the tests
 

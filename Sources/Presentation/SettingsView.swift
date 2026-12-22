@@ -271,10 +271,10 @@ struct SettingsView: View {
                 Spacer(minLength: 8)
                 Toggle("Enable computer use", isOn: $coordinator.computerUseEnabled)
                     .labelsHidden().toggleStyle(.switch).controlSize(.small)
-                    .help("Allow background computer use with per-app permission")
+                    .help("Let Oko work in other apps, with permission for each app")
             }
             VStack(alignment: .leading, spacing: 0) {
-                note("Oko asks before it reads or operates an app’s windows in the background.")
+                note("Oko asks before it reads or works in an app’s windows. The app can come to the front while it does.")
                 let apps = coordinator.currentPermissionGrants.filter { $0.resource.kind == .application }
                 if apps.isEmpty { note("No apps allowed") }
                 ForEach(apps) { permissionGrantRow($0) }

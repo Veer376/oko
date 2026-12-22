@@ -26,7 +26,10 @@ With everything you ask by voice, Oko sends the model a picture of your whole sc
 - A Mac with Apple Silicon (M1 or newer) and 8 GB of free disk space
 - Xcode 27. Version 27.3 needs macOS 26.6 or newer. Oko itself is built for macOS 15 and newer
 - XcodeGen and Node.js 18 or newer: `brew install xcodegen node`
-- To talk to it: a ChatGPT account. Oko answers through your own plan
+- To talk to it, one of these. You can add the others later:
+  - a [Claude API key](https://platform.claude.com/settings/keys). Fastest, and Anthropic bills you for what you use
+  - a ChatGPT account. Oko answers through your own plan
+  - an [OpenAI API key](https://platform.openai.com/api-keys). OpenAI bills you for what you use
 
 ## Build it
 
@@ -49,11 +52,11 @@ The first build takes about 5 more minutes.
 
 **Who signs it.** macOS remembers Oko's permissions by who signed the app. Setup uses the Apple Development certificate on your Mac, and Xcode makes one from a free Apple account. Without an account, run `scripts/setup.sh --no-account`: Oko still builds, but macOS asks for its permissions again after every build. [More about building](docs/BUILDING.md)
 
-**The first start.** Oko asks you to sign in to ChatGPT, downloads two voice models (768 MB), and asks macOS for the microphone, Screen Recording and Accessibility.
+**The first start.** Oko asks for one of the three, downloads two voice models (768 MB), and asks macOS for the microphone, Screen Recording and Accessibility.
 
 ## What leaves your Mac, and what stays
 
-**This goes to ChatGPT or Claude, whichever you chose:**
+**This goes to Anthropic or OpenAI, whichever model you chose:**
 
 - Your words as text, the chat so far, and the list of things Oko remembers about you.
 - **With everything you ask by voice: a picture of your whole screen**, with every window you can see on it. No setting turns this off. In live mode Oko takes it each time you pause, and sends the newest one. A question you type takes no picture.
@@ -64,13 +67,13 @@ The first build takes about 5 more minutes.
 **This stays on your Mac:**
 
 - Your voice. One model on the Mac turns it into text, and another one speaks the answer.
-- Your chats with the pictures sent in them, what Oko remembers, your sign-in and the voice models. All of it is in `~/.oko`. A chat stays there until you delete the folder `~/.oko/History`, because there is no button for it yet.
+- Your chats with the pictures sent in them, what Oko remembers, your sign-in and keys, and the voice models. All of it is in `~/.oko`. A chat stays there until you delete the folder `~/.oko/History`, because there is no button for it yet.
 - A log for finding bugs, also in `~/.oko`. It keeps the text of requests and answers for up to 24 hours. Settings has a button to delete it.
 
 Oko collects no usage statistics. It gets the voice models from huggingface.co, and its drawings can load pictures from other websites. [The details](docs/product/PRIVACY.md)
 
 > [!WARNING]
-> **Oko runs shell commands as you, and nothing asks you first.** It can read, change and delete whatever you can. Its instructions tell the model to confirm before it sends, buys or deletes something, but nothing enforces that. [How commands run](docs/execution/README.md)
+> **Oko runs shell commands as you, and nothing asks you first.** It can read, change and delete whatever you can. Its instructions tell the model to confirm before it sends, buys or deletes something, but nothing enforces that. A web page, a mail or anything else it reads can contain words that try to steer it, and Oko cannot reliably tell. [How commands run](docs/execution/README.md)
 
 ## What works, and what does not yet
 
@@ -82,12 +85,13 @@ This version has been used on one Mac, an M5 with macOS 27. There it does this:
 - Step-by-step help: it marks the next button and waits until you have clicked it
 - Writing into the field you are in, opening apps and websites, web search, and commands that keep running in the background
 - Memory across chats, and your own skills in `~/.oko/skills`
-- Clicking and typing in other apps by itself. This is off until you switch it on in Settings
+- A single click, key press or typed text in the app you are looking at, at most two for each answer. It does not ask first
+- Longer work in other apps by itself. This is off until you switch it on in Settings, and it asks once for each app
 
 Not yet:
 
 - **Not tried at all:** the first start on another Mac, a free Apple account, macOS 15 and 26, and a Mac without a notch.
-- **A Claude key alone gets stuck at the first start.** Setup asks for ChatGPT, and the field for the key comes later. [A way round](docs/BUILDING.md#only-a-claude-key)
+- **An OpenAI key** was tried with one account. A new account may have limits we have not seen. Oko then shows OpenAI's own message.
 - Oko speaks English only.
 - If somebody near you talks as loudly as you do, hands-free Oko can take them for you.
 - Screenshots you send from an iPhone cross your own network unencrypted. This is off until you switch it on.
