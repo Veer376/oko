@@ -18,4 +18,5 @@ Input only, gpt-6.3-astra at API prices, chats of 10 turns, 200 tokens of text a
 - **Measured, in Oko's records of 18 to 22 December (88 calls that followed another in the same chat):** the last answer was never in the cache. In 55 the cached part was exactly the request before, in 23 it was shorter, and 10 found the cache cold.
 - **So** in a turn with one call there is almost nothing behind the picture that has to be read again, and the note is cheaper from turn 2 at 1280 px, 3 at 1024, 4 at 896, 6 at 768 and 9 at 640. The first sums counted the answer as read again and said turn 7.
 - **The exception:** turns with tools. With 2,200 tokens in 3 calls, keeping every picture is cheaper for 14 turns at 1280 px, but only if the cache never goes cold; with 1 call in 6 cold it is 2 turns.
-- **Still open:** two real chats of 20 turns, what the note does to answers about an earlier screen, and how much later the first word comes with 5 and 10 pictures in the chat.
+- **Measured on Claude Haiku 5.5:** the note does not harm answers about an earlier screen, 29 of 30 right as with the picture kept, but they take 1.5 s longer ([table](README.md#claude-haiku-55)).
+- **Still open:** two real chats of 20 turns, the same question on gpt-6.3-astra, and how much later the first word comes with 5 and 10 pictures in the chat.

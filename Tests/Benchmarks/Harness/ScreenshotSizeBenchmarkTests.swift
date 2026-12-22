@@ -20,6 +20,8 @@ import XCTest
 ///   answers.jsonl   one line per job: words, pointer, tokens, bytes, times
 ///
 /// It stops by itself at the time or request limit, and at once when ChatGPT reports a usage limit.
+/// A Claude model is asked with the API key in the folder `OKO_SCREENSHOT_SIZE_CLAUDE_KEY` names, any
+/// other with the ChatGPT sign-in.
 @MainActor
 final class ScreenshotSizeBenchmarkTests: XCTestCase {
     struct Plan: Decodable, Sendable {
@@ -140,7 +142,14 @@ final class ScreenshotSizeBenchmarkTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: setup.scratch) }
         try progress.save(running: true)
 
-        let authorization = ChatGPTAuthorization()
+        let chatGPT = ChatGPTAuthorization()
+        var authorization: any ModelAuthorizing = chatGPT
+        if plan.model.hasPrefix("claude-") {
+            let folder = try XCTUnwrap(env["OKO_SCREENSHOT_SIZE_CLAUDE_KEY"], "Missing folder with the Claude key")
+            let claude = ClaudeProvider(keys: .init(directory: URL(fileURLWithPath: folder)))
+            XCTAssertTrue(claude.owns(modelID: plan.model))
+            authorization = claude.authorizer
+        }
         await work(through: .http, atOnce: plan.parallel, client: ModelClient(authorizer: authorization), setup: setup,
                    progress: progress, answers: answers)
         if plan.jobs.contains(where: { $0.lane == .socket }), progress.stop == nil {
@@ -149,7 +158,7 @@ final class ScreenshotSizeBenchmarkTests: XCTestCase {
             await work(through: .socket, atOnce: 1, client: socket, setup: setup, progress: progress, answers: answers)
             await socket.closeConnection()
         }
-        await authorization.shutdown()
+        await chatGPT.shutdown()
         try progress.save(running: false)
     }
 

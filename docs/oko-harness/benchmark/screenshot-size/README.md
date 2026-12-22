@@ -2,7 +2,7 @@
 
 How small can the picture of the screen be before the model reads or points worse, and when should an old one leave the chat?
 
-**Oko sends 1024 px, JPEG, quality 80** since 22 December 2026. Before that it was 1280. It is the founder's choice of the safe step: no more mistakes than 1280 so far, but the final questions are still unasked.
+**Oko sends 1024 px, JPEG, quality 80** since 22 December 2026. Before that it was 1280. It is the founder's choice of the safe step: no more mistakes than 1280 so far on gpt-6.3-astra, but the final questions are still unasked. [Claude Haiku 5.5](#claude-haiku-55) misreads small print at 1024 that it reads at 1280.
 **Old pictures leave on the next turn**, as before ([why](OLD_PICTURES.md)).
 
 ## Result so far
@@ -27,6 +27,31 @@ gpt-6.3-astra, effort high, 49 questions at every size, 22 December 2026:
 ![Four targets of 14 to 20 points at 640 px, with where the model pointed](results/2026-12-22-gpt-6.3-astra-high/pointing-640.png)
 
 All counts are in the [tables](results/2026-12-22-gpt-6.3-astra-high/tables.md), every answer on the created screens in the [sheet](results/2026-12-22-gpt-6.3-astra-high/sheet.html).
+
+## Claude Haiku 5.5
+
+The model of [live mode](../../../voice/LIVE_MODE.md), effort low, through Oko's own request code, on the 28 created and drawn screens. 22 December 2026, one run.
+
+| | 1024 px | 1280 px | 1024 px, thinking off |
+|---|---|---|---|
+| Reading, counted by the script | 69 of 76 | 73 of 76 | 71 of 76 |
+| Reading, misses checked by hand | 70 of 76 | **76 of 76** | 72 of 76 |
+| Pointing | 68 of 68 | 67 of 68 | 4 of 68 |
+| A question about the screen of four turns ago, from its note | 29 of 30 | not asked | 0 of 30 |
+| The same with the old picture still in the chat | 29 of 30 | not asked | not asked |
+
+| First word, median | No picture | 1024 px | 1280 px |
+|---|---|---|---|
+| Told to say "Ready", 40 each | 0.72 s | 0.82 s | 0.85 s |
+| 15 ordinary questions, twice | 1.03 s | 1.73 s | not asked |
+| The same with thinking off | 0.66 s | 0.74 s | not asked |
+
+- **1280 px reads small print better on Haiku.** At 1024 px it misread four: a board number, a build tag, an amount and a footnote. The same four were wrong with thinking on and off, and all right at 1280, which costs 0.03 s more. The other two misses at 1024 were not misreadings.
+- **A note is enough for an old screen.** Haiku opened the picture again with `view_image` in 29 of 30. The whole answer then took 4.1 s instead of 2.6 s.
+- **The wait is thinking, not the picture.** With a picture Haiku thought first in 27 of 30 ordinary answers, without one in 20.
+- **Thinking stays on.** Without it Haiku points in pixels of the picture instead of 0 to 1000. Read as pixels, 59 of 68 are right. It also says an old screen is gone instead of opening it.
+
+A `claude-` model needs its API key in a file `claude-api-key`, in a private folder that `OKO_SCREENSHOT_SIZE_CLAUDE_KEY` names for the test. `run.py` does not set it yet.
 
 ## Go on
 
