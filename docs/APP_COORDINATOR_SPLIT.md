@@ -1,6 +1,6 @@
 # Splitting AppCoordinator
 
-[AppCoordinator.swift](../Sources/AppCoordinator.swift) has 2,317 lines, because it does nine jobs besides its own. This page is the plan to give each of them an owner. Nothing has moved yet.
+[AppCoordinator.swift](../Sources/AppCoordinator.swift) has about 2,300 lines, because it does nine jobs besides its own. This page is the plan to give each of them an owner. Nothing has moved yet.
 
 Its own job is to build the parts of Oko, connect them, and decide what needs several of them: may the person act now, Stop, sleep and wake, quit. About 800 lines are for that, and they stay.
 
@@ -9,7 +9,7 @@ Its own job is to build the parts of Oko, connect them, and decide what needs se
 | Step | Job | Lines | New owner | Tests that protect it today |
 | --- | --- | --- | --- | --- |
 | 1 | The model and how long it thinks: the list, the saved choice, loading | 130 | `ModelChoice` in `Sources/Agent` | `AgentModelSettingsTests`, two in `ModelProviderTests` |
-| 2 | The first start: what each step asks for and checks | 280 | `SetupFlow`, next to `NotchOnboarding` | `NotchOnboardingTests` |
+| 2 | The first start: what each step asks for and checks | 310 | `SetupFlow`, next to `NotchOnboarding` | `NotchOnboardingTests` |
 | 3 | Pictures from an iPhone: the switch, the code, the window | 80 | `IPhoneHandoff`, next to `IPhoneHandoffServer` | `IPhoneHandoffServerTests` for the settings, none for a picture that arrives |
 | 4 | Showing, deleting and exporting the log | 25 | `Sources/Diagnostics` | none |
 | 5 | Messages Oko sends by itself: a guided step was clicked, a job ended | 70 | `HostEvents`, next to `HostEventEnvelope` | `BackgroundCommandWakeupsTests` for a job that ended, none for a click |
