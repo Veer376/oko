@@ -242,19 +242,29 @@ enum PCM16LittleEndian {
 }
 
 /// Shared graph setup for native playback and offline verification. The Audio Unit
-/// owns gain and limiting: PCM is never separately multiplied a second time.
+/// owns gain and limiting: PCM is never separately multiplied a second time. The fade comes
+/// last and is apart from the gain, so it always returns to the same level.
+///
+///   gain up to 1    player (volume) ──────────────────────► fade ─► mixer
+///   gain above 1    player ─► limiter (gain, then limit) ─► fade ─► mixer
 @MainActor
 struct SpeechPlaybackProcessing {
     let limiter: AVAudioUnitEffect?
+    let fade: SpeechFade
     let drainFrames: Int
 
     init(engine: AVAudioEngine, player: AVAudioPlayerNode, format: AVAudioFormat, gain: Float) throws {
         guard gain.isFinite, gain > 0, gain <= 100 else { throw SpeechFailure.playback }
+        let fading = SpeechFade.makeNode()
+        guard let fade = fading.auAudioUnit as? SpeechFade else { throw SpeechFailure.playback }
+        self.fade = fade
+        engine.attach(fading)
+        engine.connect(fading, to: engine.mainMixerNode, format: format)
         if gain <= 1 {
             limiter = nil
             drainFrames = 0
             player.volume = gain
-            engine.connect(player, to: engine.mainMixerNode, format: format)
+            engine.connect(player, to: fading, format: format)
             return
         }
         let unit = AVAudioUnitEffect(audioComponentDescription: AudioComponentDescription(
@@ -271,7 +281,7 @@ struct SpeechPlaybackProcessing {
         }
         engine.attach(unit)
         engine.connect(player, to: unit, format: format)
-        engine.connect(unit, to: engine.mainMixerNode, format: format)
+        engine.connect(unit, to: fading, format: format)
         limiter = unit
         // Feed silence through the unit at natural completion so its lookahead
         // cannot swallow the final syllable. This is not added on interruption.
@@ -491,18 +501,20 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
         checkBeatTriggers()
     }
 
-    /// Goes quiet and keeps its place; audio that arrives meanwhile waits in the queue.
+    /// Speaks on while its voice falls silent, then keeps its place; audio that arrives meanwhile
+    /// waits in the queue. Speech that has not begun yet does not begin.
     func hold() {
         guard !stopped, !held else { return }
         held = true
-        if played { player.pause() }
+        if player.isPlaying { processing?.fade.lower() }
     }
 
-    /// Goes on from the sample where `hold` stopped it, or starts what was queued meanwhile.
+    /// Its voice comes back and goes on with the next sample, or starts what was queued meanwhile.
     func resume() {
         guard !stopped, held else { return }
         held = false
-        if played { player.play() } else if queuedFrames > 0 { beginPlaying() }
+        processing?.fade.raise()
+        if !played, queuedFrames > 0 { beginPlaying() }
     }
 
     private func checkBeatTriggers() {

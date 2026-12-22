@@ -98,6 +98,30 @@ final class SpeechCoordinatorTests: XCTestCase {
         speech.hold()
         XCTAssertTrue(speech.isHeld)
         await wait { !speech.isHeld }
+        speech.resume()
+        speech.hold()
+        XCTAssertTrue(speech.isHeld, "The next voice is given its own time")
+        await wait { !speech.isHeld }
+    }
+
+    func testAnAnswerCancelledWhileItsVoiceFadesStopsAtOnceAndTheNextOneWaitsForTheDecision() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        await wait { setup.provider.sessions.count == 1 }
+        await setup.provider.sessions[0].emitAudio()
+        setup.speech.hold()
+        setup.speech.hold()
+        setup.speech.cancel()
+        XCTAssertEqual(setup.players[0].calls, ["append", "hold"])
+        XCTAssertEqual(setup.players[0].stopCount, 1)
+        setup.speech.begin()
+        await wait { setup.provider.sessions.count == 2 }
+        await setup.provider.sessions[1].emitAudio()
+        XCTAssertEqual(setup.players[1].calls, ["hold", "append"])
+        setup.speech.resume()
+        XCTAssertEqual(setup.players[1].calls, ["hold", "append", "resume"])
+        XCTAssertEqual(setup.players[0].calls, ["append", "hold"], "The old voice does not come back")
+        setup.speech.cancel()
     }
 
     func testLiveCommentaryIsVoiceOnlyAndFinalRemainsSeparate() async throws {
@@ -600,7 +624,7 @@ final class SpeechCoordinatorTests: XCTestCase {
                 XCTAssertTrue(setup.speech.isBusy)
                 XCTAssertEqual(voice.oko?(), .init(text: "A spoken answer. "), "Handed to the voice, not audible yet")
                 voice.hear(.began)
-                XCTAssertTrue(setup.speech.isHeld, "Oko goes quiet the moment it hears a voice")
+                XCTAssertTrue(setup.speech.isHeld, "Oko's voice fades from the moment it hears another")
                 voice.hear(.nobody)
                 XCTAssertFalse(setup.speech.isHeld, "and goes on when it was nobody's")
                 XCTAssertTrue(setup.speech.isBusy)

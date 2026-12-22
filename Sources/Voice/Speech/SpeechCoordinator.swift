@@ -176,8 +176,8 @@ final class SpeechCoordinator {
         }
     }
 
-    /// Oko goes quiet where it is. Its answer keeps arriving, and `resume` goes on from the
-    /// same word; `cancel` ends it instead.
+    /// Oko's voice fades to silence and waits there. Its answer keeps arriving, and `resume` goes
+    /// on from where the voice is; `cancel` ends it instead.
     func hold() {
         guard !isHeld else { return }
         isHeld = true

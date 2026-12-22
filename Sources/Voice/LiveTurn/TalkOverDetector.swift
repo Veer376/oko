@@ -2,7 +2,7 @@ import Foundation
 
 /// What the open microphone heard while Oko was answering.
 enum TalkOver: Equatable, Sendable {
-    /// A voice, whose is not known yet. Oko goes quiet until it is.
+    /// A voice, whose is not known yet. Oko's own fades until it is.
     case began
     /// Someone other than Oko: the answer should give way. Repeats until it does.
     case person
@@ -19,15 +19,15 @@ struct OkosVoice: Equatable, Sendable {
 }
 
 /// Decides whether someone is talking over Oko's answer, from the open microphone's 16 kHz mono PCM16.
-/// Oko goes quiet as soon as it hears a voice; the words then settle whose voice it was.
+/// Oko's voice begins to fade as soon as it hears another; the words then settle whose that was.
 ///
 ///   level (dBFS) per 20 ms window
 ///   listening ─ 6 of the last 10 windows about as loud as the person was ─► .began
 ///   from then on, whichever comes first:
 ///     0.3 s of quiet ─► words in all of it ─┬─ none, or only Oko's own ─► .nobody, and listening again
 ///                                           └─ any others ──────────────► .person
-///     still talking ──► the same words, every 0.4 s. Oko has been quiet since .began, so any
-///                       word from after that is .person; 2 s without one is .nobody
+///     still talking ──► the same words, every 0.4 s. Once Oko's voice has faded and died away
+///                       in the room (0.75 s), any word is .person; 2 s without one is .nobody
 ///
 /// Someone much quieter than the person at the Mac is not talking to Oko and does not count.
 ///
@@ -36,12 +36,12 @@ struct OkosVoice: Equatable, Sendable {
 /// left of Oko's voice at most -47 dBFS in 28 of 29 takes, -42 in the other. But after someone
 /// else had talked in the room, echo cancellation lost its place, and Oko's next sentence came
 /// back at -31 dBFS, loudest as it began. So its first words ask for a louder voice, and whatever
-/// paused it for nothing has to get louder to do so again. Neither ever asks for more than the
+/// made it fade for nothing has to get louder to do so again. Neither ever asks for more than the
 /// person's own loudness.
 ///
 /// On headphones the microphone cannot hear Oko, but nothing removes typing and other noises
 /// either. There, and where Oko keeps hearing itself, it speaks on until it has read words
-/// that are not its own (`pausesFirst`), about 0.4 s later than it would have paused.
+/// that are not its own (`fadesFirst`), about 0.4 s later than it would have begun to fade.
 @MainActor
 final class TalkOverDetector {
     struct Timing: Equatable, Sendable {
@@ -51,7 +51,9 @@ final class TalkOverDetector {
         var again: TimeInterval = 0.4
         /// After this much talking without a word it is a noise.
         var wordless: TimeInterval = 2
-        /// How long after Oko goes quiet the microphone can still hear it.
+        /// How long Oko goes on speaking, ever softer, once it has heard a voice.
+        var fade: TimeInterval = SpeechFade.fall
+        /// How long after Oko is silent the microphone can still hear it.
         var settle: TimeInterval = 0.25
         /// How long echo cancellation takes to find its place once Oko speaks.
         var firstWords: TimeInterval = 1.5
@@ -64,7 +66,7 @@ final class TalkOverDetector {
         var level: Float = -120
         /// How many times Oko has read its own words.
         var timesHeard = 0
-        /// Pausing for a voice would mean pausing for itself, again and again.
+        /// Fading for a voice would mean fading for itself, again and again.
         var isTooStrong: Bool { timesHeard >= 3 }
     }
 
@@ -93,8 +95,8 @@ final class TalkOverDetector {
     private static let readable: TimeInterval = 4
 
     private struct Talk {
-        /// Where the voice, Oko's silence, the last loud window and the last reading were, in
-        /// bytes heard.
+        /// Where the voice, Oko's fade, the last loud window and the last reading were, in bytes
+        /// heard.
         let start: Int
         let began: Int
         var lastLoud: Int
@@ -105,7 +107,7 @@ final class TalkOverDetector {
     }
 
     private let timing: Timing
-    private let pausesFirst: Bool
+    private let fadesFirst: Bool
     private let oko: @MainActor () -> OkosVoice
     private let transcribe: @MainActor (Data) async -> String
     private let onEvent: @MainActor (TalkOver) -> Void
@@ -129,7 +131,7 @@ final class TalkOverDetector {
     private var reading: Task<Void, Never>?
     private var ended = false
 
-    init(person: PersonsVoice = .init(), pausesFirst: Bool = true, echo: Echo = .init(), timing: Timing = .init(),
+    init(person: PersonsVoice = .init(), fadesFirst: Bool = true, echo: Echo = .init(), timing: Timing = .init(),
          oko: @escaping @MainActor () -> OkosVoice,
          transcribe: @escaping @MainActor (Data) async -> String,
          onReport: @escaping @MainActor (Report) -> Void = { _ in },
@@ -139,7 +141,7 @@ final class TalkOverDetector {
         overEcho = min(Self.highestLevel, (person.loudness ?? 0) - 2)
         self.echo = echo
         self.echo.level = min(echo.level, overEcho)
-        self.pausesFirst = pausesFirst && !echo.isTooStrong
+        self.fadesFirst = fadesFirst && !echo.isTooStrong
         self.timing = timing
         self.oko = oko
         self.transcribe = transcribe
@@ -160,7 +162,7 @@ final class TalkOverDetector {
         guard !ended else { return }
         heard += pcm.count
         audio.append(pcm)
-        let first = pausesFirst && oko().speakingFor.map { $0 < timing.firstWords } ?? false
+        let first = fadesFirst && oko().speakingFor.map { $0 < timing.firstWords } ?? false
         needed = max(voice, echo.level, noise, first ? overFirstWords : -120)
         for level in levels.append(pcm) { measure(level) }
         // A voice is noticed within its first 0.2 s; once it is, only its last 4 s are read.
@@ -195,7 +197,7 @@ final class TalkOverDetector {
         } else if held >= needed {
             talk = Talk(start: firstLoud, began: heard, lastLoud: measured, lastRead: heard, level: held)
             report(.began)
-            if pausesFirst { onEvent(.began) }
+            if fadesFirst { onEvent(.began) }
         }
     }
 
@@ -214,7 +216,7 @@ final class TalkOverDetector {
         self.talk?.lastRead = heard
         let all = stretch(from: talk.start)
         // Oko is not speaking in it, so its words are nobody else's but the person's.
-        let sinceQuiet = pausesFirst ? stretch(from: talk.began + Self.bytes(timing.settle)) : Data()
+        let sinceQuiet = fadesFirst ? stretch(from: talk.began + Self.bytes(timing.fade + timing.settle)) : Data()
         let read = heard
         reading = Task { [weak self] in
             guard let transcribe = self?.transcribe else { return }
@@ -252,7 +254,7 @@ final class TalkOverDetector {
         }
         self.talk = nil
         recent = []
-        if pausesFirst { onEvent(.nobody) }
+        if fadesFirst { onEvent(.nobody) }
     }
 
     private func stretch(from start: Int) -> Data {

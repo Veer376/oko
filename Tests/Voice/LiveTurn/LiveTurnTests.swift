@@ -174,7 +174,7 @@ final class LiveTurnTests: XCTestCase {
         let listener = TalkOverListener(words: ["wait, what about"], saying: "I can point at things and walk you through tasks. ")
         listener.hear(.leftover, 1)
         listener.hear(.loud, 0.12)
-        XCTAssertEqual(listener.events, [.began], "0.12 s of voice, and Oko goes quiet")
+        XCTAssertEqual(listener.events, [.began], "0.12 s of voice, and Oko's own begins to fade")
         XCTAssertEqual(listener.detector.voiceBegan, 0.27, accuracy: 0.001, "0.15 s before the first loud sound belongs to the words")
         listener.hear(.loud, 0.4)
         await wait { listener.events.count == 2 }
@@ -200,7 +200,7 @@ final class LiveTurnTests: XCTestCase {
         XCTAssertEqual(listener.events, [.began, .person])
     }
 
-    func testANoisePausesOkoOnlyForAMoment() async {
+    func testANoiseMakesOkoFadeOnlyForAMoment() async {
         let listener = TalkOverListener(words: [""], saying: "Sure. ")
         listener.hear(.echo, 0.2)
         listener.hear(.quiet, 0.32)
@@ -208,7 +208,7 @@ final class LiveTurnTests: XCTestCase {
         XCTAssertEqual(listener.events, [.began, .nobody])
         XCTAssertEqual(listener.detector.echo, .init(), "A noise says nothing about Oko's own voice")
         listener.hear(.echo, 1)
-        XCTAssertEqual(listener.events, [.began, .nobody], "The same sound does not pause this answer again")
+        XCTAssertEqual(listener.events, [.began, .nobody], "The same sound does not make this answer fade again")
         listener.hear(.loud, 0.2)
         XCTAssertEqual(listener.events, [.began, .nobody, .began], "A voice still does")
     }
@@ -220,7 +220,7 @@ final class LiveTurnTests: XCTestCase {
         await wait { listener.events.count == 2 }
         XCTAssertEqual(listener.events, [.began, .nobody])
         listener.hear(.echo, 1)
-        XCTAssertEqual(listener.events, [.began, .nobody], "Its own voice, as loud as before, no longer pauses it")
+        XCTAssertEqual(listener.events, [.began, .nobody], "Its own voice, as loud as before, no longer makes it fade")
         let next = TalkOverListener(echo: listener.detector.echo)
         next.hear(.echo, 1)
         XCTAssertEqual(next.events, [], "nor in the next answer")
@@ -242,12 +242,12 @@ final class LiveTurnTests: XCTestCase {
         XCTAssertEqual(other.events, [.began], "A person can still cut in on the first words")
     }
 
-    func testWhereOkoKeepsPausingForItselfItSpeaksOnUntilItHasReadAPersonsWords() async {
+    func testWhereOkoKeepsFadingForItselfItSpeaksOnUntilItHasReadAPersonsWords() async {
         let listener = TalkOverListener(words: ["quick brief", "stop please"], saying: "Here's a quick brief. ", echo: .init(timesHeard: 3))
         listener.hear(.echo, 0.3)
         listener.hear(.quiet, 0.32)
         await listener.settle()
-        XCTAssertEqual(listener.events, [], "It neither pauses for its own voice nor stops")
+        XCTAssertEqual(listener.events, [], "It neither fades for its own voice nor stops")
         XCTAssertEqual(listener.reports.map(\.finding), [.began, .ownVoice])
         listener.hear(.loud, 0.5)
         listener.hear(.quiet, 0.32)
@@ -256,7 +256,7 @@ final class LiveTurnTests: XCTestCase {
     }
 
     func testOnHeadphonesOkoSpeaksOnThroughNoisesAndStopsForWords() async {
-        let listener = TalkOverListener(words: ["", "what about tomorrow"], saying: "Sure. ", pausesFirst: false)
+        let listener = TalkOverListener(words: ["", "what about tomorrow"], saying: "Sure. ", fadesFirst: false)
         listener.speakingFor = 0.1 // There is no echo to outdo, not even in its first words.
         listener.hear(.echo, 0.3)
         listener.hear(.quiet, 0.32)
@@ -268,16 +268,31 @@ final class LiveTurnTests: XCTestCase {
         XCTAssertEqual(listener.detector.voiceBegan, 0.75, accuracy: 0.001, "Nothing said before that is lost")
     }
 
-    func testWordsSpokenAfterOkoWentQuietAreNotItsOwnWhateverTheySay() async {
-        let listener = TalkOverListener(words: ["quick brief", "quick brief", "quick brief"], saying: "Here's a quick brief. ")
-        listener.hear(.loud, 0.52) // Read 0.4 s after the voice was noticed.
-        await listener.settle()
-        XCTAssertEqual(listener.events, [.began], "So far it could still be Oko")
+    func testOkosWordsWhileItsVoiceFadesAreNotAPersonsButThoseAfterItAre() async {
+        let listener = TalkOverListener(words: Array(repeating: "quick brief", count: 4), saying: "Here's a quick brief. ")
+        listener.hear(.loud, 0.12)
+        for _ in 0..<2 {
+            listener.hear(.loud, 0.4)
+            await listener.settle()
+            XCTAssertEqual(listener.events, [.began], "So far it could still be Oko, ever softer")
+        }
+        XCTAssertEqual(listener.read.count, 2, "All of it, twice; none of it can be told from Oko's by when it was said")
         listener.hear(.loud, 0.4)
         await listener.settle()
         XCTAssertEqual(listener.events, [.began, .person])
-        XCTAssertEqual(listener.read.count, 3)
-        XCTAssertEqual(listener.read[2], 0.55, accuracy: 0.001, "Only what was heard from 0.25 s after Oko went quiet")
+        XCTAssertEqual(listener.read.count, 4)
+        XCTAssertEqual(listener.read.last ?? 0, 1.2 - SpeechFade.fall - 0.25, accuracy: 0.001,
+                       "Only what was heard from 0.25 s after Oko's voice was gone")
+    }
+
+    func testAPersonsWordsCountAtTheFirstReadingWhileOkoIsStillFading() async {
+        let listener = TalkOverListener(words: ["quick brief no wait stop"], saying: "Here's a quick brief. ")
+        listener.speakingFor = 3
+        listener.hear(.loud, 0.52)
+        await listener.settle()
+        XCTAssertEqual(listener.events, [.began, .person], "Some of the words are Oko's, but not all")
+        XCTAssertEqual(listener.read.count, 1)
+        XCTAssertLessThan(0.4, SpeechFade.fall, "That was before Oko was silent")
     }
 
     func testAContinuingSoundWithoutWordsIsNobodyAfterTwoSeconds() async {
@@ -630,9 +645,9 @@ private final class TalkOverListener {
 
     var speakingFor: TimeInterval?
 
-    init(person: Float? = nil, words: [String] = [], saying: String = "", pausesFirst: Bool = true, echo: TalkOverDetector.Echo = .init()) {
+    init(person: Float? = nil, words: [String] = [], saying: String = "", fadesFirst: Bool = true, echo: TalkOverDetector.Echo = .init()) {
         var words = words
-        detector = TalkOverDetector(person: .init(loudness: person), pausesFirst: pausesFirst, echo: echo, oko: { [weak self] in .init(text: saying, speakingFor: self?.speakingFor) }, transcribe: { [weak self] audio in
+        detector = TalkOverDetector(person: .init(loudness: person), fadesFirst: fadesFirst, echo: echo, oko: { [weak self] in .init(text: saying, speakingFor: self?.speakingFor) }, transcribe: { [weak self] audio in
             self?.read.append(Double(audio.count / 2) / 16_000)
             await Task.yield()
             return words.isEmpty ? "" : words.removeFirst()

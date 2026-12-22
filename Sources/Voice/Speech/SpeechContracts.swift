@@ -86,7 +86,7 @@ protocol SpeechAudioPlaying: AnyObject {
     func appendPCM(_ bytes: Data) async throws
     func finish() throws
     func stop()
-    /// Goes quiet and keeps its place until `resume`.
+    /// Its voice falls silent, then keeps its place until `resume`.
     func hold()
     func resume()
     func setDiagnosticContext(_ context: DiagnosticContext?)

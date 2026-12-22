@@ -583,13 +583,13 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var liveArmingPress = false
     /// A hands-free conversation, begun by a double tap. `.listening` while its recording runs,
     /// `.answering` from the send until Oko has finished answering, speech included; then it
-    /// listens again. The microphone stays open through the answer: Oko goes quiet when it hears
+    /// listens again. The microphone stays open through the answer: Oko's voice fades when it hears
     /// a voice, and once that is a person's it listens to them at once. Saying nothing, a tap
     /// before saying anything, Stop, Esc, a failed answer or another recording ends it.
     ///
     ///   double tap ─► listening ─ turn ends ─► answering ─ answer and speech done ─► listening …
-    ///                                             └─ a voice ─► Oko pauses ─┬─ a person ─► listening …
-    ///                                                                       └─ nobody ─► Oko goes on
+    ///                                             └─ a voice ─► Oko fades ─┬─ a person ─► listening …
+    ///                                                                      └─ nobody ─► Oko goes on
     private enum LiveConversation { case listening, answering }
     private var liveConversation: LiveConversation?
     private var liveContinuation: Task<Void, Never>?
@@ -1155,7 +1155,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         // Stop local audio at the very start of the shortcut callback: overlay
         // layout and other work must never delay audible interruption.
         stopSpeech()
-        speech.resume() // A pause belonged to the answer that just ended; the next one speaks.
+        speech.resume() // A fade belonged to the answer that just ended; the next one speaks.
         // Freeze the external window before presenting Oko or starting
         // asynchronous audio/transcription. Capture never delays mic startup.
         voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil

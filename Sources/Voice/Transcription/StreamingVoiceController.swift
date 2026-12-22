@@ -125,7 +125,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
             echo = .init() // Learned from the microphone that is being replaced.
         }
         conversation?.standBy(onAudio: { [weak self] pcm in self?.talkOver?.receive(pcm) })
-        talkOver = TalkOverDetector(person: person, pausesFirst: conversation?.cancelsEcho ?? true, echo: echo, oko: oko, transcribe: { [weak self] audio in
+        talkOver = TalkOverDetector(person: person, fadesFirst: conversation?.cancelsEcho ?? true, echo: echo, oko: oko, transcribe: { [weak self] audio in
             await self?.readTalkOver(audio) ?? ""
         }, onReport: { [weak self] report in
             self?.trace?.diagnosticStore?.emit("talkOver", subsystem: .microphone, context: self?.trace?.diagnosticContext,
