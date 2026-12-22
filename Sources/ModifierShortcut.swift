@@ -17,55 +17,34 @@ enum ModifierHotkeyEvent: Equatable {
 /// Generic (left- or right-hand) Command + Option, with no event tap,
 /// global keyboard monitor or TCC permission dependency.
 ///
-/// Hold-to-talk, double-tap for hands-free and tap-to-stop on one chord: both Command and Option must be
+/// One short press and hold-to-talk on one chord: both Command and Option must be
 /// held for `startConfirmation` to emit `.down`; once active, capture continues
 /// as long as either key stays held and ends only when both are released,
 /// reporting `.up(.tap)` if released within `tapLimit` of chord start or
 /// `.up(.hold)` otherwise. An extra modifier or non-modifier key press during
 /// the chord invalidates it.
 ///
-/// A press that starts within `doubleTapWindow` of a tap's release sets `pressFollowsTap`.
-/// Fingers are quick and uneven, so the first tap may be too brief to start anything alone,
-/// and one key may stay down between the two:
-///
-///   both ▔▔▔▁▁▁▔▔▔   .down .up(.tap) .down .up(.tap)
-///   both ▔▔▔▂▂▂▔▔▔   the same: together again before `tapLimit`
-///   both ▔▁▁▁▔▔▔     .down .up(.tap), and that press follows a tap
-///
-/// They also add a tap: presses within `extraTapWindow` of a double tap set `pressIsExtraTap`.
+/// Quick fingers tap more than once. After `absorbExtraTaps`, presses within `extraTapWindow`
+/// of the one just released set `pressIsExtraTap`: they belong to it.
 ///
 /// Using a monotonic clock makes press/release and sleep timing deterministic.
 struct ModifierHotkeyLatch {
     private(set) var held = false
-    /// True for a press that began within `doubleTapWindow` of a tap's release.
-    private(set) var pressFollowsTap = false
-    /// True for a press so soon after a double tap that it belongs to it, not to what it started.
+    /// True for a press so soon after one that counted that it belongs to that one.
     private(set) var pressIsExtraTap = false
-    private var doubleTapAt: TimeInterval?
+    private var extraTapsUntil: TimeInterval?
+    private var releasedAt: TimeInterval?
     private var requireNeutral = true
     private var candidateSince: TimeInterval?
     private var pressedAt: TimeInterval?
-    /// One key came up while the other stayed down.
-    private var parted = false
     private var chordKeyDownCount: UInt32?
-    private var lastTap: Tap?
-
-    private struct Tap {
-        let releasedAt: TimeInterval
-        /// A key typed after the tap makes the next press a new one.
-        let keyDownCount: UInt32
-    }
 
     static let command = CGEventFlags.maskCommand.rawValue
     static let option = CGEventFlags.maskAlternate.rawValue
     static let forbidden = CGEventFlags.maskShift.rawValue | CGEventFlags.maskControl.rawValue
     static let startConfirmation: TimeInterval = 0.04
-    /// Right after a tap a second press is hardly in doubt: two readings of the keys confirm it.
-    static let secondPressConfirmation: TimeInterval = 0.01
-    static let tapLimit: TimeInterval = 0.25
-    /// From a tap's release to the next press, for the two to count as a double tap.
-    static let doubleTapWindow: TimeInterval = 0.4
-    /// From a double tap's second press. Nobody has asked for anything and pressed again by then.
+    /// Nobody asks for anything while holding this briefly, and an unhurried press can take 0.3 s.
+    static let tapLimit: TimeInterval = 0.4
     static let extraTapWindow: TimeInterval = 1.5
 
     static func isExactChord(_ flags: UInt64) -> Bool {
@@ -89,29 +68,15 @@ struct ModifierHotkeyLatch {
                 pressedAt = nil
                 chordKeyDownCount = nil
                 requireNeutral = Self.isEitherHeld(flags)
-                lastTap = nil
                 return .invalidated
             }
-            let stillATap = pressedAt.map { time - $0 < Self.tapLimit } ?? false
-            // A double tap is two taps; a tap that itself finished a double tap starts no third.
-            let tap = stillATap && !pressFollowsTap ? Tap(releasedAt: time, keyDownCount: keyDownCount) : nil
-            if !Self.isEitherHeld(flags) {
-                lastTap = tap
-                held = false
-                pressedAt = nil
-                chordKeyDownCount = nil
-                return .up(stillATap ? .tap : .hold)
-            }
-            guard Self.isExactChord(flags) else { parted = true; return .none }
-            guard parted else { return .none }
-            parted = false
-            // Together again: the second tap if the first press is still short, a finger that slipped if not.
-            guard let tap else { return .none }
-            lastTap = tap
+            guard !Self.isEitherHeld(flags) else { return .none }
+            let release: ModifierHotkeyRelease = (pressedAt.map { time - $0 < Self.tapLimit } ?? false) ? .tap : .hold
             held = false
             pressedAt = nil
-            candidateSince = time
-            return .up(.tap)
+            chordKeyDownCount = nil
+            releasedAt = time
+            return .up(release)
         }
         if Self.isExactChord(flags) {
             guard let since = candidateSince else {
@@ -123,26 +88,16 @@ struct ModifierHotkeyLatch {
                 candidateSince = nil
                 chordKeyDownCount = nil
                 requireNeutral = true
-                lastTap = nil
                 return .none
             }
-            let followsTap = lastTap.map {
-                since - $0.releasedAt <= Self.doubleTapWindow && $0.keyDownCount == keyDownCount
-            } ?? false
-            guard time - since >= (followsTap ? Self.secondPressConfirmation : Self.startConfirmation) else { return .none }
+            guard time - since >= Self.startConfirmation else { return .none }
             candidateSince = nil
             pressedAt = since
-            pressFollowsTap = followsTap
-            pressIsExtraTap = doubleTapAt.map { since - $0 <= Self.extraTapWindow } ?? false
-            if followsTap, !pressIsExtraTap { doubleTapAt = since }
-            parted = false
-            lastTap = nil
+            pressIsExtraTap = extraTapsUntil.map { since <= $0 } ?? false
             held = true
             return .down
         }
         if candidateSince != nil {
-            let untouched = keyDownCount == chordKeyDownCount && flags & Self.forbidden == 0
-            lastTap = untouched ? Tap(releasedAt: time, keyDownCount: keyDownCount) : nil
             candidateSince = nil
             chordKeyDownCount = nil
             requireNeutral = Self.isEitherHeld(flags)
@@ -154,17 +109,16 @@ struct ModifierHotkeyLatch {
         return .none
     }
 
-    /// Gives up the press in progress. A tap that has ended still counts as the first of two:
-    /// it may have stopped an answer, which cancels its own recording.
+    mutating func absorbExtraTaps() {
+        extraTapsUntil = releasedAt.map { $0 + Self.extraTapWindow }
+    }
+
     @discardableResult
     mutating func cancel(currentFlags: UInt64) -> Bool {
         let wasHeld = held || candidateSince != nil
-        if wasHeld { lastTap = nil }
         held = false
         candidateSince = nil
         pressedAt = nil
-        pressFollowsTap = false
-        pressIsExtraTap = false
         chordKeyDownCount = nil
         requireNeutral = Self.isEitherHeld(currentFlags)
         return wasHeld
@@ -177,7 +131,7 @@ enum ModifierHotkeyStatus: Equatable {
 
     var title: String {
         switch self {
-        case .ready: "Hold ⌘⌥ to talk · Double-tap ⌘⌥ to talk hands-free · Tap ⌘⌥ while working to stop — no keyboard permission required"
+        case .ready: "Press ⌘⌥ once for live mode, again to send or leave · Hold ⌘⌥ to ask once — no keyboard permission required"
         case .unavailable: "Shortcut polling unavailable"
         }
     }
@@ -203,8 +157,8 @@ struct ModifierHotkeyDiagnostics: Equatable {
 /// No text, key codes, mouse activity or user input contents are requested or recorded.
 ///
 /// The keys are read off the main actor, each reading with its time. A press starts the
-/// microphone, which holds the main actor for about 0.1 s, just when the second press of a
-/// double tap comes: the main actor may hear of a press late, but never misses one.
+/// microphone, which holds the main actor for about 0.1 s, just when a short press ends: the
+/// main actor may hear of a release late, but never takes a short press for a long one.
 ///
 ///   any thread, every 15 ms: flags, key count, time ─► stream ─► main actor: latch ─► callbacks
 @MainActor
@@ -223,7 +177,6 @@ final class ModifierHotkeyMonitor {
     private let readKeyDownCount: @Sendable () -> UInt32
     private let clock: @Sendable () -> TimeInterval
     private let onDown: @MainActor () -> Void
-    private let onDoubleTap: (@MainActor () -> Void)?
     private let onUp: @MainActor (ModifierHotkeyRelease) -> Void
     private let onInvalidated: @MainActor () -> Void
     private let onCancelled: @MainActor () -> Void
@@ -248,7 +201,6 @@ final class ModifierHotkeyMonitor {
             ProcessInfo.processInfo.systemUptime
         },
         onDown: @escaping @MainActor () -> Void,
-        onDoubleTap: (@MainActor () -> Void)? = nil,
         onUp: @escaping @MainActor (ModifierHotkeyRelease) -> Void,
         onInvalidated: @escaping @MainActor () -> Void = {},
         onCancelled: @escaping @MainActor () -> Void,
@@ -259,7 +211,6 @@ final class ModifierHotkeyMonitor {
         self.readKeyDownCount = readKeyDownCount
         self.clock = clock
         self.onDown = onDown
-        self.onDoubleTap = onDoubleTap
         self.onUp = onUp
         self.onInvalidated = onInvalidated
         self.onCancelled = onCancelled
@@ -315,8 +266,11 @@ final class ModifierHotkeyMonitor {
         if status != .ready || pollingTask == nil { start() }
     }
 
-    /// Whether the press in progress is one tap too many after a double tap.
+    /// Whether the press in progress is one tap too many after the one that counted.
     var pressIsExtraTap: Bool { latch.pressIsExtraTap }
+
+    /// The press just released counted: quick taps right after it belong to it.
+    func absorbExtraTaps() { latch.absorbExtraTaps() }
 
     func resetHeldState() {
         _ = latch.cancel(currentFlags: latestFlags)
@@ -345,8 +299,8 @@ final class ModifierHotkeyMonitor {
         switch next {
         case .down:
             diagnostics.recognizedChords += 1
-            diagnostics.lastTransition = latch.pressFollowsTap ? "Command + Option double-tapped" : "Command + Option held"
-            if latch.pressFollowsTap, let onDoubleTap { onDoubleTap() } else { onDown() }
+            diagnostics.lastTransition = "Command + Option held"
+            onDown()
         case .up(let release):
             diagnostics.lastTransition = release == .tap ? "Command + Option tapped" : "Command + Option released"
             onUp(release)

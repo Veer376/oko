@@ -440,34 +440,11 @@ final class LiveTurnTests: XCTestCase {
         XCTAssertEqual(AppleTurnJudge.bare("…"), "")
     }
 
-    // MARK: Double tap
-
-    func testASecondPressSoonAfterATapIsADoubleTap() {
-        let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
-        var latch = ModifierHotkeyLatch()
-        func tap(at start: TimeInterval) -> Bool {
-            XCTAssertEqual(latch.sample(flags: pair, at: start), .none)
-            XCTAssertEqual(latch.sample(flags: pair, at: start + 0.05), .down)
-            let follows = latch.pressFollowsTap
-            XCTAssertEqual(latch.sample(flags: 0, at: start + 0.1), .up(.tap))
-            return follows
-        }
-        _ = latch.sample(flags: 0, at: 0)
-        XCTAssertFalse(tap(at: 1.0))
-        XCTAssertTrue(tap(at: 1.4), "Pressed 0.3 s after the first tap's release")
-        XCTAssertFalse(tap(at: 1.8), "A double tap does not start a third")
-        XCTAssertFalse(tap(at: 2.5), "Pressed 0.6 s after the release is a new tap")
-
-        // A hold followed by a quick tap is not a double tap.
-        XCTAssertEqual(latch.sample(flags: pair, at: 4.0), .none)
-        XCTAssertEqual(latch.sample(flags: pair, at: 4.05), .down)
-        XCTAssertEqual(latch.sample(flags: 0, at: 5.0), .up(.hold))
-        XCTAssertFalse(tap(at: 5.2))
-    }
+    // MARK: The press that starts it
 
     /// Plays `keys` to the latch, read every 15 ms: "2" both keys down, "1" one of them, "0" neither,
-    /// "k" both while another key is typed. Returns what happened, a double tap's second press as "double".
-    private func gestures(_ keys: String, cancelAfterTap: Bool = false) -> [String] {
+    /// "k" both while another key is typed. Returns what happened. The first tap counts.
+    private func gestures(_ keys: String) -> [String] {
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
         var latch = ModifierHotkeyLatch(), typed: UInt32 = 0, heard = [String]()
         _ = latch.sample(flags: 0, at: 0)
@@ -475,10 +452,10 @@ final class LiveTurnTests: XCTestCase {
             if key == "k" { typed += 1 }
             let flags = key == "0" ? 0 : key == "1" ? ModifierHotkeyLatch.command : pair
             switch latch.sample(flags: flags, at: 1 + Double(index) * 0.015, keyDownCount: typed) {
-            case .down: heard.append(latch.pressFollowsTap ? "double" : "down")
+            case .down: heard.append(latch.pressIsExtraTap ? "extra" : "down")
             case .up(let release):
                 heard.append(release == .tap ? "tap" : "hold")
-                if cancelAfterTap { latch.cancel(currentFlags: flags) }
+                if heard == ["down", "tap"] { latch.absorbExtraTaps() }
             case .invalidated: heard.append("other key")
             case .none: break
             }
@@ -486,23 +463,17 @@ final class LiveTurnTests: XCTestCase {
         return heard
     }
 
-    func testQuickAndUnevenFingersMakeADoubleTap() {
-        XCTAssertEqual(gestures("222220000022222000"), double, "75 ms each")
-        XCTAssertEqual(gestures("22222000002200"), double, "The second tap is only read twice")
-        XCTAssertEqual(gestures("1222221111222221000"), double, "One key stays down between the taps")
-        XCTAssertEqual(gestures("122210000122222100"), ["double", "tap"], "The first tap is too brief to start anything alone")
-        XCTAssertEqual(gestures("222220000022222000", cancelAfterTap: true), double, "Stopping what the first tap stopped keeps that tap")
+    func testOnePressIsHeardAtAnyPace() {
+        XCTAssertEqual(gestures("222220000"), ["down", "tap"], "75 ms")
+        XCTAssertEqual(gestures("12222222222222222222222100"), ["down", "tap"], "An unhurried press of a third of a second")
+        XCTAssertEqual(gestures("1222221111222221000"), ["down", "tap"], "Tapped twice with one key staying down")
+        XCTAssertEqual(gestures(String(repeating: "2", count: 30) + "00"), ["down", "hold"], "Longer than 0.4 s asks once")
+        XCTAssertEqual(gestures("22000000"), [], "Brushing the keys does nothing")
+        XCTAssertEqual(gestures("22222k0000"), ["down", "other key"], "Another shortcut")
     }
 
-    func testOtherShortcutsAndSlippingFingersMakeNoDoubleTap() {
-        XCTAssertEqual(gestures("22222222222222222222222111222222000"), ["down", "hold"], "A finger slips while holding to talk")
-        XCTAssertEqual(gestures("2222200000222k0000"), ["down", "tap", "double", "other key"], "Another shortcut right after a tap")
-        XCTAssertEqual(gestures("22k00000022222000"), ["down", "tap"], "A shortcut is not a first tap")
-        XCTAssertEqual(gestures("22000000"), [], "Brushing the keys once does nothing")
-        XCTAssertEqual(gestures("222220000022222000002222200"), double + ["down", "tap"], "Three taps are a double tap and a tap")
-    }
-
-    func testTapsRightAfterADoubleTapBelongToIt() {
+    func testQuickExtraTapsBelongToTheFirst() {
+        XCTAssertEqual(gestures("222220000022222000002222200"), ["down", "tap", "extra", "tap", "extra", "tap"])
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
         var latch = ModifierHotkeyLatch()
         func tap(at start: TimeInterval) -> Bool {
@@ -513,14 +484,12 @@ final class LiveTurnTests: XCTestCase {
             return extra
         }
         _ = latch.sample(flags: 0, at: 0)
-        XCTAssertEqual([1.0, 1.3, 1.6, 1.9].map(tap), [false, false, true, true], "Four quick taps are one double tap")
-        XCTAssertFalse(tap(at: 3.0), "Later than 1.5 s after the double tap it is a press of its own")
-        XCTAssertFalse(tap(at: 5.0))
-        XCTAssertFalse(tap(at: 5.3), "A new double tap")
-        XCTAssertTrue(tap(at: 6.7))
+        XCTAssertFalse(tap(at: 1.0))
+        XCTAssertFalse(tap(at: 1.3), "Nothing was said to have counted yet")
+        latch.absorbExtraTaps()
+        XCTAssertEqual([1.6, 2.2, 2.8].map(tap), [true, true, true])
+        XCTAssertFalse(tap(at: 3.0), "Impatient tapping counts again 1.5 s after the tap that counted")
     }
-
-    private var double: [String] { ["down", "tap", "double", "tap"] }
 
     func testOkosOwnWordsHeardOverItsAnswerAreNotAPersonTalking() {
         func verdict(_ heard: String, saying: String, loud: Bool = false) -> OwnVoice.Verdict {

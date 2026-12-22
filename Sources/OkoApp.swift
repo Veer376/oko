@@ -34,7 +34,7 @@ struct OkoApp: App {
                     Button("Paste key goes to: \(coordinator.composerInsertDebugDelivery.rawValue)") { coordinator.toggleComposerInsertDebugDelivery() }
                 }
             }
-            Text("Hold ⌘⌥ to talk · ⌃Space for conversation")
+            Text("Press ⌘⌥ for live mode, hold to ask once · ⌃Space for conversation")
             Button("Quit \(AppBrand.displayName)", systemImage: "power") { coordinator.quit() }
         }.menuBarExtraStyle(.menu)
     }

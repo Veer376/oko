@@ -107,7 +107,7 @@ final class RecordingContextBinding {
     struct Request {
         let recordingID: UUID
         let invocationID: UUID
-        let context: InvocationContextLease?
+        var context: InvocationContextLease?
         var extraAttachments: [AttachmentLease]
         let trace: InteractionTraceSession?
         let destination: Destination
@@ -126,6 +126,11 @@ final class RecordingContextBinding {
         current.extraAttachments = attachments
         request = current
         return true
+    }
+    /// The recording goes on without what was captured of the screen.
+    func discardContext() {
+        request?.context?.discard()
+        request?.context = nil
     }
     func take(_ recordingID: UUID) -> Request? {
         guard request?.recordingID == recordingID else { return nil }

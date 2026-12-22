@@ -30,31 +30,31 @@ final class ModifierShortcutTests: XCTestCase {
 
     func testTapAndHoldClassificationAcrossLimitEitherKeyOrderMissedSampleAndInvalidation() {
         for first in [cmd, opt] {
-            // Tap: released just under the 250 ms limit from chord start.
+            // Tap: released just under the 400 ms limit from chord start.
             var tapLatch = ModifierHotkeyLatch()
             XCTAssertEqual(tapLatch.sample(flags: 0, at: 0), .none)
             XCTAssertEqual(tapLatch.sample(flags: first, at: 1.00), .none)
             XCTAssertEqual(tapLatch.sample(flags: cmd | opt, at: 1.02), .none)
             XCTAssertEqual(tapLatch.sample(flags: cmd | opt, at: 1.06), .down)
-            XCTAssertEqual(tapLatch.sample(flags: 0, at: 1.26), .up(.tap)) // 240 ms < 250 ms
+            XCTAssertEqual(tapLatch.sample(flags: 0, at: 1.41), .up(.tap)) // 390 ms
             XCTAssertFalse(tapLatch.held)
 
-            // Hold: released at the 250 ms limit from chord start.
+            // Hold: released just over the 400 ms limit from chord start.
             var holdLatch = ModifierHotkeyLatch()
             XCTAssertEqual(holdLatch.sample(flags: 0, at: 0), .none)
             XCTAssertEqual(holdLatch.sample(flags: first, at: 2.00), .none)
             XCTAssertEqual(holdLatch.sample(flags: cmd | opt, at: 2.02), .none)
             XCTAssertEqual(holdLatch.sample(flags: cmd | opt, at: 2.06), .down)
-            XCTAssertEqual(holdLatch.sample(flags: 0, at: 2.27), .up(.hold)) // 250 ms >= 250 ms
+            XCTAssertEqual(holdLatch.sample(flags: 0, at: 2.43), .up(.hold)) // 410 ms
             XCTAssertFalse(holdLatch.held)
         }
 
-        // Missed sample across the 250 ms limit reports hold, never tap.
+        // Missed sample across the 400 ms limit reports hold, never tap.
         var missedLatch = ModifierHotkeyLatch()
         XCTAssertEqual(missedLatch.sample(flags: 0, at: 0), .none)
         XCTAssertEqual(missedLatch.sample(flags: cmd | opt, at: 1.00), .none)
         XCTAssertEqual(missedLatch.sample(flags: cmd | opt, at: 1.05), .down)
-        XCTAssertEqual(missedLatch.sample(flags: 0, at: 1.40), .up(.hold))
+        XCTAssertEqual(missedLatch.sample(flags: 0, at: 1.60), .up(.hold))
 
         // Extra modifier during a short tap still invalidates instead of emitting tap.
         for extra in [shift, control] {
@@ -121,7 +121,7 @@ final class ModifierShortcutTests: XCTestCase {
         _ = latch.sample(flags: 0, at: 2.1)
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 3.00), .none)
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 3.05), .down)
-        XCTAssertEqual(latch.sample(flags: 0, at: 3.4), .up(.hold))
+        XCTAssertEqual(latch.sample(flags: 0, at: 3.5), .up(.hold))
     }
 
     func testMissedReleaseIsHandledByNextFlagsSample() {
@@ -129,9 +129,9 @@ final class ModifierShortcutTests: XCTestCase {
         _ = latch.sample(flags: 0, at: 0)
         _ = latch.sample(flags: cmd | opt, at: 0.1)
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.15), .down)
-        XCTAssertEqual(latch.sample(flags: 0, at: 0.5), .up(.hold))
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.6), .none)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.65), .down)
+        XCTAssertEqual(latch.sample(flags: 0, at: 0.6), .up(.hold))
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.7), .none)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.75), .down)
     }
 
     func testResetDuringHoldRequiresBothModifiersToBeReleased() {
@@ -232,7 +232,7 @@ final class ModifierHotkeyMonitorTests: XCTestCase {
         monitor.testSample(flags: pair, at: 2.05)
         monitor.testSample(flags: CGEventFlags.maskCommand.rawValue, at: 2.20)
         XCTAssertEqual(events, ["capture"], "Dropping one key must keep capture active")
-        monitor.testSample(flags: 0, at: 2.40)
+        monitor.testSample(flags: 0, at: 2.50)
         XCTAssertEqual(events, ["capture", "hold"])
     }
 
@@ -277,7 +277,7 @@ final class ModifierHotkeyMonitorTests: XCTestCase {
         monitor.testSample(flags: pair, at: 1)
         monitor.testSample(flags: pair, at: 1.3)
         monitor.testSample(flags: pair, at: 1.35)
-        monitor.testSample(flags: 0, at: 1.4)
+        monitor.testSample(flags: 0, at: 1.5)
         XCTAssertEqual(starts, 1)
         XCTAssertEqual(releases, [.hold])
         XCTAssertEqual(monitor.diagnostics.recognizedChords, 1)
@@ -300,7 +300,7 @@ final class ModifierHotkeyMonitorTests: XCTestCase {
         monitor.start()
         try? await Task.sleep(for: .milliseconds(80))
         flagSource.set(pair)
-        try? await Task.sleep(for: .milliseconds(350))
+        try? await Task.sleep(for: .milliseconds(500))
         XCTAssertEqual(starts, 1)
         XCTAssertEqual(monitor.diagnostics.heldModifiers, "Command + Option")
         flagSource.set(0)
@@ -309,30 +309,24 @@ final class ModifierHotkeyMonitorTests: XCTestCase {
         monitor.stop()
     }
 
-    /// Starting and stopping the microphone holds the main actor for about 0.1 s and 0.03 s, just
-    /// when a double tap's second press comes.
-    func testADoubleTapIsHeardWhileItsFirstPressIsStartingTheMicrophone() async {
+    /// Starting the microphone holds the main actor for about 0.1 s, just when a short press ends.
+    func testAShortPressStaysShortWhileItIsStartingTheMicrophone() async {
         let pair = CGEventFlags.maskCommand.rawValue | CGEventFlags.maskAlternate.rawValue
-        for (press, gap) in [(0.07, 0.07), (0.06, 0.09), (0.09, 0.06), (0.12, 0.14)] {
+        for (press, expected) in [(0.09, "tap"), (0.2, "tap"), (0.6, "hold")] {
             let start = ProcessInfo.processInfo.systemUptime + 0.1
             var events = [String]()
             let monitor = ModifierHotkeyMonitor(
-                readFlags: {
-                    let t = ProcessInfo.processInfo.systemUptime - start
-                    return (0..<press).contains(t) || (press + gap..<2 * press + gap).contains(t) ? pair : 0
-                },
+                readFlags: { (0..<press).contains(ProcessInfo.processInfo.systemUptime - start) ? pair : 0 },
                 readKeyDownCount: { 0 },
-                onDown: { events.append("down"); Thread.sleep(forTimeInterval: 0.1) },
-                onDoubleTap: { events.append("double tap"); Thread.sleep(forTimeInterval: 0.1) },
-                onUp: { events.append($0 == .tap ? "tap" : "hold"); Thread.sleep(forTimeInterval: 0.03) },
+                onDown: { events.append("down"); Thread.sleep(forTimeInterval: 0.45) },
+                onUp: { events.append($0 == .tap ? "tap" : "hold") },
                 onCancelled: {},
                 onStatus: { _ in }
             )
             monitor.start()
             try? await Task.sleep(for: .milliseconds(900))
             monitor.stop()
-            // On a busy Mac the first press may be read too briefly to start anything of its own.
-            XCTAssertEqual(events.suffix(2), ["double tap", "tap"], "Pressed for \(press) s, \(gap) s apart")
+            XCTAssertEqual(events, ["down", expected], "Pressed for \(press) s")
         }
     }
 
