@@ -120,8 +120,12 @@ The model is ChatGPT or Claude. Oko speaks, draws and acts while the answer is s
 | `Tests`, `evals` | Tests, and questions whose answers are judged by hand | [README.md](Tests/README.md) |
 | `docs` | A page for each part | [README.md](docs/README.md) |
 
-## Help, and the licence
+To run the tests or propose a change, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): run the tests and propose a change.
-- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): the work of others that Oko uses.
-- The licence is not chosen yet. Until there is one, the code is here to read, not to reuse. <!-- BEFORE PUBLISHING: add LICENSE and change this line. -->
+## Licence
+
+Copyright 2026 Aryaveer. Oko is free software under the [GNU General Public License](LICENSE), version 3 only (`GPL-3.0-only`). You may use, study, change and share it. When you give Oko or a changed version to others, pass on its source code under the same licence. It comes without any warranty.
+
+Parts made by others keep their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+If you publish your own version, give it its own name and icon.

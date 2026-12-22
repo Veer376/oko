@@ -2,7 +2,9 @@
 
 First build Oko as the [README](README.md#build-it) says. `scripts/setup.sh` also prepares everything the tests need.
 
-<!-- BEFORE PUBLISHING: say under which licence contributions are taken, and how somebody reports a security problem in private. -->
+Oko is under the [GPL, version 3 only](LICENSE). What you contribute comes in under the same licence, `GPL-3.0-only`.
+
+<!-- BEFORE PUBLISHING: say how somebody reports a security problem in private. -->
 
 ## Run the tests
 
@@ -50,7 +52,7 @@ One more fails now and then: `testSteerAfterLastRequestCompletedBeforeTurnEndsMa
 
 ## Propose a change
 
-1. For more than a small fix, open an issue first and say what you want to change and why.
+1. Before a big change, open an issue and say what you want to change and why. A small fix can come straight as a pull request.
 2. Keep one change per pull request. [AGENTS.md](AGENTS.md) has the rules for the code, for people and for agents.
 3. Add a test that fails without your change.
 4. A change to how Oko looks starts in [Design](Design/README.md), which runs in a browser. The Swift code follows.
@@ -60,3 +62,5 @@ One more fails now and then: `testSteerAfterLastRequestCompletedBeforeTurnEndsMa
 GitHub runs only a few of the Python checks so far, so please run the tests yourself.
 
 Never add a key, a recording, a picture of your own screen, or a file from `~/.oko`.
+
+If you add code, a font, a sound or a text that somebody else made, say where it is from. Its licence has to fit GPL 3.0, and it needs a line in the [notices](THIRD_PARTY_NOTICES.md).
