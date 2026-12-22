@@ -24,21 +24,33 @@ def require_oko_stopped():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", required=True)
-    parser.add_argument("--suite", choices=("commands", "web-search", "review", "field", "screenshot-quality"), default="commands")
+    parser.add_argument("--suite", choices=("commands", "web-search", "review", "field", "screenshot-quality", "screenshot-size"), default="commands")
     parser.add_argument("--derived-data", type=Path)
+    parser.add_argument("--jobs", type=Path, help="screenshot-size only: the questions to ask, written by that benchmark's run.py.")
+    parser.add_argument("--build-only", action="store_true", help="Build into --derived-data and stop. Oko may stay open.")
+    parser.add_argument("--reuse-build", action="store_true", help="Run the tests already built in --derived-data.")
     parser.add_argument("--output", type=Path, required=True, help="New directory for results and logs; an existing run is never overwritten.")
     args = parser.parse_args()
+    if (args.build_only or args.reuse_build) and not args.derived_data:
+        parser.error("--build-only and --reuse-build need --derived-data")
+    if (args.suite == "screenshot-size") != bool(args.jobs) and not args.build_only:
+        parser.error("--jobs goes with --suite screenshot-size")
     args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
     output = args.output.resolve()
     build = args.derived_data.resolve() if args.derived_data else Path(tempfile.mkdtemp(prefix="oko-step4-build-"))
     results = output / "results.json"
     try:
-        require_oko_stopped()
+        if not args.build_only:
+            require_oko_stopped()
         options = ["-project", "Oko.xcodeproj", "-scheme", "Oko", "-configuration", "Debug",
                    "-destination", "platform=macOS,arch=arm64", "-derivedDataPath", str(build), "-parallel-testing-enabled", "NO"]
-        with (output / "build.log").open("w") as log:
-            subprocess.run(["xcodegen", "generate", "--spec", "project.yml"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
-            subprocess.run(["xcodebuild", "build-for-testing", *options, "CODE_SIGNING_ALLOWED=NO"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
+        if not args.reuse_build:
+            with (output / "build.log").open("w") as log:
+                subprocess.run(["xcodegen", "generate", "--spec", "project.yml"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
+                subprocess.run(["xcodebuild", "build-for-testing", *options, "CODE_SIGNING_ALLOWED=NO"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
+        if args.build_only:
+            print(f"Built: {build}", flush=True)
+            return 0
         plans = list((build / "Build/Products").glob("Oko*.xctestrun"))
         if len(plans) != 1:
             raise RuntimeError("Expected one Oko test plan; see build.log.")
@@ -52,6 +64,9 @@ def main():
         elif args.suite == "screenshot-quality":
             flags = {"OKO_SCREENSHOT_QUALITY_LIVE": "1", "OKO_SCREENSHOT_QUALITY_OUTPUT": str(output)}
             selector = "ScreenshotQualityEvalTests/testLiveScreenshotQuality"
+        elif args.suite == "screenshot-size":
+            flags = {"OKO_SCREENSHOT_SIZE_LIVE": "1", "OKO_SCREENSHOT_SIZE_OUTPUT": str(output), "OKO_SCREENSHOT_SIZE_JOBS": str(args.jobs.resolve())}
+            selector = "ScreenshotSizeBenchmarkTests/testLiveScreenshotSize"
         elif args.suite == "field":
             flags = {"OKO_FIELD_LIVE": "1", "OKO_FIELD_OUTPUT": str(output)}
             selector = "HarnessRequestLiveTests/testLiveFieldAnswers"

@@ -24,6 +24,7 @@ struct HarnessTurnInput {
 
     @concurrent static func prepare(prompt: String, scenes: [SceneEvidence], attachments: [AgentAttachment],
                                     skillInstructions: [String] = [],
+                                    screenshotMaxPixelSize: Int = HarnessScreenshot.maxPixelSize,
                                     screenshotQuality: Double = HarnessScreenshot.quality) async throws -> Self {
         try Task.checkCancellation()
         func text(_ value: String) -> JSONValue { .object(["type": .string("input_text"), "text": .string(value)]) }
@@ -40,7 +41,7 @@ struct HarnessTurnInput {
             }
             let detail = HarnessImageDiagnostic.Detail.auto
             let started = ContinuousClock.now
-            let encoded = try HarnessScreenshot.encode(rawBytes, quality: screenshotQuality)
+            let encoded = try HarnessScreenshot.encode(rawBytes, maxPixelSize: screenshotMaxPixelSize, quality: screenshotQuality)
             let parts = started.duration(to: .now).components
             encodeMS += max(0, Int(parts.seconds) * 1_000 + Int(parts.attoseconds / 1_000_000_000_000_000))
             encodedBytes += encoded.bytes.count

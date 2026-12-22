@@ -12,8 +12,10 @@ enum HarnessScreenshot {
 
     /// What the app sends. Measured 28 Nov 2026: 0.6 is about a quarter smaller (docs/oko-harness/REQUEST_PLAN.md).
     static let quality = 0.8
+    /// The long side of what the app sends, in pixels.
+    static let maxPixelSize = 1280
 
-    static func encode(_ png: Data, maxPixelSize: Int? = 1280, quality: Double = quality) throws -> Encoded {
+    static func encode(_ png: Data, maxPixelSize: Int? = maxPixelSize, quality: Double = quality) throws -> Encoded {
         try Task.checkCancellation()
         guard let source = CGImageSourceCreateWithData(png as CFData, nil),
               let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
