@@ -267,7 +267,7 @@ const FLOW = {
   },
   see() {
     S.sense.see = 'now';
-    say('Oko sees only its own notch.', { sub: 'To look at the window you ask about, it needs Screen Recording. It looks only when you ask, and what it sees goes to ChatGPT with your question.',
+    say('Oko sees only its own notch.', { sub: 'With Screen Recording, it looks at your whole screen when you ask by voice, and sends the picture with your question.',
       actions: [{ label: 'Open System Settings', kind: 'solid', run: screenPane }, { label: 'Not now', kind: 'quiet', run: skip('see', 'touch') }] });
   },
   touch() {

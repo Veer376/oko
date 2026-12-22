@@ -357,12 +357,12 @@ struct NotchSetupCard: View {
         case .see:
             return setup.prerequisites.screen
                 ? "Screen Recording is on. Open a window in any other app, and \(AppBrand.displayName) reads its name."
-                : "\(AppBrand.displayName) looks at a window only when you ask. After you allow it, choose Quit & Reopen and keep System Settings open until \(AppBrand.displayName) is back, about 3 seconds."
+                : "When you ask by voice, \(AppBrand.displayName) looks at your whole screen and sends the picture with your question. After you allow it, choose Quit & Reopen and keep System Settings open until \(AppBrand.displayName) is back, about 3 seconds."
         case .touch:
             return setup.prerequisites.accessibility
                 ? "Accessibility is on. \(AppBrand.displayName) can write where your cursor is and act in apps when you ask."
                 : "\(AppBrand.displayName) writes where your cursor is and acts in apps, only when you ask. Allow Accessibility to let it."
-        case .keys: return "Hold both keys, ask a question, then release. This sends a real request using your current context settings."
+        case .keys: return "Hold both keys, ask a question, then release. This sends a real request, with a picture of your whole screen."
         case .awake, .complete: return "Click the notch to write, or use your voice shortcut. You can revisit setup from the menu bar."
         }
     }
