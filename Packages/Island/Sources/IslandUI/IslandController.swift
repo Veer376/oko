@@ -341,9 +341,10 @@ public final class IslandController: ObservableObject {
         notch?.setRequestKeyboardFocus(true)
         floating?.setRequestKeyboardFocus(true)
     }
-    public func focusOnboardingEditor() {
+    /// The setup card takes the keyboard while it shows a field, and gives it back after.
+    public func focusOnboardingEditor(_ focused: Bool = true) {
         guard onboardingCard != nil else { return }
-        notch?.setRequestKeyboardFocus(true); floating?.setRequestKeyboardFocus(true)
+        notch?.setRequestKeyboardFocus(focused); floating?.setRequestKeyboardFocus(focused)
     }
     public func focusComposerEditor() {
         guard state.presentation == .details else { return }

@@ -137,7 +137,7 @@ final class AppCoordinator: NSObject, ObservableObject {
                 if canChangeAgentSelection,
                    let model = openAIModels.first(where: { $0.id == selectedOpenAIModel })
                        ?? (accountSettled ? openAIModels.first : nil) {
-                    applyModelSelection(model.id, effort: model.preferredEffort(AppCoordinator.savedReasoning(for: model.id)))
+                    chooseModel(model)
                 }
                 modelCatalogMessage = openAIModels.isEmpty ? "No models available for the picker." : nil
                 if !openAIModels.isEmpty,
@@ -160,6 +160,10 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard canSelectModel, let model = openAIModels.first(where: { $0.id == id }) else { return }
         let effort = model.preferredEffort(AppCoordinator.savedReasoning(for: id))
         applyModelSelection(id, effort: effort)
+    }
+
+    private func chooseModel(_ model: AgentModel) {
+        applyModelSelection(model.id, effort: model.preferredEffort(AppCoordinator.savedReasoning(for: model.id)))
     }
 
     private func applyModelSelection(_ id: String, effort: AgentReasoningEffort) {
@@ -764,6 +768,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     func testAddPanelContext() { addPanelContext() }
     func testAddPanelScreenshot() { addPanelScreenshot() }
     func testSetupPrimary() { setupPrimary() }
+    func testUseSetupKey(_ key: String) { useSetupKey(key) }
     var testSetup: NotchOnboarding { onboarding }
     var testPanelComposer: ComposerModel { panelComposer }
     var testPanelPresentation: SidePanelPresentation { panelPresentation }
@@ -2092,7 +2097,11 @@ extension AppCoordinator {
             switchAccount: { [weak self] in
                 self?.onboarding.note = nil
                 self?.account.signIn(switching: true)
-            })), later: { [weak self] in self?.putSetupAway() })
+            },
+            keys: providerKeys,
+            useKey: { [weak self] in self?.useSetupKey($0) },
+            openKeyPage: { [weak self] in self?.openSetupKeyPage() },
+            takeKeyboard: { [weak self] in self?.island.focusOnboardingEditor($0) })), later: { [weak self] in self?.putSetupAway() })
         syncSetupSurface()
         if account.identityState == .unchecked { account.refresh(includeDetails: false) }
     }
@@ -2150,13 +2159,17 @@ extension AppCoordinator {
 
     private func verifySetupAccount() {
         let session = onboarding, token = session.token
-        guard account.identityState == .connected || !openAIModels.isEmpty else { return }
+        guard hasMind else { return }
         session.busy = true; session.note = "Checking model access…"
         setupTask = Task {
             do {
+                await modelCatalogTask?.value
+                if !openAIModels.contains(where: { $0.id == selectedOpenAIModel }), let first = openAIModels.first { chooseModel(first) }
                 _ = try await providerRegistry.modelSelection()
-                guard session.valid(token), !Task.isCancelled, (account.identityState == .connected || !openAIModels.isEmpty) else { return }
-                session.note = nil; session.proof = account.identityState == .connected ? "ChatGPT is connected." : "Model provider is connected."
+                guard session.valid(token), !Task.isCancelled, hasMind else { return }
+                session.note = nil
+                let mind = account.identityState == .connected ? "ChatGPT" : providerKeys.first(where: \.hasKey)?.provider.name
+                session.proof = "\(mind ?? "Your model") is connected."
                 session.busy = false
                 advanceSetup()
             } catch {
@@ -2165,6 +2178,29 @@ extension AppCoordinator {
             }
             session.busy = false
         }
+    }
+
+    /// A key pasted at Think: checked, saved, and its company's lightest model chosen.
+    private func useSetupKey(_ text: String) {
+        let session = onboarding, token = session.token
+        guard let key = session.keyEntry, !session.busy else { return }
+        session.busy = true; session.note = "Checking the key…"
+        setupTask = Task {
+            await key.save(text) // saving loads the models again
+            await modelCatalogTask?.value
+            guard session.valid(token), !Task.isCancelled else { return }
+            session.busy = false
+            guard key.hasKey else { session.note = key.note?.text; return }
+            if let starter = openAIModels.first(where: { $0.id == key.provider.starterModel }) { chooseModel(starter) }
+            verifySetupAccount()
+        }
+    }
+
+    /// The person leaves for the browser; the card waits in the notch, on the same key.
+    private func openSetupKeyPage() {
+        guard let key = onboarding.keyEntry else { return }
+        NSWorkspace.shared.open(key.provider.keyPage)
+        putSetupAway()
     }
 
     private func setupPrimary() {
@@ -2179,17 +2215,15 @@ extension AppCoordinator {
             session.note = "\(AppBrand.displayName) needs a Mac with Apple silicon."
             #endif
         case .think:
+            if hasMind, !account.isAwaitingLogin { verifySetupAccount(); return }
             switch account.identityState {
             case .connected: verifySetupAccount()
-            case .signedOut:
-                if !openAIModels.isEmpty { verifySetupAccount() } else { account.signIn() }
+            case .signedOut: account.signIn()
             case .failed:
-                if !openAIModels.isEmpty { verifySetupAccount() }
-                else if account.snapshot?.summary.issue == nil { account.signIn() }
+                if account.snapshot?.summary.issue == nil { account.signIn() }
                 else { account.refresh(includeDetails: false) }
             case .unchecked, .checking:
                 if account.isAwaitingLogin { account.refresh(includeDetails: false) }
-                else if !openAIModels.isEmpty { verifySetupAccount() }
             }
         case .speak:
             if session.prerequisites.voice { advanceSetup() }

@@ -1,3 +1,4 @@
+import Synchronization
 import XCTest
 import AppKit
 import SwiftUI
@@ -157,6 +158,103 @@ final class NotchOnboardingTests: XCTestCase {
             XCTAssertEqual(size.height, 280)
 
         }
+    }
+
+    /// Think offers three ways in; every state of it keeps the card's size.
+    func testThinkCardFitsItsTilesAndItsKeyField() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let setup = try thinkSetup { .init() }
+        let account = AccountStore(read: { throw CancellationError() }, login: { throw CancellationError() }, logout: {})
+        let keys = KeyedProvider.all.map { ProviderKeySettings($0, directory: directory) {} }
+        func height() -> CGFloat {
+            NSHostingView(rootView: NotchSetupCard(setup: setup, account: account, primary: {}, observe: {}, switchAccount: {}, keys: keys)).fittingSize.height
+        }
+        setup.show()
+        XCTAssertEqual(height(), 280)
+        for key in keys {
+            setup.enterKey(key)
+            XCTAssertEqual(height(), 280)
+            setup.note = "\(key.provider.name) didn’t accept this key. Copy it again."
+            XCTAssertEqual(height(), 280)
+            setup.leaveKey()
+            XCTAssertNil(setup.keyEntry); XCTAssertNil(setup.note)
+        }
+        setup.enterKey(keys[0]); setup.hide()
+        XCTAssertNil(setup.keyEntry, "Leaving setup forgets the half-entered key")
+        setup.enterKey(keys[0])
+        XCTAssertNil(setup.keyEntry, "Only a shown card takes a key")
+    }
+
+    func testAKeyWaitsForItsCheckBeforeItCanBeLeft() throws {
+        let setup = try thinkSetup { .init() }
+        setup.show()
+        let key = ProviderKeySettings(.claude, directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)) {}
+        setup.enterKey(key); setup.busy = true
+        setup.leaveKey()
+        XCTAssertNotNil(setup.keyEntry)
+        setup.busy = false; setup.leaveKey()
+        XCTAssertNil(setup.keyEntry)
+    }
+
+    /// A person with only a Claude key gets through Think: a refused key asks again and keeps
+    /// nothing; an accepted one chooses Claude's lightest model and moves on.
+    func testAClaudeKeyAloneGetsThroughThink() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let verdict = Mutex(KeyedProvider.KeyCheck.rejected)
+        weak var coordinator: AppCoordinator?
+        let key = ProviderKeySettings(.checked { verdict.withLock { $0 } }, directory: directory) { coordinator?.refreshModels() }
+        let setup = try thinkSetup { .init(account: key.hasKey) }
+        let account = AccountStore(read: { throw AgentError.signInRequired }, login: { XCTFail("No browser login"); throw CancellationError() }, logout: {})
+        let worker = SetupGateWorker(), defaults = UserDefaults(suiteName: "SetupKey." + UUID().uuidString)!
+        let registry = ModelProviderRegistry(providers: [ClaudeProvider(keys: .init(.claude, directory: directory))])
+        worker.catalog = { try await registry.models(refresh: true) }
+        let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: SetupGateVoice(), display: .init(), agent: agent, setup: setup, account: account)
+        coordinator = app; app.providerRegistry = registry; app.providerKeys = [key]
+        app.showOnboarding()
+        setup.enterKey(key)
+        func settle() async { for _ in 0..<400 where setup.busy { try? await Task.sleep(for: .milliseconds(5)) } }
+
+        app.testUseSetupKey("sk-ant-fixture-0123456789")
+        XCTAssertTrue(setup.busy)
+        await settle()
+        XCTAssertEqual(setup.step, .think)
+        XCTAssertEqual(setup.note, "Claude didn’t accept this key. Copy it again.")
+        XCTAssertNotNil(setup.keyEntry); XCTAssertFalse(key.hasKey)
+        XCTAssertEqual(try? FileManager.default.contentsOfDirectory(atPath: directory.path), nil, "A refused key is never written")
+
+        verdict.withLock { $0 = .accepted }
+        app.testUseSetupKey("sk-ant-fixture-0123456789")
+        for _ in 0..<400 where setup.step == .think { try? await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertEqual(setup.step, .speak)
+        XCTAssertNil(setup.keyEntry); XCTAssertNil(setup.note)
+        XCTAssertEqual(app.selectedOpenAIModel, "claude-haiku-5-5")
+        XCTAssertEqual(worker.starts, 0, "Connecting asks no question")
+        account.shutdown(); setup.hide(); await agent.shutdown()
+    }
+
+    private func thinkSetup(_ read: @escaping @MainActor () -> SetupPrerequisites) throws -> NotchOnboarding {
+        let defaults = UserDefaults(suiteName: "SetupThink." + UUID().uuidString)!
+        defaults.set(try JSONEncoder().encode(SetupCheckpoint(step: .think)), forKey: NotchOnboarding.key)
+        return NotchOnboarding(defaults, readPrerequisites: read)
+    }
+
+    /// Oko has no Edit menu: the field itself must answer ⌘V, in a panel that never activates the app.
+    func testTheKeyFieldAnswersCommandV() throws {
+        let panel = KeyPanel(contentRect: .init(x: -4000, y: -4000, width: 300, height: 40), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel.isReleasedWhenClosed = false
+        defer { panel.close() }
+        let field = SecretTextField(frame: .init(x: 0, y: 0, width: 300, height: 24))
+        // Never the person's own clipboard.
+        field.paste = { $0.string = "made-up-key-0123456789" }
+        panel.contentView?.addSubview(field)
+        XCTAssertTrue(panel.makeFirstResponder(field))
+        let press = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0,
+            windowNumber: panel.windowNumber, context: nil, characters: "v", charactersIgnoringModifiers: "v", isARepeat: false, keyCode: 9))
+        XCTAssertTrue(field.performKeyEquivalent(with: press))
+        XCTAssertEqual(field.stringValue, "made-up-key-0123456789")
     }
 
     func testAllNormalEntryPointsStayBlockedAndPreserveDraft() async throws {
@@ -348,6 +446,8 @@ private final class SetupGateVoice: VoiceInteractionHandling {
 @MainActor
 private final class SetupGateWorker: AgentRunning {
     var starts = 0, preparations = 0
+    var catalog: () async throws -> [AgentModel] = { throw AgentError.timedOut }
+    func listModels(refresh: Bool) async throws -> [AgentModel] { try await catalog() }
     func prepare(conversation: AgentConversation) async throws -> String? { preparations += 1; return "fixture" }
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
@@ -359,4 +459,8 @@ private final class SetupGateWorker: AgentRunning {
         starts += 1; return ("Fixture", "fixture")
     }
     func stop() {}
+}
+
+private final class KeyPanel: NSPanel {
+    override var canBecomeKey: Bool { true }
 }

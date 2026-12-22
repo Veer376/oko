@@ -350,6 +350,7 @@
 		F4A7EC3C01B988D8754F6948 /* AgentCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73281DAA516FFD18F69A9D12 /* AgentCoordinator.swift */; };
 		F5FDC2EE0ED841D16F4E4815 /* model-recorded-function.sse in Resources */ = {isa = PBXBuildFile; fileRef = 288C2F097635A91E2B695E09 /* model-recorded-function.sse */; };
 		F63A55333A7B9FA2D9B59958 /* KeyComboParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13FFFFDA4B027D918A4013CA /* KeyComboParserTests.swift */; };
+		F66172E413C028D75EC1E9D0 /* SetupMindViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4245FDBA57F5F1130CBBD994 /* SetupMindViews.swift */; };
 		F6BC5DDEF11577091B8789F9 /* ModelProviderRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = B289466CB405784BDE7C0321 /* ModelProviderRegistry.swift */; };
 		F757B0FA3C4D3F4669B0474B /* CanvasMediaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42169101F9364DA74527B004 /* CanvasMediaTests.swift */; };
 		F81CFCF040C2C572A285A16C /* VoiceModels.json in Resources */ = {isa = PBXBuildFile; fileRef = 81B949594E49B8A604FC79D7 /* VoiceModels.json */; };
@@ -525,6 +526,7 @@
 		4043B6DE3704364551D90E9C /* SpokenResponseFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenResponseFormatter.swift; sourceTree = "<group>"; };
 		41B6AA6BBCF63191E2F1ABAC /* model-recorded-text.sse */ = {isa = PBXFileReference; path = "model-recorded-text.sse"; sourceTree = "<group>"; };
 		42169101F9364DA74527B004 /* CanvasMediaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasMediaTests.swift; sourceTree = "<group>"; };
+		4245FDBA57F5F1130CBBD994 /* SetupMindViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupMindViews.swift; sourceTree = "<group>"; };
 		42D4C7DC9A54DBE2F4B84198 /* LiveTurnDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTurnDetector.swift; sourceTree = "<group>"; };
 		43A963D612B7C5CEA4D0AAFF /* ModifierShortcutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierShortcutTests.swift; sourceTree = "<group>"; };
 		43AF025329A2A9C17CF7CCF9 /* CanvasWebViewProofTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasWebViewProofTests.swift; sourceTree = "<group>"; };
@@ -980,6 +982,7 @@
 				97118F37D13E8A6E9E01265F /* SecretField.swift */,
 				730419EABE3C0BDA6C233174 /* SettingsView.swift */,
 				C6209A7C96327BB0AEFC07D7 /* SettingsWindowController.swift */,
+				4245FDBA57F5F1130CBBD994 /* SetupMindViews.swift */,
 				72F93F8727048A7A9F718708 /* Composer */,
 			);
 			path = Presentation;
@@ -2296,6 +2299,7 @@
 				D8198676A1AE457ED91935C9 /* ServerSentEventReader.swift in Sources */,
 				E6EF3417A63976B34D70083B /* SettingsView.swift in Sources */,
 				6680E27FE711A13A867A3C07 /* SettingsWindowController.swift in Sources */,
+				F66172E413C028D75EC1E9D0 /* SetupMindViews.swift in Sources */,
 				2891E5F29677F972E33A563D /* ShortcutSoundPlayer.swift in Sources */,
 				1A13599B7EF52AB4E125932A /* SidePanelMedia.swift in Sources */,
 				05FEACE1CF78605E66850457 /* SidePanelModelChoice.swift in Sources */,

@@ -103,6 +103,9 @@ final class NotchOnboarding: ObservableObject {
     var onChange: (() -> Void)?
     /// The island's view of setup changed: the download line or what setup waits for.
     var onSurfaceChange: (() -> Void)?
+    /// The company whose key the person is adding at Think, until it is saved or they go back.
+    /// Setup holds it, not the card's view: the card folds while they fetch the key.
+    @Published private(set) var keyEntry: ProviderKeySettings?
     /// The permission step Oko opened System Settings for, until macOS allows it.
     @Published private(set) var settingsStep: SetupStep?
     private var settingsWatch: Task<Void, Never>?
@@ -228,8 +231,16 @@ final class NotchOnboarding: ObservableObject {
     func hide() {
         shown = false; resetTransient(); stopVoicePreparation()
     }
+    func enterKey(_ key: ProviderKeySettings) {
+        guard shown, step == .think, !busy else { return }
+        keyEntry = key; note = nil
+    }
+    func leaveKey() {
+        guard !busy else { return }
+        keyEntry = nil; note = nil
+    }
     private func resetTransient() {
-        endSettingsWait()
+        endSettingsWait(); keyEntry = nil
         generation += 1; proof = nil; note = nil; busy = false; listening = false; recordingID = nil; questionID = nil
     }
     func move() {
@@ -320,6 +331,10 @@ struct NotchSetupCard: View {
     let primary: () -> Void
     let observe: () -> Void
     let switchAccount: () -> Void
+    var keys: [ProviderKeySettings] = []
+    var useKey: (String) -> Void = { _ in }
+    var openKeyPage: () -> Void = {}
+    var takeKeyboard: (Bool) -> Void = { _ in }
     @State private var confirmingSwitch = false
     @State private var showingRequirements = false
     @Environment(\.accessibilityReduceMotion) private var reduced
@@ -331,13 +346,14 @@ struct NotchSetupCard: View {
         switch setup.step {
         case .wake: return "\(AppBrand.displayName) lives here, above your windows. Wake its senses one at a time."
         case .think:
-            if account.isAwaitingLogin { return "Finish signing in to ChatGPT in your browser, then return here." }
-            switch account.identityState {
-            case .unchecked, .checking: return "Checking your saved ChatGPT sign-in…"
-            case .signedOut: return account.message ?? "Connect ChatGPT to use \(AppBrand.displayName)."
-            case .connected: return "ChatGPT is connected. Continue to prepare local voice."
-            case .failed(let message): return message
+            if let key = setup.keyEntry?.provider {
+                return "It stays in a file on this Mac and goes only to \(key.company).\nThey bill you for what you use."
             }
+            if account.isAwaitingLogin { return "Finish signing in to ChatGPT in your browser, then return here." }
+            if account.identityState == .connected { return "ChatGPT is connected. Continue to prepare local voice." }
+            if let key = keys.first(where: \.hasKey)?.provider { return "\(key.name) is connected. Continue to prepare local voice." }
+            if case .failed(let message) = account.identityState { return message }
+            return account.message ?? "Choose what \(AppBrand.displayName) thinks with. You can add the others later in Settings."
         case .speak:
             if let error = setup.voiceError { return error }
             if setup.prerequisites.voice {
@@ -371,13 +387,7 @@ struct NotchSetupCard: View {
         switch setup.step {
         case .wake: return "Wake \(AppBrand.displayName)"
         case .think:
-            if account.isAwaitingLogin { return "Check sign-in" }
-            switch account.identityState {
-            case .unchecked, .checking: return "Checking sign-in…"
-            case .signedOut: return "Continue with ChatGPT"
-            case .connected: return "Continue"
-            case .failed: return "Retry"
-            }
+            return account.isAwaitingLogin ? "Check sign-in" : "Continue"
         case .speak:
             if setup.prerequisites.voice { return "Continue" }
             if setup.voiceActive { return "Pause" }
@@ -389,6 +399,18 @@ struct NotchSetupCard: View {
         case .keys: return "Waiting for shortcut…"
         case .awake, .complete: return "Start using \(AppBrand.displayName)"
         }
+    }
+    /// Think asks for one of the ways to connect until something can answer.
+    private var choosesMind: Bool {
+        setup.step == .think && setup.proof == nil && !account.isAwaitingLogin && !setup.prerequisites.account
+    }
+    private var title: String {
+        setup.keyEntry.map { "Paste your \($0.provider.name) key." } ?? setup.step.title
+    }
+    /// A step that waits for the person elsewhere, or a key that was not accepted.
+    private var needsAttention: Bool {
+        setup.wait(awaitingLogin: account.isAwaitingLogin)?.kind == .waitingForUser
+            || (setup.keyEntry != nil && setup.note != nil && !setup.busy)
     }
     private var words: some View {
         Text(description).font(SignatureTypography.font(size: 13.5)).foregroundStyle(.white.opacity(0.8))
@@ -409,12 +431,12 @@ struct NotchSetupCard: View {
                     // Asleep until the notch opens, then the eyes wake on their own.
                     SignatureEyes(state: setup.step == .wake && wakePhase == 0 && !reduced ? .sleep :
                                       setup.listening ? .listening : setup.busy ? .loading : .idle,
-                                  signal: setup.wait(awaitingLogin: account.isAwaitingLogin)?.kind == .waitingForUser ? .attention : nil,
+                                  signal: needsAttention ? .attention : nil,
                                   outcome: setup.step == .wake && wakePhase == 1 ? .init(.wake, id: "wake") : nil)
                         .frame(width: 93, height: 56)
                 }
             }.frame(height: 58)
-            Text(setup.step.title)
+            Text(title)
                 .font(SignatureTypography.font(size: 20, weight: .medium))
             // The words keep their usual 48 points and grow only when they need more, up
             // to the room their step leaves. Longer text scrolls under a fade, so it never
@@ -431,7 +453,14 @@ struct NotchSetupCard: View {
                         .background(.white.opacity(setup.listening ? 0.25 : 0.09), in: RoundedRectangle(cornerRadius: 8))
                 } }.accessibilityLabel("Hold Command and Option")
             }
-            HStack(spacing: 14) {
+            if let key = setup.keyEntry {
+                SetupKeyEntry(provider: key.provider, busy: setup.busy, use: useKey, openKeyPage: openKeyPage,
+                              back: { setup.leaveKey() }, takeKeyboard: takeKeyboard)
+                    .id(key.provider.id)
+            } else if choosesMind {
+                SetupWays(keys: keys, account: account, enterKey: { setup.enterKey($0) }, connectChatGPT: primary)
+                    .padding(.top, 4)
+            } else { HStack(spacing: 14) {
                 Button(action: {
                     if setup.step == .speak && setup.voiceActive { setup.cancelVoicePreparation() }
                     else { primary() }
@@ -441,28 +470,17 @@ struct NotchSetupCard: View {
                     // The notch stays nonactivating; own both colors so an
                     // inactive native bezel cannot erase the label's contrast.
                     .buttonStyle(SignatureButtonStyle(.solid))
-                    .disabled(setup.busy || (setup.step == .speak && setup.voicePreparing && !setup.voiceActive) || (setup.step == .think && (account.isChangingAccount || account.identityState == .unchecked || account.identityState == .checking) && !account.isAwaitingLogin) ||
+                    .disabled(setup.busy || (setup.step == .speak && setup.voicePreparing && !setup.voiceActive) || (setup.step == .think && account.isChangingAccount && !account.isAwaitingLogin) ||
                         (setup.step == .keys && setup.proof == nil))
-                if setup.step == .think {
-                    if account.isAwaitingLogin {
-                        Button("Cancel sign-in") { account.cancelSignIn() }.buttonStyle(.plain)
-                    } else if let summary = account.snapshot?.summary, !summary.accounts.isEmpty {
-                        Menu("Choose account") {
-                            ForEach(summary.accounts) { registration in
-                                Button(registration.label) { account.signIn(registrationID: registration.id) }
-                            }
-                            Divider()
-                            Button("Add ChatGPT account or workspace") { account.signIn(adding: true) }
-                        }.fixedSize().disabled(account.isChangingAccount)
-                    }
+                if setup.step == .think, account.isAwaitingLogin {
+                    Button("Cancel sign-in") { account.cancelSignIn() }.buttonStyle(.plain)
                 }
-
-            }
+            } }
             if setup.step == .wake {
                 Button("What will it ask for?") { showingRequirements = true }
                     .buttonStyle(.plain).font(.caption).foregroundStyle(.white.opacity(0.56))
                     .popover(isPresented: $showingRequirements) {
-                        Text("ChatGPT sign-in, a one-time \(setup.voiceDownloadSize ?? "voice model") download, and Microphone, Screen Recording and Accessibility access. Setup checks each one before Oko is ready.")
+                        Text("A Claude key, your ChatGPT account or an OpenAI key; a one-time \(setup.voiceDownloadSize ?? "voice model") download; and Microphone, Screen Recording and Accessibility access. Setup checks each one before Oko is ready.")
                             .font(.system(size: 13)).padding(18).frame(width: 300)
                     }
             }

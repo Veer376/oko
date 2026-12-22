@@ -356,7 +356,7 @@ function keyCard(id, note) {
   field.addEventListener('keydown', (event) => { if (event.key === 'Enter' && field.value.trim()) checkKey(id); });
   row.append(field, use);
   say(`Paste your ${name} key.`, { tone: note ? 'warn' : null, extra: row,
-    sub: note ?? `It stays in a file on this Mac and goes only to ${company}, who bill you for what you use.`,
+    sub: note ?? `It stays in a file on this Mac and goes only to ${company}. They bill you for what you use.`,
     actions: [{ label: 'Where do I get one?', kind: 'quiet', run: () => keysPage(id) }, { label: 'Back', kind: 'quiet', run: () => enter('think') }] });
   field.focus();
 }
