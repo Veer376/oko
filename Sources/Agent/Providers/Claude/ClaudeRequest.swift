@@ -5,7 +5,8 @@ import Foundation
 /// Request fields:
 ///   model, reasoning.effort        -> model, output_config.effort, adaptive thinking
 ///   developer message               -> system (cache breakpoint)
-///   instructions (this turn's facts) -> a system message after each user message of this turn;
+///   instructions (this turn's facts) -> Sonnet: a system message after each user message of
+///                                       this turn; Haiku: the end of `system`;
 ///                                       with no developer message they are the prompt: system
 ///   function tools                  -> tools: name, description, input_schema
 ///   hosted web_search               -> web_search server tool
@@ -21,6 +22,7 @@ import Foundation
 ///   [developer, user A, rs_claude{blocks}, msg, user B, rs_claude{blocks}, fc, output] + facts
 ///     -> system [developer], messages [user A, assistant {blocks},
 ///                                      user B, facts, assistant {blocks}, user [tool_result], facts]
+///     Haiku: the same without the facts, and system [developer, facts]
 enum ClaudeRequest {
     /// Output budget for one response, thinking included. Voice answers use a small part of it.
     static let maxTokens = 32_000
@@ -30,8 +32,8 @@ enum ClaudeRequest {
                                                "max_uses": .integer(5)])
     /// Claude signs its thinking together with everything sent before it, and refuses the request
     /// (HTTP 400) when that thinking comes back after a change. Oko's requests do change between
-    /// turns: a finished turn loses its facts, and its screenshots become notes. Such thinking is
-    /// left out instead; within one turn nothing before it changes, so it stays.
+    /// turns: the facts are those of the newest turn only, and earlier screenshots become notes.
+    /// Such thinking is left out instead; within one turn nothing before it changes, so it stays.
     static let thinking: JSONValue = .object([
         "type": .string("adaptive"),
         "block_binding": .object(["prefix_mismatch_behavior": .string("drop_block")]),
@@ -39,6 +41,12 @@ enum ClaudeRequest {
     /// Models that accept server-side refusal fallback (`fallbacks: "default"`).
     static let fallbackModels: Set<String> = ["claude-sonnet-5-5", "claude-sonnet-5-6", "claude-opus-5-5", "claude-opus-5-6",
                                               "claude-fable-5-2"]
+    /// Models that answer a plain question just as directly when the turn's facts stand next to it.
+    /// Haiku 5.5 is not one: it stops to think first (31 of 36 plain questions, against 1 of 36 with
+    /// the facts in `system`), and its first word comes about 0.3 s later. Its chat is read again
+    /// each new minute instead, which costs it no time and very little money. A model joins this list
+    /// only when it has been measured; every other one keeps the facts in `system`.
+    static let factsInMessagesModels: Set<String> = ["claude-sonnet-5-5"]
 
     static func messagesBody(fromResponses body: Data) throws -> Data {
         let request: JSONValue
@@ -57,7 +65,7 @@ enum ClaudeRequest {
         var system = conversation.system
         var messages = conversation.messages
         if let instructions = request["instructions"].string, !instructions.isEmpty {
-            if system.isEmpty { system = [textBlock(instructions)] }
+            if system.isEmpty || !factsInMessagesModels.contains(model) { system.append(textBlock(instructions)) }
             else { messages = placing(facts: instructions, in: messages) }
         }
         var body: [String: JSONValue] = [
@@ -85,8 +93,8 @@ enum ClaudeRequest {
     }
 
     /// Puts this turn's facts (folder, allowed actions, clock) where a change of the clock leaves
-    /// everything before them cached. In `system` they came first, and each new minute made Claude
-    /// read the whole chat again.
+    /// everything before them cached. In `system` they come before the chat, and each new minute
+    /// makes Claude read all of it again.
     ///
     ///   earlier turn        [user A, assistant]                        no facts
     ///   this turn           [user B, FACTS, assistant {tool_use}, user [tool_result], FACTS]

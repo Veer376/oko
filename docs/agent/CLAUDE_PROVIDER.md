@@ -27,7 +27,7 @@ Responses body ── ClaudeRequest ──► POST /v1/messages (HTTP, streamed)
 | Responses | Claude Messages |
 | --- | --- |
 | developer message | `system`, with a cache breakpoint |
-| `instructions`: this turn's folder, allowed actions and clock | a system message after each user message of this turn ([below](#the-clock-and-the-cache)) |
+| `instructions`: this turn's folder, allowed actions and clock | Sonnet: a system message after each user message of this turn. Haiku: the end of `system` ([why](#the-clock-and-the-cache)) |
 | function tools | `tools`: `name`, `description`, `input_schema` |
 | hosted `web_search` | `web_search_20250305`, at most 5 searches a turn |
 | `reasoning.effort` | `output_config.effort` with adaptive thinking; `none` and `minimal` become `low` |
@@ -50,13 +50,13 @@ The parser emits the items the runtime already understands: assistant `message` 
 
 When the history goes back to Claude, the translator replays those blocks in place of the derived items. That keeps three things valid that a rebuilt answer would break: thinking signatures, encrypted search results with their citations, and the prompt cache prefix. `HarnessHistory` never sends a reasoning item to another provider. The `provider` tag keeps that true after a saved chat is reopened.
 
-Claude signs its thinking together with everything sent before it. When that thinking comes back after a change, Claude refuses the request with HTTP 400. Oko's requests do change between turns: a finished turn loses its facts, and its screenshots become notes. So requests set `thinking.block_binding.prefix_mismatch_behavior: "drop_block"` (beta `thinking-binding-controls-2026-08-01`): Claude then leaves such thinking out and answers. Within one turn nothing before it changes, so its thinking stays. Until 21 December every Claude request in a chat failed from the first follow-up after an answer with thinking in it; reproduced and checked that day against Haiku 5.5 and Sonnet 5.5.
+Claude signs its thinking together with everything sent before it. When that thinking comes back after a change, Claude refuses the request with HTTP 400. Oko's requests do change between turns: the facts are those of the newest turn only, and earlier screenshots become notes. So requests set `thinking.block_binding.prefix_mismatch_behavior: "drop_block"` (beta `thinking-binding-controls-2026-08-01`): Claude then leaves such thinking out and answers. Within one turn nothing before it changes, so its thinking stays. Until 21 December every Claude request in a chat failed from the first follow-up after an answer with thinking in it; reproduced and checked that day against Haiku 5.5 and Sonnet 5.5.
 
 Claude's citations become `url_citation` annotations at the end of each cited block, so the answer shows source links as it does for OpenAI.
 
 ## The clock and the cache
 
-Claude caches a request from its start up to the newest message, and reads that part back as long as not one byte before it changed. `system` comes first. The local time used to stand there, so each new minute made Claude read the whole chat again. The facts of a turn now follow its user messages instead:
+Claude caches a request from its start up to the newest message, and reads that part back as long as not one byte before it changed. `system` comes first. With the local time in it, each new minute makes Claude read the whole chat again. For Sonnet, the facts of a turn therefore follow its user messages:
 
 ```text
 system    [shared rules, skills, memory]            cached for every chat
@@ -73,17 +73,35 @@ The facts are turn-scoped system messages: `{role: "system", clear_at: "next_use
 
 A request without a developer message has its whole prompt in `instructions`. It stays in `system`.
 
-The same real chat of six turns, the clock one minute later each time, on 22 December 2026. Tokens read back from the cache:
+**Haiku keeps the facts in `system`.** With the facts anywhere near the question, Haiku stops to think before it answers. Six plain questions, six times each, on 22 December 2026:
 
-| Turn | Haiku, before | Haiku, now | Sonnet, before | Sonnet, now |
-| --- | --- | --- | --- | --- |
-| 2, asks the time | 14,850 | 14,850 | 14,843 | 14,843 |
-| 3, asks for two commands | 14,850 | 14,995 | 14,843 | 14,998 |
-| 4, new screenshot | 14,850 | 15,053 | 14,843 | 15,246 |
-| 5, asks for a command | 14,850 | 15,284 | 14,843 | 15,246 |
-| 6, last words | 14,850 | 15,443 | 14,843 | 15,527 |
+| Where Haiku found the facts | Thought first | First word |
+| --- | --- | --- |
+| in `system` | 1 of 36 | 0.7 s |
+| system message after the question | 31 of 36 | 1.1 s |
+| the same, with a line saying they are only facts | 36 of 36 | 1.1 s |
+| text in front of the question | 21 of 36 | 1.0 s |
+| text behind the question | 25 of 36 | 1.3 s |
 
-Before, only the shared rules (about 14,850 tokens) survived a new minute. Now the chat is read back too, all but the newest one or two turns: the turn whose screenshot has just become a note is read once more. The clock itself was right in every answer that asked for it, also in words added while a command ran. Only Claude's requests changed. OpenAI still gets the facts in `instructions`, in the same bytes as before.
+With the one picture Oko keeps in a chat, reading it all again costs Haiku no time that could be measured, and about 7 cents in 1,000 questions. Sonnet thought first in 0 of 12 plain questions with either place, and in 1 of 6 after a command. A model joins `factsInMessagesModels` only after the same check.
+
+A real chat of six turns with Sonnet, the clock one minute later each time. Tokens read back from the cache:
+
+| Turn | Facts in `system` | Facts after the question |
+| --- | --- | --- |
+| 2, asks the time | 14,843 | 14,843 |
+| 3, asks for two commands | 14,843 | 14,998 |
+| 4, new screenshot | 14,843 | 15,246 |
+| 5, asks for a command | 14,843 | 15,246 |
+| 6, last words | 14,843 | 15,527 |
+
+With the facts in `system`, only the shared rules survived a new minute. Now the chat is read back too, all but the newest one or two turns: the turn whose screenshot has just become a note is read once more. The clock itself was right in every answer that asked for it, also in words added while a command ran.
+
+Claude's docs warn that Sonnet 5.5 may ignore a system message that follows a tool result. Tried live: the time after a command, a command's result written into the focused field, and plain dictation, four times each. All 12 answers followed the facts.
+
+**Not tested: a real decline on Sonnet 5.5.** Its only backup model is Sonnet 5, for declines about security or frontier AI. The docs say Sonnet 5 does not take system messages inside a chat. Live it took them, asked directly and named as the backup. Whether `fallbacks: "default"` still picks it after a real decline is unknown. If not, the person sees that the model declined, as with every other kind of decline.
+
+Only Claude's requests depend on this. OpenAI gets the facts in `instructions`, in the same bytes as before.
 
 ## Truthful failures
 

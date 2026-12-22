@@ -154,7 +154,13 @@ final class ClaudeWireTests: XCTestCase {
 
         var haiku = request
         if case .object(var fields) = haiku { fields["model"] = .string("claude-haiku-5-5"); haiku = .object(fields) }
-        XCTAssertEqual(ClaudeRequest.messages(fromResponses: haiku)["fallbacks"], .null)
+        let haikuBody = ClaudeRequest.messages(fromResponses: haiku)
+        XCTAssertEqual(haikuBody["fallbacks"], .null)
+        // Haiku thinks before a plain answer when the facts stand next to the question.
+        XCTAssertEqual(haikuBody["messages"].array, messages)
+        XCTAssertEqual(haikuBody["system"].array.map { $0["text"].string }, ["Be brief.", "now: 15:20"])
+        XCTAssertEqual(haikuBody["system"].array.map { $0["cache_control"] != .null }, [true, false],
+                       "The shared rules stay cached when the clock behind them moves")
     }
 
     /// What Claude keys its cache on is everything but the facts, so that has to stay the same,
@@ -162,7 +168,7 @@ final class ClaudeWireTests: XCTestCase {
     func testAMovedClockAndANewTurnLeaveTheEarlierRequestInPlace() {
         func request(_ time: String, _ items: [JSONValue]) -> JSONValue {
             ClaudeRequest.messages(fromResponses: .object([
-                "model": .string("claude-haiku-5-5"), "instructions": .string("now: \(time)"),
+                "model": .string("claude-sonnet-5-5"), "instructions": .string("now: \(time)"),
                 "tools": .array([HarnessCommandTool.definition]),
                 "input": .array([Self.message("developer", "Be brief.")] + items)]))
         }
@@ -184,11 +190,13 @@ final class ClaudeWireTests: XCTestCase {
 
     /// A request of its own, with no shared rules ahead of it, has its whole prompt in `instructions`.
     func testInstructionsWithoutADeveloperMessageStayTheSystemPrompt() {
-        let body = ClaudeRequest.messages(fromResponses: .object([
-            "model": .string("claude-haiku-5-5"), "instructions": .string("You check one command."),
-            "input": .array([Self.message("user", "rm x")])]))
-        XCTAssertEqual(body["system"].array.map { $0["text"].string }, ["You check one command."])
-        XCTAssertEqual(body["messages"].array.map { $0["role"].string }, ["user"])
+        for model in ["claude-sonnet-5-5", "claude-haiku-5-5"] {
+            let body = ClaudeRequest.messages(fromResponses: .object([
+                "model": .string(model), "instructions": .string("You check one command."),
+                "input": .array([Self.message("user", "rm x")])]))
+            XCTAssertEqual(body["system"].array.map { $0["text"].string }, ["You check one command."], model)
+            XCTAssertEqual(body["messages"].array.map { $0["role"].string }, ["user"], model)
+        }
     }
 
     /// Only Claude's wire moves the facts. OpenAI gets the harness's own bytes.
