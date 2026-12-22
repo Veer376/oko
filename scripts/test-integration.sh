@@ -268,6 +268,10 @@ else
       selectors+=("-only-testing:OkoTests/$suite")
     done
   fi
+  # A home folder of their own for the tests. In the real one they would write their
+  # copy of the chat list over the one of the Oko this person uses.
+  rm -rf "$derived/home"; mkdir -p "$derived/home"
+  export TEST_RUNNER_CFFIXED_USER_HOME="$derived/home"
   if [[ "$mode" == all ]]; then
     part "Swift tests" xcodebuild test "${options[@]}" CODE_SIGNING_ALLOWED=NO
   else

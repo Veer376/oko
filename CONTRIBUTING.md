@@ -12,12 +12,12 @@ Oko is under the [GPL, version 3 only](LICENSE). What you contribute comes in un
 scripts/test-integration.sh all
 ```
 
-This runs 1,083 Swift tests and 59 Python tests in about 3 minutes on an M5, plus the first build. It needs no account and no permission, and it leaves the Oko you built and its chats alone. Tests that need a microphone, a model or another app skip themselves, 43 of them today. Each run leaves about 160 tiny settings files in `~/Library/Preferences`, which nothing uses.
+This runs 1,083 Swift tests and 59 Python tests in about 3 minutes on an M5, plus the first build. It needs no account and no permission, and it leaves the Oko you use and its chats alone, because the tests get a home folder of their own. Tests that need a microphone, a model or another app skip themselves, 43 of them today. Each run leaves about 160 tiny settings files in `~/Library/Preferences`, which nothing uses.
 
-To run one group, name it:
+To run one group, name it. The first word is that home folder, so keep it:
 
 ```sh
-xcodebuild test -project Oko.xcodeproj -scheme Oko -destination 'platform=macOS' -derivedDataPath build/tests CODE_SIGNING_ALLOWED=NO -only-testing:OkoTests/LiveTurnTests
+TEST_RUNNER_CFFIXED_USER_HOME="$PWD/build/test-home" xcodebuild test -project Oko.xcodeproj -scheme Oko -destination 'platform=macOS' -derivedDataPath build/tests CODE_SIGNING_ALLOWED=NO -only-testing:OkoTests/LiveTurnTests
 ```
 
 The packages `Island`, `DynamicNotchKit` and `AudioDucking` have tests of their own, and all of them pass:
