@@ -22,17 +22,31 @@ Three things to ask it:
 
 With everything you ask by voice, Oko sends the model a picture of your whole screen. [What leaves your Mac](#what-leaves-your-mac-and-what-stays)
 
-## What you need
+## Install it
 
-- A Mac with Apple Silicon (M1 or newer) and 8 GB of free disk space
-- Xcode 27. Version 27.3 needs macOS 26.6 or newer. Oko itself is built for macOS 15 and newer
-- XcodeGen and Node.js 18 or newer: `brew install xcodegen node`
-- To talk to it, one of these. You can add the others later:
+Paste this into Terminal:
+
+```sh
+curl -fsSL https://withoko.com/install.sh | bash
+```
+
+It downloads the newest release, checks it, puts it into Applications and opens it, without a password. Run the same line again to update: your chats, sign-in and permissions stay. [The script](scripts/install.sh) · [What it does with an Oko you already have](https://withoko.com/download/) · [Releases](https://github.com/Veer376/oko/releases)
+
+Apple has not checked this app: that takes a paid membership, and this project has none yet. So there is no file to download with a browser, because macOS would refuse to open it. If you would rather trust only the source, [build it](#build-it).
+
+**You need**
+
+- A Mac with Apple Silicon (M1 or newer), macOS 15 or newer and 2 GB of free disk space
+- One of these for it to think with. You can add the others later:
   - a [Claude API key](https://platform.claude.com/settings/keys). Fastest, and Anthropic bills you for what you use
   - a ChatGPT account. Oko answers through your own plan
   - an [OpenAI API key](https://platform.openai.com/api-keys). OpenAI bills you for what you use
 
+**The first start.** Oko asks for one of the three, downloads two voice models (768 MB), and asks macOS for the microphone, Screen Recording and Accessibility.
+
 ## Build it
+
+You need Xcode 27 (version 27.3 needs macOS 26.6 or newer), 8 GB of free disk space, and XcodeGen and Node.js 18 or newer: `brew install xcodegen node`
 
 ```sh
 git clone https://github.com/Veer376/oko.git
@@ -52,8 +66,6 @@ open build/xcode/Build/Products/Debug/Oko.app
 The first build takes about 5 more minutes.
 
 **Who signs it.** macOS remembers Oko's permissions by who signed the app. Setup uses the Apple Development certificate on your Mac, and Xcode makes one from a free Apple account. Without an account, run `scripts/setup.sh --no-account`: Oko still builds, but macOS asks for its permissions again after every build. [More about building](docs/BUILDING.md)
-
-**The first start.** Oko asks for one of the three, downloads two voice models (768 MB), and asks macOS for the microphone, Screen Recording and Accessibility.
 
 ## What leaves your Mac, and what stays
 
@@ -97,7 +109,7 @@ Not yet:
 - If somebody near you talks as loudly as you do, hands-free Oko can take them for you.
 - Screenshots you send from an iPhone cross your own network unencrypted. This is off until you switch it on.
 - The keys ⌘⌥ cannot be changed.
-- There is no download of this version, and it does not update itself. You build it yourself.
+- Oko does not update itself, and does not say when there is a new version. Run the install line again.
 
 ## Find your way in the code
 
@@ -130,7 +142,7 @@ The model is ChatGPT or Claude. Oko speaks, draws and acts while the answer is s
 | `Tests`, `evals` | Tests, and questions whose answers are judged by hand | [README.md](Tests/README.md) |
 | `docs` | A page for each part | [README.md](docs/README.md) |
 
-**Want to help?** [CONTRIBUTING.md](CONTRIBUTING.md) says how to run the tests and propose a change. The most useful thing right now: build Oko on a Mac we have not tried, and [tell us](https://github.com/Veer376/oko/issues/new/choose) how the first start went.
+**Want to help?** [CONTRIBUTING.md](CONTRIBUTING.md) says how to run the tests and propose a change. The most useful thing right now: install Oko on a Mac we have not tried, and [tell us](https://github.com/Veer376/oko/issues/new/choose) how the first start went.
 
 ## Licence
 

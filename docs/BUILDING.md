@@ -16,7 +16,7 @@ Setup writes its answer into `Configuration/Local.xcconfig`, which git ignores. 
 
 **A certificate from a free account.** In Xcode, open Settings, then Accounts, and add your Apple account. Then choose Manage Certificates, +, Apple Development. Free accounts get provisioning profiles that end after seven days. Oko uses no profile, so that should not matter, but nobody has tried it yet.
 
-**A paid membership** is only needed to give the app to other people. That takes a Developer ID certificate and Apple's notarization.
+**A paid membership** is only needed so that a browser download opens. That takes a Developer ID certificate and Apple's notarization. Oko has neither yet, so [its releases](#publish-a-release) come through `scripts/install.sh`.
 
 **If System Settings shows Oko as allowed and Oko still asks**, the entry belongs to an older build. `tccutil reset All <your bundle ID>` makes macOS forget the old answers.
 
@@ -54,6 +54,25 @@ Xcode compiles Oko and adds to Oko.app/Contents
 | The first start | not measured | 768 MB of voice models | the same, in `~/.oko` |
 
 Measured on 22 December 2026 in a fresh clone with an empty home folder, on an M5 with macOS 27.0.1 and Xcode 27.3. Other builds ran on that Mac at the same time.
+
+## Publish a release
+
+For the maintainer. A release is one zip on GitHub, and `scripts/install.sh` installs the newest one.
+
+1. Raise `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml`, run XcodeGen, and merge that.
+2. In a clone outside your home folder, for example in `/private/tmp`, run `scripts/setup.sh --no-account`. The app carries the paths it was built in, so this keeps your name out of it.
+3. There, run `scripts/release.sh` and try the app in `build/release/Build/Products/Release`. Then run `scripts/release.sh --publish`. It builds again, makes the tag `v<version>` and uploads the zip.
+4. GitHub then runs the install command on three Macs that never had Oko. [The check](../.github/workflows/install.yml)
+
+**The key.** Releases are signed with a certificate made for Oko, not by Apple. Its key is `Oko-release.p12` in `~/.config/oko-release`, with its password beside it. Keep a copy somewhere safe, and never in this repository. macOS ties each user's permissions to this certificate, and `scripts/install.sh` accepts no other. If the key is lost, make a new one, write its SHA-1 into `requirement` in `scripts/install.sh`, and every user is asked for the permissions once more:
+
+```sh
+/usr/bin/openssl req -x509 -newkey rsa:3072 -nodes -days 7300 -subj "/CN=Oko Release" \
+  -addext "basicConstraints=critical,CA:false" -addext "keyUsage=critical,digitalSignature" \
+  -addext "extendedKeyUsage=critical,codeSigning" -keyout key.pem -out certificate.pem
+/usr/bin/openssl pkcs12 -export -inkey key.pem -in certificate.pem -out Oko-release.p12 -name "Oko Release"
+/usr/bin/openssl x509 -in certificate.pem -noout -fingerprint -sha1
+```
 
 ## Give it another name
 
