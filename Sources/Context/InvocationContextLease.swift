@@ -3,17 +3,22 @@ import Foundation
 /// One capture transfers once into the existing attachment lifetime.
 @MainActor
 final class InvocationContextLease {
-    let id = UUID()
+    let id: UUID
+    let invokedAt: Date
     private enum State { case owned, transferred, discarded }
     private var state = State.owned
     private let task: Task<AgentAttachment?, Never>
     private let store: any AttachmentStoring
+    /// `take(within:)` waiting for the capture.
+    private var waiter: CheckedContinuation<AgentAttachment?, Never>?
 
-    init(source: WindowContextSource?, invokedAt: Date = Date(), store: any AttachmentStoring,
+    init(id: UUID = UUID(), source: WindowContextSource?, invokedAt: Date = Date(), store: any AttachmentStoring,
          capturer: any WindowContextCapturing = NativeWindowContext(),
          onReady: @escaping @MainActor (AgentAttachment?, String?) -> Void = { _, _ in },
          onComposer: @escaping @MainActor (ComposerTarget?, _ skipped: String?) -> Void = { _, _ in },
          onDisplaySnapshot: @escaping @MainActor (DisplaySnapshot?) -> Void = { _ in }) {
+        self.id = id
+        self.invokedAt = invokedAt
         self.store = store
         let composer = ComposerTargetBox()
         let displayBox = DisplaySnapshotBox()
@@ -48,13 +53,31 @@ final class InvocationContextLease {
             return attachment
         }
     }
-    func take() async -> AttachmentLease? {
-        let result = await withTaskCancellationHandler { await task.value } onCancel: {
+    /// The capture once it is ready. One that takes longer than `limit` is given up and deleted.
+    func take(within limit: Duration? = nil) async -> AttachmentLease? {
+        guard waiter == nil else { return nil }
+        let result = await withTaskCancellationHandler {
+            await withCheckedContinuation { waiter in
+                self.waiter = waiter
+                Task { self.resume(with: await self.task.value) }
+                guard let limit else { return }
+                Task {
+                    try? await Task.sleep(for: limit)
+                    guard self.waiter != nil else { return }
+                    self.discard()
+                    self.resume(with: nil)
+                }
+            }
+        } onCancel: {
             Task { @MainActor [weak self] in self?.discard() }
         }
         guard !Task.isCancelled, state == .owned else { return nil }
         state = .transferred
         return result.map { AttachmentLease(attachment: $0, store: store) }
+    }
+    private func resume(with attachment: AgentAttachment?) {
+        waiter?.resume(returning: attachment)
+        waiter = nil
     }
     func discard() {
         guard state == .owned else { return }
@@ -113,12 +136,17 @@ final class RecordingContextBinding {
         let destination: Destination
     }
     private var request: Request?
+    /// The newest capture, sent already or not. An older one that finishes late counts for nothing.
+    private(set) var latestContext: UUID?
+    /// When the recording's present capture was started.
+    var capturedAt: Date? { request?.context?.invokedAt }
     func bind(_ recordingID: UUID, invocationID: UUID, context: InvocationContextLease?,
               extraAttachments: [AttachmentLease] = [], trace: InteractionTraceSession?,
               destination: Destination = .submit) {
         cancel()
         request = .init(recordingID: recordingID, invocationID: invocationID, context: context,
                         extraAttachments: extraAttachments, trace: trace, destination: destination)
+        latestContext = context?.id
     }
     func replaceExtraAttachments(_ attachments: [AttachmentLease]) -> Bool {
         guard var current = request else { return false }
@@ -127,10 +155,12 @@ final class RecordingContextBinding {
         request = current
         return true
     }
-    /// The recording goes on without what was captured of the screen.
-    func discardContext() {
+    /// The recording goes on with a newer look at the screen; the earlier one is deleted.
+    func replaceContext(_ context: InvocationContextLease) {
+        guard request != nil else { context.discard(); return }
         request?.context?.discard()
-        request?.context = nil
+        request?.context = context
+        latestContext = context.id
     }
     func take(_ recordingID: UUID) -> Request? {
         guard request?.recordingID == recordingID else { return nil }

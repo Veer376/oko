@@ -623,21 +623,48 @@ final class WindowContextTests: XCTestCase {
         binding.bind(a, invocationID: invocation, context: nil, trace: nil)
         XCTAssertNil(binding.take(b)); XCTAssertEqual(binding.take(a)?.invocationID, invocation); XCTAssertNil(binding.take(a))
     }
-    func testAPressThatGoesLiveKeepsItsRecordingAndDeletesItsPictureOfTheScreen() async throws {
+    func testANewerLookAtTheScreenReplacesTheEarlierOneAndDeletesIt() async throws {
         let root = try directory(), store = AttachmentStore(root: root), binding = RecordingContextBinding()
         let recording = UUID(), invocation = UUID()
-        var ready: AgentAttachment?
-        let lease = InvocationContextLease(source: invocationSource(1), store: store, capturer: FixedInvocationCapture(),
-                                           onReady: { attachment, _ in ready = attachment })
-        binding.bind(recording, invocationID: invocation, context: lease, trace: nil)
-        await settle { ready != nil }
-        XCTAssertFalse(contents(root).isEmpty)
-        binding.discardContext()
+        func look(_ pid: Int32) -> InvocationContextLease {
+            .init(source: invocationSource(pid), store: store, capturer: FixedInvocationCapture())
+        }
+        let first = look(1), second = look(2)
+        binding.bind(recording, invocationID: invocation, context: first, trace: nil)
+        await settle { self.contents(root).count == 2 }
+        XCTAssertEqual(binding.latestContext, first.id)
+        binding.replaceContext(second)
+        XCTAssertEqual(binding.latestContext, second.id)
+        await settle { self.contents(root).count == 1 }
+        let request = try XCTUnwrap(binding.take(recording))
+        XCTAssertEqual(request.invocationID, invocation, "The recording goes on")
+        XCTAssertEqual(binding.latestContext, second.id, "Its capture still counts while the words are being sent")
+        let sent = await request.context?.take()
+        XCTAssertEqual(sent?.attachment.context?.source?.processID, 2)
+        sent?.discard()
+        // With no recording to belong to, a look leaves nothing behind.
+        binding.replaceContext(look(3))
         await settle { self.contents(root).isEmpty }
         XCTAssertTrue(contents(root).isEmpty)
-        let request = try XCTUnwrap(binding.take(recording))
-        XCTAssertEqual(request.invocationID, invocation)
-        XCTAssertNil(request.context)
+        XCTAssertNil(binding.capturedAt)
+    }
+    func testACaptureThatTakesTooLongIsGivenUpAndDeleted() async throws {
+        let root = try directory(), store = AttachmentStore(root: root), held = HeldInvocationCapture()
+        let late = InvocationContextLease(source: invocationSource(), store: store, capturer: held)
+        await settle { await held.started }
+        let asked = ContinuousClock.now
+        let nothing = await late.take(within: .milliseconds(80))
+        XCTAssertNil(nothing)
+        XCTAssertLessThan(ContinuousClock.now - asked, .milliseconds(600), "It does not wait for a capture that is stuck")
+        try await held.complete()
+        await settle { self.contents(root).isEmpty }
+        XCTAssertTrue(contents(root).isEmpty)
+
+        let ready = InvocationContextLease(source: invocationSource(), store: store, capturer: FixedInvocationCapture())
+        let sent = await ready.take(within: .seconds(5))
+        XCTAssertNotNil(sent)
+        sent?.discard()
+        await settle { self.contents(root).isEmpty }
     }
     func testAcquisitionFailureIsNewEmptyEvidenceAndExpiredFilesStayUnavailable() async throws {
         let root = try directory(), store = AttachmentStore(root: root), model = ComposerModel(store: store)

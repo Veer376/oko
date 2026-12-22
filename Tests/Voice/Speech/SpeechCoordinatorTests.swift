@@ -566,7 +566,6 @@ final class SpeechCoordinatorTests: XCTestCase {
             app.testShortcutSample(flags: 0, at: 0)
             tap(at: 1.0)
             XCTAssertEqual([voice.presses, voice.handsFree], [1, 1])
-            XCTAssertEqual(app.sceneContextMessage, "Hands-free: no screenshot")
             voice.endTurn(.init(reason: .judged, afterSpeech: 0.5))
             XCTAssertTrue(voice.standingBy, "The microphone stays open from the send, so the answer can be talked over")
             app.testVoiceDisplay(VoiceDisplay(phase: .finalizing))
@@ -633,7 +632,6 @@ final class SpeechCoordinatorTests: XCTestCase {
                 XCTAssertFalse(setup.speech.isHeld, "The next answer is not held")
                 XCTAssertEqual([voice.presses, voice.handsFree], [2, 2], "and listens, still hands-free")
                 XCTAssertTrue(app.isRecordingHeld)
-                XCTAssertEqual(app.sceneContextMessage, "Hands-free: no screenshot")
                 XCTAssertEqual(app.testShortcutCues.count, cues, "No cue plays over the person's words")
                 XCTAssertEqual(worker.stops, 0, "Their words go to the turn in progress")
                 voice.hear(.person)
@@ -661,7 +659,6 @@ final class SpeechCoordinatorTests: XCTestCase {
             await wait { voice.handsFree == 2 }
             XCTAssertTrue(app.isRecordingHeld, "Once the answer has been spoken, Oko listens again hands-free")
             XCTAssertEqual(voice.presses, 2)
-            XCTAssertEqual(app.sceneContextMessage, "Hands-free: no screenshot")
 
             if ending == .tapBeforeSpeaking {
                 tap(at: 9.0)
@@ -677,6 +674,143 @@ final class SpeechCoordinatorTests: XCTestCase {
             XCTAssertEqual(voice.presses, 2, "Saying nothing, or a press before saying anything, ends the conversation")
             XCTAssertFalse(voice.standingBy)
             await agent.shutdown()
+        }
+    }
+
+    func testEveryLiveTurnIsSentWithTheScreenAsThePersonFellQuiet() async throws {
+        let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = HandsFreeVoice(), screen = ScreenFixture()
+        let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech, setup: .completedFixture())
+        app.screenCapturer = screen
+        defer { deleteCaptures(of: worker) }
+        voice.onPress = { [weak app] in app?.testVoiceDisplay(VoiceDisplay(phase: .listening)) }
+        let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
+        func tap(at start: TimeInterval) {
+            app.testShortcutSample(flags: pair, at: start)
+            app.testShortcutSample(flags: pair, at: start + 0.05)
+            app.testShortcutSample(flags: 0, at: start + 0.1)
+        }
+        func see(_ showing: String) async {
+            let before = screen.captures
+            screen.showing = showing
+            voice.pause()
+            await wait { screen.captures == before + 1 }
+        }
+        func say(_ words: String) throws {
+            voice.endTurn(.init(reason: .silence, afterSpeech: 0.6))
+            deliverFinalTranscript(words, recordingID: try XCTUnwrap(voice.recordingID), to: app)
+        }
+        func answer(_ id: String) async {
+            worker.answerItem(id, text: "An answer.", completed: true)
+            worker.complete("An answer.")
+            await wait { agent.display.phase == .completed }
+        }
+
+        // The window changed after the keys went down: the picture is of what they ended on.
+        screen.showing = "before talking"
+        app.testShortcutSample(flags: 0, at: 0)
+        tap(at: 1.0)
+        await wait { screen.captures == 1 }
+        await see("the error")
+        try say("What does this mean")
+        await wait { worker.runs == 1 }
+        XCTAssertEqual(worker.screens, [["the error"]])
+
+        // Listening again looks at nothing until someone has spoken; going on after a pause looks again.
+        await answer("one")
+        setup.speech.cancel(); app.testSpeechFinished()
+        await wait { voice.handsFree == 2 }
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(screen.captures, 2, "While nobody talks, nothing is captured")
+        await see("the first tab")
+        await see("the second tab")
+        try say("And this one")
+        await wait { worker.runs == 2 }
+        XCTAssertEqual(worker.screens.last, ["the second tab"], "One picture, the newest")
+
+        // Words over the answer join it, with what is on the screen then.
+        worker.answerItem("two", text: "A long answer.", completed: false)
+        voice.hear(.person)
+        XCTAssertEqual(voice.handsFree, 3)
+        await see("another window")
+        try say("No, this")
+        await wait { worker.directions == ["No, this"] }
+        XCTAssertEqual(worker.screens.last, ["another window"])
+        worker.echoDirection()
+        await answer("three")
+        setup.speech.cancel(); app.testSpeechFinished()
+        await wait { voice.handsFree == 4 }
+
+        // A press sends without a pause: it looks as the keys go down.
+        screen.showing = "sent by hand"
+        tap(at: 20)
+        deliverFinalTranscript("Read it", recordingID: try XCTUnwrap(voice.recordingID), to: app)
+        await wait { worker.runs == 3 }
+        XCTAssertEqual(worker.screens.last, ["sent by hand"])
+
+        // The switch in Settings counts here too.
+        await answer("four")
+        setup.speech.cancel(); app.testSpeechFinished()
+        await wait { voice.handsFree == 5 }
+        app.attachWindowContext = false
+        let before = screen.captures
+        voice.pause()
+        try say("Without looking")
+        await wait { worker.runs == 4 }
+        XCTAssertEqual(worker.screens.last, [])
+        XCTAssertEqual(screen.captures, before)
+        app.stopAnswer(); await agent.shutdown()
+    }
+
+    func testALateScreenHoldsUpALiveTurnForHalfASecondAtMost() async throws {
+        let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = HandsFreeVoice(), screen = ScreenFixture()
+        let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech, setup: .completedFixture())
+        app.screenCapturer = screen
+        voice.onPress = { [weak app] in app?.testVoiceDisplay(VoiceDisplay(phase: .listening)) }
+        let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
+        screen.stuck = true
+        app.testShortcutSample(flags: 0, at: 0)
+        app.testShortcutSample(flags: pair, at: 1)
+        app.testShortcutSample(flags: pair, at: 1.05)
+        app.testShortcutSample(flags: 0, at: 1.1)
+        voice.pause()
+        voice.endTurn(.init(reason: .silence, afterSpeech: 0.6))
+        let sent = ContinuousClock.now
+        deliverFinalTranscript("Tell me a story", recordingID: try XCTUnwrap(voice.recordingID), to: app)
+        await wait { worker.started }
+        let waited = ContinuousClock.now - sent
+        XCTAssertGreaterThanOrEqual(waited, .milliseconds(450))
+        XCTAssertLessThan(waited, .milliseconds(1_000))
+        XCTAssertEqual(worker.screens, [[]], "It goes without the picture")
+        app.stopAnswer(); await agent.shutdown()
+    }
+
+    func testAHeldQuestionIsSentWithTheScreenFromWhenTheKeysWentDown() async throws {
+        let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = HandsFreeVoice(), screen = ScreenFixture()
+        let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
+        app.screenCapturer = screen
+        defer { deleteCaptures(of: worker) }
+        let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
+        screen.showing = "at the press"
+        app.testShortcutSample(flags: 0, at: 0)
+        app.testShortcutSample(flags: pair, at: 1)
+        app.testShortcutSample(flags: pair, at: 1.05)
+        await wait { screen.captures == 1 }
+        screen.showing = "later"
+        app.testShortcutSample(flags: 0, at: 3)
+        deliverFinalTranscript("What is this", recordingID: try XCTUnwrap(voice.recordingID), to: app)
+        await wait { worker.started }
+        XCTAssertEqual(worker.screens, [["at the press"]])
+        XCTAssertEqual(screen.captures, 1)
+        app.stopAnswer(); await agent.shutdown()
+    }
+
+    /// The app keeps what it sends for a day; a test leaves nothing behind.
+    private func deleteCaptures(of worker: ShortcutStopWorker) {
+        for attachment in worker.attachments {
+            try? FileManager.default.removeItem(at: URL(fileURLWithPath: attachment.path).deletingLastPathComponent())
         }
     }
 
@@ -1385,9 +1519,12 @@ private final class HandsFreeVoice: VoiceInteractionHandling {
     func press() { presses += 1; recordingID = UUID(); onPress?() }
     func release() { releases += 1 }
     func cancel() { cancellations += 1; recordingID = nil }
-    func listenHandsFree(onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool {
-        handsFree += 1; turnEnd = onTurnEnd; return true
+    private var onPause: (@MainActor () -> Void)?
+    func listenHandsFree(onPause: @escaping @MainActor () -> Void,
+                         onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool {
+        handsFree += 1; self.onPause = onPause; turnEnd = onTurnEnd; return true
     }
+    func pause() { onPause?() }
     func endTurn(_ end: LiveTurnEnd) { turnEnd?(end) }
     private var onHeard: (@MainActor (TalkOver) -> Void)?
     private(set) var oko: (@MainActor () -> OkosVoice)?
@@ -1410,8 +1547,34 @@ private final class ShortcutStopVoice: VoiceInteractionHandling {
     func cancel() { cancellations += 1; recordingID = nil }
 }
 
+/// A screen that changes while someone talks. A capture reads what is on it at that moment.
+private final class ScreenFixture: WindowContextCapturing, @unchecked Sendable {
+    private let lock = NSLock()
+    private var state = (showing: "", stuck: false, captures: 0)
+    var showing: String { get { lock.withLock { state.showing } } set { lock.withLock { state.showing = newValue } } }
+    /// Captures do not finish until they are given up.
+    var stuck: Bool { get { lock.withLock { state.stuck } } set { lock.withLock { state.stuck = newValue } } }
+    var captures: Int { lock.withLock { state.captures } }
+
+    func capture(_ source: WindowContextSource?, invokedAt: Date) async throws -> WindowContextCapture {
+        let now = lock.withLock { state.captures += 1; return state }
+        if now.stuck { try await Task.sleep(for: .seconds(60)) }
+        var packet = WindowContextPacket(source: source, invokedAt: invokedAt)
+        packet.focusedField = .init(signature: .init(role: "AXTextArea"), text: .init(status: "available", text: now.showing, startUTF16: 0),
+                                     selection: .init(status: "unavailable", startUTF16: 0, lengthUTF16: 0, text: ""))
+        return .init(packet: packet, image: .init(png: Data([1, 2, 3]), width: 800, height: 600, capturedAt: invokedAt))
+    }
+}
+
 @MainActor
 private final class ShortcutStopWorker: AgentRunning {
+    /// What each request and each addition to it showed of the screen.
+    private(set) var screens = [[String]]()
+    private(set) var attachments = [AgentAttachment]()
+    private func see(_ sent: [AgentAttachment]) {
+        attachments += sent
+        screens.append(sent.map { $0.context?.capturedScreenshot == nil ? "no picture" : $0.context?.focusedField?.text.text ?? "" })
+    }
     var started = false, stops = 0, runs = 0
     var directions = [String]()
     private var directionID: UUID?
@@ -1426,11 +1589,12 @@ private final class ShortcutStopWorker: AgentRunning {
         return try await withCheckedThrowingContinuation { waiter = $0 }
     }
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [AgentAttachment], skills: [AgentSkill], workspace: URL, onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
-        try await run(prompt: prompt, threadID: threadID, scene: scene, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
+        see(attachments)
+        return try await run(prompt: prompt, threadID: threadID, scene: scene, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
     func emitLate() { delta?("Obsolete answer") }
     func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [AgentAttachment], skills: [AgentSkill], workspace: URL, onDispatched: @escaping @MainActor () -> Void) async throws {
-        directions.append(prompt); directionID = inputID; onDispatched()
+        see(attachments); directions.append(prompt); directionID = inputID; onDispatched()
     }
     func echoDirection() {
         guard let directionID else { return }

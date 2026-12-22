@@ -9,8 +9,10 @@ protocol VoiceInteractionHandling: AnyObject {
     func release()
     func cancel()
     /// Keeps the current recording going without the keys and ends it at the turn's end.
-    /// Returns false when there is no recording to continue.
-    func listenHandsFree(onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool
+    /// `onPause` is told each time the person falls quiet, before it is known whether they have
+    /// finished. Returns false when there is no recording to continue.
+    func listenHandsFree(onPause: @escaping @MainActor () -> Void,
+                         onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool
     /// Keeps the microphone open while Oko answers and reports what it hears over the answer;
     /// `oko` is Oko's own voice at that moment. The next recording continues from that
     /// microphone, words already spoken included.
@@ -19,7 +21,8 @@ protocol VoiceInteractionHandling: AnyObject {
 }
 
 extension VoiceInteractionHandling {
-    func listenHandsFree(onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool { false }
+    func listenHandsFree(onPause: @escaping @MainActor () -> Void,
+                         onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool { false }
     func standBy(oko: @escaping @MainActor () -> OkosVoice, onHeard: @escaping @MainActor (TalkOver) -> Void) {}
     func standDown() {}
 }

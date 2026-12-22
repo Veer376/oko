@@ -112,9 +112,20 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var conversationMicrophone: ConversationAudioRoute?
     var talkOver: TalkOverDetector.Report?
     var liveTurn: LiveTurnEnd?
+    var liveScreen: LiveScreenDiagnostic?
     var modelConnection: ModelConnection?
     var modelCall: ModelCallDiagnostic?
     var canvas: CanvasDiagnostic?
+}
+
+/// The picture of the screen of one hands-free turn. Numbers only, never what it shows.
+struct LiveScreenDiagnostic: Codable, Sendable, Equatable {
+    /// False when it was late, or the screen could not be captured: the turn went without a picture.
+    var sent: Bool
+    /// How long the finished words waited for it.
+    var waitedMS: Int
+    /// From the start of the capture to the send.
+    var ageMS: Int
 }
 
 /// Fixed canvas action labels and numeric counts only. Statement text, HTML, CSS,

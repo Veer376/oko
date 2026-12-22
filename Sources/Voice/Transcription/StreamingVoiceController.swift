@@ -86,8 +86,9 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     /// channel, after the audio queued so far has reached it.
     ///
     ///   frames ─► enqueue ─► channel            (as when the keys are held)
-    ///          └► detector ─ pause ─► words up to it ─► judge ─► onTurnEnd
-    func listenHandsFree(onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool {
+    ///          └► detector ─ pause ─► onPause, words up to it ─► judge ─► onTurnEnd
+    func listenHandsFree(onPause: @escaping @MainActor () -> Void = {},
+                         onTurnEnd: @escaping @MainActor (LiveTurnEnd) -> Void) -> Bool {
         guard held, let id = sessionID, display.phase != .failed, handsFree == nil else { return false }
         let before = Double(queuedAudioBytes / 2) / Double(WAVEncoding.rate) // The detector counts from here.
         func inRecording(_ part: Range<TimeInterval>) -> Range<TimeInterval> {
@@ -99,7 +100,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
             await senderTask?.value
             guard sessionID == id else { throw CancellationError() }
             return try await open.transcriptSoFar(in: inRecording(part))
-        }, onEnd: { [weak self] end in
+        }, onPause: onPause, onEnd: { [weak self] end in
             guard let self, sessionID == id else { return }
             person.loudness = end.person ?? person.loudness
             handsFree = nil

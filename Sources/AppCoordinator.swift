@@ -598,8 +598,14 @@ final class AppCoordinator: NSObject, ObservableObject {
     ///                                              └─ a voice ─► Oko fades ─┬─ a person ─► listening …
     ///                                                                       └─ nobody ─► Oko goes on
     private enum LiveConversation { case listening, answering }
-    private static let handsFreeContextMessage = "Hands-free: no screenshot"
     private var liveConversation: LiveConversation?
+    /// How long a hands-free turn whose words are ready still waits for the picture of the screen.
+    /// It was started at the pause, at least 0.3 s before; past this the turn goes without it.
+    private static let liveScreenWait: Duration = .milliseconds(500)
+    /// A picture of the screen this recent still shows what a press sends the words about.
+    private static let recentScreen: TimeInterval = 1
+    /// Reads the screen for a spoken request. Tests replace it.
+    var screenCapturer: any WindowContextCapturing = NativeWindowContext(displayCapture: NativeDisplayCapture())
     private var liveContinuation: Task<Void, Never>?
     /// Hands-free turns in a row that held no words; the second ends the conversation, so
     /// noise alone cannot keep the microphone open.
@@ -1119,9 +1125,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         return recordingGesture == .handoff ? .accepted : .unavailable
     }
 
-    /// `withScreen: false` sends the request without the window screenshot, as hands-free turns do.
     /// `inConversation` marks a hands-free conversation's own next turn, which keeps it going.
-    private func beginRecording(_ gesture: RecordingGesture, handoffAttachment: AttachmentLease? = nil, withScreen: Bool = true,
+    /// It looks at the screen when the person pauses, not while nobody has said anything.
+    private func beginRecording(_ gesture: RecordingGesture, handoffAttachment: AttachmentLease? = nil,
                                 inConversation: Bool = false) {
         guard !isQuitting, recordingGesture == nil else {
             handoffAttachment?.discard()
@@ -1160,14 +1166,14 @@ final class AppCoordinator: NSObject, ObservableObject {
             island.openSetupCard() // the test answers in the card
         }
         let destination: RecordingContextBinding.Destination = gesture == .composer ? .composerDraft(panelComposer.draftID) : .submit
-        let shouldCaptureWindowContext = attachWindowContext && handoffAttachment == nil && withScreen
+        let shouldCaptureWindowContext = attachWindowContext && handoffAttachment == nil && !inConversation
         let source = shouldCaptureWindowContext ? sceneTracker.contextSource() : nil
         if handoffAttachment != nil {
             sceneContextMessage = "iPhone screenshot attached"
-        } else if !withScreen {
-            sceneContextMessage = Self.handsFreeContextMessage
+        } else if !attachWindowContext {
+            sceneContextMessage = "Voice context is off"
         } else {
-            sceneContextMessage = shouldCaptureWindowContext ? "Capturing invocation context…" : "Voice context is off"
+            sceneContextMessage = inConversation ? "Hands-free: looks at the screen when you pause" : "Capturing invocation context…"
         }
         agent.dismiss()
         narrationPolicy.voiceInvoked(invocationID)
@@ -1187,23 +1193,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         voice.setTrace(trace)
         voice.press()
         agent.prepare()
-        let context = shouldCaptureWindowContext ? InvocationContextLease(
-            source: source,
-            store: panelComposer.contextStore,
-            capturer: NativeWindowContext(displayCapture: NativeDisplayCapture())
-        ) { [weak self] attachment, error in
-            guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID, liveConversation == nil,
-                  panelPresentation.contentFocus == .voice(invocationID) else { return }
-            panelPresentation.updateVoiceContext(attachment)
-            sceneContextMessage = error ?? attachment?.context?.summary ?? "Context unavailable"
-        } onComposer: { [weak self] target, skipped in
-            guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID, liveConversation == nil else { return }
-            composerTargets.replace(target, invocation: invocationID); composerSkipReason = skipped
-            composerTargets.recordCapture(bundleID: source?.bundleID, skipped: skipped)
-        } onDisplaySnapshot: { [weak self] snapshot in
-            guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID, liveConversation == nil else { return }
-            displaySnapshots.replace(snapshot, invocation: invocationID)
-        } : nil
+        let context = shouldCaptureWindowContext ? captureScreen(source, for: invocationID) : nil
         let extraAttachments = [handoffAttachment].compactMap { $0 }
         if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
             recordingContext.bind(id, invocationID: invocationID, context: context,
@@ -1213,6 +1203,47 @@ final class AppCoordinator: NSObject, ObservableObject {
             extraAttachments.forEach { $0.discard() }
             recordingGesture = nil
         }
+    }
+
+    /// Starts capturing the screen for a spoken request: its picture, the text around the cursor,
+    /// and what pointing at it or writing there needs.
+    private func captureScreen(_ source: WindowContextSource?, for invocationID: UUID) -> InvocationContextLease {
+        let id = UUID()
+        func isLatest(_ app: AppCoordinator) -> Bool {
+            !app.isQuitting && app.narrationPolicy.latestVoice == invocationID && app.recordingContext.latestContext == id
+        }
+        return InvocationContextLease(
+            id: id, source: source,
+            store: panelComposer.contextStore,
+            capturer: screenCapturer
+        ) { [weak self] attachment, error in
+            guard let self, isLatest(self), panelPresentation.contentFocus == .voice(invocationID) else { return }
+            panelPresentation.updateVoiceContext(attachment)
+            sceneContextMessage = error ?? attachment?.context?.summary ?? "Context unavailable"
+        } onComposer: { [weak self] target, skipped in
+            guard let self, isLatest(self) else { return }
+            composerTargets.replace(target, invocation: invocationID); composerSkipReason = skipped
+            composerTargets.recordCapture(bundleID: source?.bundleID, skipped: skipped)
+        } onDisplaySnapshot: { [weak self] snapshot in
+            guard let self, isLatest(self) else { return }
+            displaySnapshots.replace(snapshot, invocation: invocationID)
+        }
+    }
+
+    /// A hands-free turn is sent with what the person sees as they fall quiet, not as they began:
+    /// they may have changed the window while talking.
+    ///
+    ///   talking ─ pause ─► captured ─┬─ the turn ends ─► sent with it
+    ///                                └─ they go on ─ pause ─► captured again, the earlier one deleted
+    private func lookAtScreen() {
+        guard recordingGesture == .live, attachWindowContext, let invocationID = narrationPolicy.latestVoice else { return }
+        recordingContext.replaceContext(captureScreen(sceneTracker.contextSource(), for: invocationID))
+    }
+
+    /// The turn ends without a pause: only a recent picture still shows what it is about.
+    private func lookAtScreenUnlessRecent() {
+        if let taken = recordingContext.capturedAt, Date().timeIntervalSince(taken) < Self.recentScreen { return }
+        lookAtScreen()
     }
 
     /// The talk keys went down: `TalkPress` says what for.
@@ -1226,7 +1257,11 @@ final class AppCoordinator: NSObject, ObservableObject {
             return
         }
         guard !manualRecording, liveConversation == nil || !shortcut.pressIsExtraTap else { return }
-        if recordingGesture == .live { talkPress = .send; return }
+        if recordingGesture == .live {
+            talkPress = .send
+            lookAtScreenUnlessRecent()
+            return
+        }
         guard onboarding.shown && onboarding.step == .keys || permitRegularInteraction() else { return }
         // A request's words are still on their way to the agent; a new recording would drop them.
         guard recordingGesture == nil, voiceDisplay.phase != .finalizing, voiceSubmissionTask == nil else { return }
@@ -1259,24 +1294,19 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
 
-    /// The press was short: its recording goes on hands-free. Hands-free turns send no screenshot,
-    /// so what this one captured of the screen as the keys went down is given up. The setup's
-    /// trial question is asked by holding.
+    /// The press was short: its recording goes on hands-free. What it captured of the screen as the
+    /// keys went down stays until the first pause. The setup's trial question is asked by holding.
     private func beginLiveConversation() -> Bool {
         guard !(onboarding.shown && onboarding.step == .keys), beginLiveListening() else { return false }
         shortcut.absorbExtraTaps()
-        recordingContext.discardContext()
-        composerTargets.replace(nil, invocation: narrationPolicy.latestVoice)
-        displaySnapshots.replace(nil, invocation: narrationPolicy.latestVoice)
-        panelPresentation.updateVoiceContext(nil)
-        sceneContextMessage = Self.handsFreeContextMessage
         return true
     }
 
     /// Turns the held recording into a hands-free one.
     private func beginLiveListening() -> Bool {
         guard recordingGesture == .hold,
-              voice.listenHandsFree(onTurnEnd: { [weak self] end in self?.liveTurnEnded(end) }) else { return false }
+              voice.listenHandsFree(onPause: { [weak self] in self?.lookAtScreen() },
+                                    onTurnEnd: { [weak self] end in self?.liveTurnEnded(end) }) else { return false }
         recordingGesture = .live
         liveTurnSentByPress = false
         liveConversation = .listening
@@ -1323,7 +1353,7 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     /// Starts the conversation's next listening turn. Failing to ends the conversation.
     private func listenInLiveConversation() -> Bool {
-        beginRecording(.hold, withScreen: false, inConversation: true)
+        beginRecording(.hold, inConversation: true)
         guard beginLiveListening() else {
             endLiveConversation()
             if recordingGesture != nil { cancelVoiceInput() }
@@ -1349,6 +1379,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             shortcutSounds.play(.cancel)
             cancelVoiceInput()
         } else {
+            if end.reason == .endless { lookAtScreenUnlessRecent() }
             shortcutSounds.play(.release)
             keyUp()
         }
@@ -1533,7 +1564,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
         voiceSubmissionTask = Task { [weak self] in
             guard let self else { request.context?.discard(); extraAttachments.forEach { $0.discard() }; return }
-            let attachment = await request.context?.take()
+            let attachment = liveConversation == nil ? await request.context?.take() : await takeLiveScreen(request)
             let id = request.invocationID
             defer {
                 if narrationPolicy.latestVoice == id {
@@ -1588,6 +1619,20 @@ final class AppCoordinator: NSObject, ObservableObject {
             }
         }
         refreshOverlay()
+    }
+
+    /// The picture for a hands-free turn whose words are ready. Records whether it goes along,
+    /// how long the words waited for it and how old it is.
+    private func takeLiveScreen(_ request: RecordingContextBinding.Request) async -> AttachmentLease? {
+        guard let context = request.context else { return nil }
+        let asked = Date()
+        let attachment = await context.take(within: Self.liveScreenWait)
+        guard !Task.isCancelled else { return attachment }
+        request.trace?.diagnosticStore?.emit("liveScreen", subsystem: .scene, context: request.trace?.diagnosticContext, details: .init(
+            liveScreen: .init(sent: attachment?.attachment.context?.capturedScreenshot != nil,
+                              waitedMS: Int(Date().timeIntervalSince(asked) * 1000),
+                              ageMS: Int(Date().timeIntervalSince(context.invokedAt) * 1000))))
+        return attachment
     }
 
     private func stopSpeech() {
