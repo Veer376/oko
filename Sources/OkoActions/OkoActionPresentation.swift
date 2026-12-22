@@ -22,6 +22,8 @@ struct OkoActionPresentation: Equatable, Sendable {
     let coalesceKey: String?
     let category: OkoTimelineCategory
     let silent: Bool
+    /// The title was made from an id, because the call named none. It never replaces a title that was given.
+    var titleIsGuess = false
 
     // MARK: - Stage Marks
 
@@ -163,7 +165,8 @@ struct OkoActionPresentation: Equatable, Sendable {
             )
         }
         let canvasID = (statement.canvasID?.isEmpty == false) ? statement.canvasID! : "default"
-        let displayTitle = cleanCanvasTitle(statement.title) ?? prettifyCanvasID(canvasID)
+        let given = cleanCanvasTitle(statement.title)
+        let displayTitle = given ?? prettifyCanvasID(canvasID)
         return .init(
             symbol: "rectangle.3.group",
             liveTitle: displayTitle.map { "Presenting \($0)" } ?? "Presenting canvas",
@@ -171,7 +174,8 @@ struct OkoActionPresentation: Equatable, Sendable {
             compactWingTitle: "Presenting",
             coalesceKey: "canvas:\(canvasID)",
             category: .canvas,
-            silent: false
+            silent: false,
+            titleIsGuess: given == nil
         )
     }
 
@@ -433,9 +437,8 @@ final class OkoTimelineLedger {
 
         if let key = presentation.coalesceKey,
            let existingIdx = record.steps.firstIndex(where: { $0.coalesceKey == key }) {
-            // Coalesce into existing row; keep a richer canvas title if we already captured one.
-            if !presentation.liveTitle.isEmpty,
-               (record.steps[existingIdx].liveTitle == "Presenting canvas" || presentation.liveTitle != "Presenting canvas") {
+            // One row for each canvas. A later part brings no title of its own, so the row keeps the one it has.
+            if !presentation.liveTitle.isEmpty, !presentation.titleIsGuess {
                 record.steps[existingIdx].liveTitle = presentation.liveTitle
                 record.steps[existingIdx].settledTitle = presentation.settledTitle
             }
