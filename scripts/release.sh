@@ -54,6 +54,7 @@ security list-keychains -d user -s "$keychain" "${before[@]}"
 derived="$root/build/release"
 app="$derived/Build/Products/Release/Oko.app"
 rm -rf "$app"
+mkdir -p build   # A fresh clone has none, and the log goes there.
 echo "Building Oko $version"
 xcodebuild -project Oko.xcodeproj -scheme Oko -configuration Release -derivedDataPath "$derived" \
   OKO_BUNDLE_ID="$bundle_id" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$certificate" DEVELOPMENT_TEAM= \
