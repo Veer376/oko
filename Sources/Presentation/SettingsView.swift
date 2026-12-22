@@ -252,7 +252,8 @@ struct SettingsView: View {
     private var access: some View {
         Group {
             settingsGroup("Context", symbol: "macwindow") {
-                note("Voice requests include the captured window screenshot and available focused-field context in the model request.")
+                note("Everything you ask by voice goes to the model with a picture of your whole screen, every window you can see on it included. With it go the front window's name, its file or web address, the text of the field you are in and the text you selected.")
+                note("In live mode \(AppBrand.displayName) takes a new picture each time you pause, and sends only the newest one.")
                 if !coordinator.sceneContextMessage.isEmpty { note(coordinator.sceneContextMessage) }
             }
             settingsGroup("\(AppBrand.displayName) permissions", symbol: "checkmark.shield") {
