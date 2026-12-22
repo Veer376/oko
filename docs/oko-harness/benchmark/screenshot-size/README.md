@@ -51,7 +51,7 @@ The model of [live mode](../../../voice/LIVE_MODE.md), effort low, through Oko's
 - **The wait is thinking, not the picture.** With a picture Haiku thought first in 27 of 30 ordinary answers, without one in 20.
 - **Thinking stays on.** Without it Haiku points in pixels of the picture instead of 0 to 1000. Read as pixels, 59 of 68 are right. It also says an old screen is gone instead of opening it.
 
-A `claude-` model needs its API key in a file `claude-api-key`, in a private folder that `OKO_SCREENSHOT_SIZE_CLAUDE_KEY` names for the test. `run.py` does not set it yet.
+A `claude-` model needs its API key in a file `claude-api-key`, in a private folder that `OKO_SCREENSHOT_SIZE_CLAUDE_KEY` names for the test. `run.py` does not set it yet. The raw answers are in `~/.oko/benchmarks/screenshot-size/results/2026-12-22-claude-haiku-5-5-low/`.
 
 ## Go on
 

@@ -80,7 +80,7 @@ press ─ captured ─ talking ─ pause of 0.3 s ─ captured again ─┬─ t
 - **Nothing is captured while nobody talks.** Only a voice the detector takes for the person's has pauses.
 - **Sent by a press**, without a pause: the capture starts as the keys go down, unless there is one from the last second.
 - **One picture in the chat.** The newest turn carries its picture; earlier ones become notes the model can open again with `view_image` ([why](../oko-harness/benchmark/screenshot-size/OLD_PICTURES.md)).
-- **The same rules as a held question**: the voice context switch, the Screen Recording permission, protected fields, 1024 px. Pointing at the screen and writing at the cursor work from the same capture.
+- **The same rules as a held question**: the Screen Recording permission, protected fields, 1024 px. Pointing at the screen and writing at the cursor work from the same capture.
 
 ## How a turn ends
 
@@ -122,7 +122,7 @@ Set with `defaults write dev.macvoicecompanion.prototype <key> -bool YES|NO`; de
 
 ## Seeing what happened
 
-The trace records `liveListeningStarted`, `liveTurnEnded` (its frame count is the quiet waited, in 16 kHz frames) and `liveInterrupted`. The diagnostics journal records `conversationMicrophoneOpened`, `…Closed` and `…Failed` with their duration and devices, one `liveTurn` event for each turn that ended by itself (why, the wait, the part sent, how loud the person was and the pause the room asked for), one `liveScreen` event for each turn sent with voice context on (whether a picture went along, how long the finished words waited for it, and how old it was), and one `talkOver` event for each decision: what it was (`began`, `person`, `ownVoice`, `noWords`), its level, the level needed, its length and the number of words. `listened` sums up each answer, so a voice that was missed can be explained.
+The trace records `liveListeningStarted`, `liveTurnEnded` (its frame count is the quiet waited, in 16 kHz frames) and `liveInterrupted`. The diagnostics journal records `conversationMicrophoneOpened`, `…Closed` and `…Failed` with their duration and devices, one `liveTurn` event for each turn that ended by itself (why, the wait, the part sent, how loud the person was and the pause the room asked for), one `liveScreen` event for each turn sent (whether a picture went along, how long the finished words waited for it, and how old it was), and one `talkOver` event for each decision: what it was (`began`, `person`, `ownVoice`, `noWords`), its level, the level needed, its length and the number of words. `listened` sums up each answer, so a voice that was missed can be explained.
 
 ## Measured, and not yet
 
