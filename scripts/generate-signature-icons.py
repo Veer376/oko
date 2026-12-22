@@ -87,7 +87,8 @@ def generate():
             lines += ["                Part(path: Path { p in"] + ["                    "+line for line in commands]
             lines += [f"                }}, active: {str(active).lower()}, filled: {str(active and not {'s', 'l'}.intersection(classes)).lower()}, stroke: {stroke}, opacity: {n(a.get('opacity','1'))}{anchor_arg}),"]
         lines += ["            ]"]
-    lines += ["        }", "    }", "}", ""]
+    # Icons that only exist in Swift live in SignatureIconHandArtwork.swift, where this script never writes.
+    lines += ["        default:", "            return handArtwork(name)", "        }", "    }", "}", ""]
     return "\n".join(lines)
 
 def generate_motion(motion):
