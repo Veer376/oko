@@ -10,7 +10,7 @@
 
 A failed answer or an ordinary recording also ends the conversation. Holding ⌘⌥ asks one question, as push-to-talk. The press that starts a conversation never stops work Oko is doing; what is said next joins it. Extra taps within 1.5 s of a press that counted do nothing. Oko's clicks play at half their volume inside a conversation, because they come with every turn. How a press is read: [voice shortcuts](COMMAND_OPTION_SHORTCUT.md).
 
-Hands-free turns send no screenshot: its upload was the largest wait before the answer (about 0.6 s of it with Claude, measured 18 December). Ask with a hold of ⌘⌥ when the screen matters.
+Every turn is sent with a picture of the screen, as a held question is: see [what Oko sees](#what-oko-sees).
 
 ```text
 one press ─► listening ─► the turn ends ─► answering ─► the answer and its speech finish ─► listening again
@@ -65,6 +65,23 @@ Oko's voice   full ─ 0.1 s ─► -8 dB ─ 0.5 s ─► silent, and waits the
 
 Cutting in stops the speech, not the answer: the new words reach the turn in progress, as when ⌘⌥ is held during an answer. Words spoken while the last turn is still being sent wait for it.
 
+## What Oko sees
+
+Each turn carries the screen as it was when the person fell quiet, not as they began: they may have changed the window while talking.
+
+```text
+press ─ captured ─ talking ─ pause of 0.3 s ─ captured again ─┬─ the turn ends (0.6 s or later) ─► sent with it
+                                 ▲                            └─ they go on ─┐      the earlier picture is deleted
+                                 └───────────────────────────────────────────┘
+```
+
+- **Haiku 5.5 answers later with a picture:** its first word came 0.6 s later on ordinary questions (1.0 s without one, 1.7 s with), because it then thinks first more often. The picture itself costs less than 0.1 s ([measured](../oko-harness/benchmark/screenshot-size/README.md#claude-haiku-55)).
+- **The capture adds no wait of its own.** It took about 0.15 s, and the turn never ends sooner than 0.3 s after it began. Words that are ready wait 0.5 s for it at most; then the turn goes without it. `AppCoordinator.lookAtScreen()` starts it, told by `LiveTurnDetector.onPause`.
+- **Nothing is captured while nobody talks.** Only a voice the detector takes for the person's has pauses.
+- **Sent by a press**, without a pause: the capture starts as the keys go down, unless there is one from the last second.
+- **One picture in the chat.** The newest turn carries its picture; earlier ones become notes the model can open again with `view_image` ([why](../oko-harness/benchmark/screenshot-size/OLD_PICTURES.md)).
+- **The same rules as a held question**: the voice context switch, the Screen Recording permission, protected fields, 1024 px. Pointing at the screen and writing at the cursor work from the same capture.
+
 ## How a turn ends
 
 [LiveTurnDetector](../../Sources/Voice/LiveTurn/LiveTurnDetector.swift) reads the words at each pause of 0.3 s. A pause is not silence, which a room with other people in it never has: it is when nothing comes near the loudness of the person's own voice any more ([SpeechActivity](../../Sources/Voice/LiveTurn/SpeechActivity.swift)). How the words end ([RequestEnding](../../Sources/Voice/LiveTurn/RequestEnding.swift)) sets how long the pause has to last:
@@ -92,7 +109,7 @@ None of these is certain. In 452 of the founder's requests a question was the en
 
 `LiveMode.turnJudge` also asks Apple's on-device model ([TurnJudge](../../Sources/Voice/LiveTurn/TurnJudge.swift)); a SEND ends the turn at once and anything else waits for 2 s. It is off: at pauses in the recordings of 18 December it was right 24 to 26 times in 30 and took 0.3–0.5 s a verdict.
 
-Sending is the same path as releasing the keys (`keyUp()`). The words already read at the pause are the request, which goes to the model without a screenshot. A turn sent with the keys is read as a whole.
+Sending is the same path as releasing the keys (`keyUp()`). The words already read at the pause are the request. A turn sent with the keys is read as a whole.
 
 ## Switches
 
@@ -105,7 +122,7 @@ Set with `defaults write dev.macvoicecompanion.prototype <key> -bool YES|NO`; de
 
 ## Seeing what happened
 
-The trace records `liveListeningStarted`, `liveTurnEnded` (its frame count is the quiet waited, in 16 kHz frames) and `liveInterrupted`. The diagnostics journal records `conversationMicrophoneOpened`, `…Closed` and `…Failed` with their duration and devices, one `liveTurn` event for each turn that ended by itself (why, the wait, the part sent, how loud the person was and the pause the room asked for), and one `talkOver` event for each decision: what it was (`began`, `person`, `ownVoice`, `noWords`), its level, the level needed, its length and the number of words. `listened` sums up each answer, so a voice that was missed can be explained.
+The trace records `liveListeningStarted`, `liveTurnEnded` (its frame count is the quiet waited, in 16 kHz frames) and `liveInterrupted`. The diagnostics journal records `conversationMicrophoneOpened`, `…Closed` and `…Failed` with their duration and devices, one `liveTurn` event for each turn that ended by itself (why, the wait, the part sent, how loud the person was and the pause the room asked for), one `liveScreen` event for each turn sent with voice context on (whether a picture went along, how long the finished words waited for it, and how old it was), and one `talkOver` event for each decision: what it was (`began`, `person`, `ownVoice`, `noWords`), its level, the level needed, its length and the number of words. `listened` sums up each answer, so a voice that was missed can be explained.
 
 ## Measured, and not yet
 
