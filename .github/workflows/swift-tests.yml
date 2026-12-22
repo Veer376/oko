@@ -1,0 +1,31 @@
+name: Build and test Oko
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['Website/**', 'docs/**', 'evals/**', 'evaluations/**', '**.md']
+  pull_request:
+    paths-ignore: ['Website/**', 'docs/**', 'evals/**', 'evaluations/**', '**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to the same pull request stops the check of the old one.
+concurrency:
+  group: swift-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: brew install xcodegen
+      # The same two commands a person runs, so this also proves that a fresh clone builds.
+      - run: scripts/setup.sh --no-account
+      - run: scripts/test-integration.sh all
+        env:
+          COMPANION_TEST_DERIVED_DATA: ${{ runner.temp }}/oko-tests

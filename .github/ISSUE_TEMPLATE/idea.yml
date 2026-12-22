@@ -1,0 +1,21 @@
+name: An idea
+description: Something Oko should do, or do differently
+labels: [enhancement]
+body:
+  - type: textarea
+    id: moment
+    attributes:
+      label: When would you use it?
+      description: A real moment helps more than a feature name. What were you doing, and what did you want to say to Oko?
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should Oko do then?
+    validations: { required: true }
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Would you like to build it?
+      options:
+        - label: Yes, I would like to try

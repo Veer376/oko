@@ -4,7 +4,9 @@ First build Oko as the [README](README.md#build-it) says. `scripts/setup.sh` als
 
 Oko is under the [GPL, version 3 only](LICENSE). What you contribute comes in under the same licence, `GPL-3.0-only`.
 
-**Found a security problem?** Please don't open a public issue. Write to [contact@withoko.com](mailto:contact@withoko.com).
+**Looking for something to do?** Take an issue marked [good first issue](https://github.com/Veer376/oko/labels/good%20first%20issue), or something from [what does not work yet](README.md#what-works-and-what-does-not-yet). Say in the issue that you are on it.
+
+**Found a security problem?** Please don't open a public issue. [Security](SECURITY.md) says how to report it privately. How we treat each other is in the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Run the tests
 
@@ -12,7 +14,7 @@ Oko is under the [GPL, version 3 only](LICENSE). What you contribute comes in un
 scripts/test-integration.sh all
 ```
 
-This runs about 1,100 Swift tests and 60 Python tests in about 3 minutes on an M5, plus the first build. It needs no account and no permission, and it leaves the Oko you use and its chats alone, because the tests get a home folder of their own. Tests that need a microphone, a model or another app skip themselves, 45 of them today. Each run leaves about 160 tiny settings files in `~/Library/Preferences`, which nothing uses.
+This runs about 1,100 Swift tests and 60 Python tests in about 3 minutes on an M5, plus the first build. It needs no account and no permission, and it leaves the Oko you use and its chats alone, because the tests get a home folder of their own. Tests that need a microphone, a model or another app skip themselves, 45 of them today. All others pass, so a failure is new. A test that fails gets two more tries, because a few wait for drawing or for a clock. Each run leaves about 160 tiny settings files in `~/Library/Preferences`, which nothing uses.
 
 To run one group, name it. The first word is that home folder, so keep it:
 
@@ -28,27 +30,6 @@ swift test --package-path Packages/Island
 
 [Tests/README.md](Tests/README.md) says which folder tests what. [Testing](docs/INTEGRATION_TESTING.md) has the checks with a real microphone, real speakers and a signed app.
 
-## What fails today
-
-The run ends with `Failed: signature icons` and `Failed: Swift tests`. Both were there before your change.
-
-**The signature icons.** Some icons in `SignatureIconArtwork.swift` were added by hand, and the generator does not know them. Run `generate-signature-icons.py` only with `--check`, because without it the script removes icons Oko uses.
-
-**Eight Swift tests**, on 22 December 2026:
-
-```text
-AgentNarrationAccumulatorTests  testCompletedTextIsComparedAndDeliveredWithoutItsBlocks
-CanvasCoordinatorTests          testLiveNativeCanvasLightsWhatTheSpokenSentenceBrought
-IslandIntegrationTests          testInsertBurstsCarryTheDestinationAndDoNotAnnounceIntoAnotherTurn
-                                testLiveDictationIsNotARequestAndFinalizationHasNoOldForm
-                                testOnlyMicrophonePreparationShowsCaptureLoader
-OkoActionPresentationTests      testCanvasStatementsCoalesceIntoSingleRowPerCanvasID
-OkoAgentRuntimeTests            testFollowUpPreservesRawOutputsButRemovesEarlierCaptureAfterItsFileIsRemoved
-SpeechCoordinatorTests          testHarnessVoiceUsesStreamedSpeechAndStopAllowsTheNextAnswer
-```
-
-Two more fail now and then: `testSteerAfterLastRequestCompletedBeforeTurnEndsMakesOneMoreRequest` in `OkoAgentRuntimeTests` and `testProgressLightStartsAtTenPercentWithOneBottomStroke` in `VoiceModelInstallerTests`. Any other failure is new. To find out whether the test or the code is wrong in one of these is a good first change.
-
 ## Propose a change
 
 1. Before a big change, open an issue and say what you want to change and why. A small fix can come straight as a pull request.
@@ -56,9 +37,9 @@ Two more fail now and then: `testSteerAfterLastRequestCompletedBeforeTurnEndsMak
 3. Add a test that fails without your change.
 4. A change to how Oko looks starts in [Design](Design/README.md), which runs in a browser. The Swift code follows.
 5. A change to what Oko tells the model ([prompts.md](Sources/Agent/prompts.md)) needs answers to look at. [The evals](evals/README.md) say how to get them. They use your own ChatGPT plan.
-6. Write in the pull request what you checked, what you did not check, and which tests failed.
+6. Write in the pull request what you checked, and what you did not check.
 
-GitHub runs only a few of the Python checks so far, so please run the tests yourself.
+GitHub builds Oko from a fresh clone and runs the same tests for every pull request that changes code. When this is your first pull request, a maintainer starts that check by hand.
 
 Never add a key, a recording, a picture of your own screen, or a file from `~/.oko`.
 

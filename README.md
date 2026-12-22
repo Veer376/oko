@@ -2,8 +2,9 @@
 
 Oko is a voice assistant that lives in your Mac's notch: hold two keys and talk, and it answers aloud, draws on your screen, or does the thing for you.
 
-<!-- BEFORE PUBLISHING: put the demo video (live mode) here and delete the next line. -->
-**[ The demo video goes here ]**
+![Oko draws how a rocket reaches orbit: the rocket lifts off, turns, and circles the Earth](docs/media/oko-draws.gif)
+
+*"Show me how a rocket reaches orbit." This is Oko's own drawing. In the app it speaks while it draws.*
 
 Three things to ask it:
 
@@ -33,13 +34,13 @@ With everything you ask by voice, Oko sends the model a picture of your whole sc
 
 ## Build it
 
-Clone this repository, open a terminal in its folder, and run:
-
 ```sh
+git clone https://github.com/Veer376/oko.git
+cd oko
 scripts/setup.sh
 ```
 
-It checks your Mac, says what is missing and how to get it, and prepares everything else. It never uses sudo and installs nothing outside this folder. The first time takes 3 to 4 minutes on an M5, because it builds the driver Oko uses to click in other apps.
+The last command checks your Mac, says what is missing and how to get it, and prepares everything else. It never uses sudo and installs nothing outside this folder. The first time takes 3 to 4 minutes on an M5, because it builds the driver Oko uses to click in other apps.
 
 Then open `Oko.xcodeproj`, choose the Oko scheme and press ⌘R. Or stay in the terminal:
 
@@ -129,7 +130,7 @@ The model is ChatGPT or Claude. Oko speaks, draws and acts while the answer is s
 | `Tests`, `evals` | Tests, and questions whose answers are judged by hand | [README.md](Tests/README.md) |
 | `docs` | A page for each part | [README.md](docs/README.md) |
 
-To run the tests or propose a change, read [CONTRIBUTING.md](CONTRIBUTING.md).
+**Want to help?** [CONTRIBUTING.md](CONTRIBUTING.md) says how to run the tests and propose a change. The most useful thing right now: build Oko on a Mac we have not tried, and [tell us](https://github.com/Veer376/oko/issues/new/choose) how the first start went.
 
 ## Licence
 
