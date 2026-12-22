@@ -1,9 +1,12 @@
 """The screens, their questions, and which of them may be looked at before the end.
 
-    screens/real/screens.json    20 screens of the founder's Mac, only on this Mac (git-ignored)
-    screens/made/screens.json    20 created screens                                        ┐ split.json
-    screens/drawn/screens.json   the 8 flat ones of the eval of 28 November (24 questions) │ says which
-    screens/large/screens-large.json   8 screens of a 5K and an ultrawide display          ┘ part each is in
+    PRIVATE/real/screens.json          20 screens of the founder's Mac                    ┐
+    screens/made/screens.json          20 created screens                                │ split.json says
+    screens/drawn/screens.json         the 8 flat ones of the eval of 28 November        │ which part each is in
+    screens/large/screens-large.json   8 screens of a 5K and an ultrawide display        ┘
+
+PRIVATE is outside the repository, so pictures of a person's screen and the answers about them are never
+committed, and every checkout on this Mac finds them.
 """
 
 import json
@@ -11,7 +14,8 @@ from pathlib import Path
 import random
 
 HERE = Path(__file__).resolve().parent
-SOURCES = {"real": "screens/real/screens.json", "made": "screens/made/screens.json",
+PRIVATE = Path.home() / ".oko/benchmarks/screenshot-size"
+SOURCES = {"real": PRIVATE / "real/screens.json", "made": "screens/made/screens.json",
            "drawn": "screens/drawn/screens.json", "large": "screens/large/screens-large.json"}
 SPLIT = HERE / "split.json"
 SEED = 20261222
@@ -29,6 +33,11 @@ def screens():
             if png.exists():
                 found[screen["name"]] = dict(screen, kind=kind, png=str(png))
     return found
+
+
+def raw(results):
+    """The answers, the pictures that were sent and the full sheet of one run."""
+    return PRIVATE / "results" / Path(results).name
 
 
 def split():

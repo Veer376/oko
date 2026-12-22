@@ -1,6 +1,3 @@
-# Real screens of a person: pictures, questions and answers stay on this Mac.
-screens/real/
-results/**/raw/
 # Rendered by make/make_screens.py; the same seeds give the same pictures.
 screens/made/png/
 screens/made/html/

@@ -108,7 +108,7 @@ def give_back(reopen=True):
 
 def spent(results):
     """Requests sent so far, counted from what every run reported, stopped runs included."""
-    return sum(json.loads(f.read_text()).get("requests", 0) for f in (results / "raw/runs").glob("*/results.json"))
+    return sum(json.loads(f.read_text()).get("requests", 0) for f in (questions.raw(results) / "runs").glob("*/results.json"))
 
 
 def left(jobs, answers):
@@ -134,7 +134,7 @@ def is_mine(pid):
 
 
 def ask(step, jobs, results, options):
-    answers = results / "raw/answers.jsonl"
+    answers = questions.raw(results) / "answers.jsonl"
     here = questions.screens()
     timed, single = step in ("time", "wait"), jobs[0]["thread"] == "picture-size"
     # A job that has begun is finished. One question takes seconds, a chat of 20 turns some minutes.
@@ -149,12 +149,12 @@ def ask(step, jobs, results, options):
         reason, began = None, time.monotonic()
         try:
             while (waiting := left(jobs, answers)) and (seconds := TURN_SECONDS - (time.monotonic() - began)) > spare + 50:
-                run = results / "raw/runs" / f"{datetime.now():%m%d-%H%M%S}-{step}"
+                run = questions.raw(results) / "runs" / f"{datetime.now():%m%d-%H%M%S}-{step}"
                 run.parent.mkdir(parents=True, exist_ok=True)
                 used = {t["screen"] for j in waiting for t in j["turns"] if "screen" in t}
-                file = results / "raw" / f"jobs-{step}.json"
+                file = questions.raw(results) / f"jobs-{step}.json"
                 file.write_text(json.dumps({
-                    "model": options.model, "answers": str(answers), "pictures": str(results / "raw/pictures"),
+                    "model": options.model, "answers": str(answers), "pictures": str(questions.raw(results) / "pictures"),
                     "maximumRequests": options.most - spent(results), "stopAfterSeconds": int(min(570, seconds) - spare),
                     "parallel": options.parallel, "stopAtPlanPercent": options.plan_percent,
                     "screens": {n: {"png": here[n]["png"], "app": here[n]["app"], "title": here[n]["title"],
@@ -163,7 +163,7 @@ def ask(step, jobs, results, options):
                 process = subprocess.Popen([sys.executable, str(ROOT / "scripts/test-harness-commands.py"), "--live", "--suite", "screenshot-size",
                                             "--reuse-build", "--derived-data", options.derived_data, "--jobs", str(file), "--output", str(run)],
                                            stdout=subprocess.DEVNULL)
-                watch_builds(process, results / "raw/builds.log")
+                watch_builds(process, questions.raw(results) / "builds.log")
                 told = json.loads((run / "results.json").read_text())
                 reason = told.get("stopped") or (None if told["status"].startswith("recorded") else told.get("message", told["status"]))
                 say(f"{step}: {told.get('finished', 0)} answered, {len(left(jobs, answers))} left, {spent(results)} requests so far, "
@@ -203,8 +203,8 @@ def settings(results, options):
 def step(name, results, options, candidate=None, winner=None):
     """Asks what is still open of one step. True when every question of it has an answer."""
     hardest = score.hardest(score.load(results, "choose")) if name == "format" else None
-    jobs = plan.jobs(name, options.effort, candidate, winner, hardest, results / "raw/webp")[:options.first]
-    answers = results / "raw/answers.jsonl"
+    jobs = plan.jobs(name, options.effort, candidate, winner, hardest, questions.raw(results) / "webp")[:options.first]
+    answers = questions.raw(results) / "answers.jsonl"
     say(f"{name}: {len(jobs)} jobs, at least {sum('say' not in t for j in jobs for t in j['turns'])} requests, "
         f"{len(left(jobs, answers))} left, {spent(results)} requests sent before")
     if options.dry:
@@ -257,7 +257,7 @@ def main():
         return subprocess.run([sys.executable, str(ROOT / "scripts/test-harness-commands.py"), "--live", "--suite", "screenshot-size", "--build-only",
                                "--derived-data", options.derived_data, "--output", str(out)]).returncode
     results = options.results.resolve() if options.results else new_folder(options)
-    (results / "raw").mkdir(parents=True, exist_ok=True)
+    questions.raw(results).mkdir(parents=True, exist_ok=True)
     settings(results, options)
     say(f"results: {results}")
     if options.step == "all":

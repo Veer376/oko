@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Tables and the sheet of answers for one results folder: report.py results/<name> [--candidate 1024]
 
-    raw/answers.jsonl ──► score.py ──► tables.md        counts and intervals, all screens; committed
-                                   ├─► sheet.html       every answer on created screens, to read by hand; committed
-                                   └─► raw/sheet.html   the same with the real screens; stays on this Mac
+    PRIVATE/results/<name>/answers.jsonl ──► score.py ──► tables.md     counts and intervals, all screens; committed
+                                                  ├─► sheet.html    every answer on created screens, to read by hand; committed
+                                                  └─► PRIVATE/results/<name>/sheet.html   the same with the real screens
 """
 
 import argparse
@@ -154,10 +154,10 @@ def sheet(rows, title):
 
 def timings(results, step):
     """Sent → created → first word, one row per picture. Rounds in which somebody was building are left out."""
-    log = results / "raw/builds.log"
+    log = questions.raw(results) / "builds.log"
     busy = [t[:16] for t in log.read_text().split()] if log.exists() else []
     arms, dropped = {}, 0
-    for line in (results / "raw/answers.jsonl").read_text().splitlines():
+    for line in (questions.raw(results) / "answers.jsonl").read_text().splitlines():
         record = json.loads(line)
         name, _, _, arm, number = record["id"].split("/")
         if name != step or record.get("error") or (step == "wait" and number == "0"):
@@ -201,11 +201,11 @@ def main():
             out += [f"Candidate by the rule: {score.candidate(mine, plan.SIZES)} px"]
         if step in ("confirm", "low"):
             out += [rule(mine, arm) for arm, _ in by_arm(mine) if arm != "1280-jpeg80"]
-    steps = {json.loads(l)["id"].split("/")[0] for l in (results / "raw/answers.jsonl").read_text().splitlines()}
+    steps = {json.loads(l)["id"].split("/")[0] for l in (questions.raw(results) / "answers.jsonl").read_text().splitlines()}
     out += [part for step in ("time", "wait") if step in steps for part in (f"## {step.capitalize()}", timings(results, step))]
     (results / "tables.md").write_text("\n\n".join(out) + "\n")
     (results / "sheet.html").write_text(sheet([r for r in rows if r["source"] != "real"], "Every answer on the created screens"))
-    (results / "raw/sheet.html").write_text(sheet(rows, "Every answer, real screens included (stays on this Mac)"))
+    (questions.raw(results) / "sheet.html").write_text(sheet(rows, "Every answer, real screens included (stays on this Mac)"))
     print("\n\n".join(out))
 
 

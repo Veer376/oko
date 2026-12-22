@@ -90,10 +90,10 @@ def load(folder, step=None):
     here, rows = questions.screens(), {}
     hand = folder / "verdicts.json"
     verdicts = {}
-    for file in (hand, folder / "raw" / "verdicts-real.json"):
+    for file in (hand, questions.raw(folder) / "verdicts-real.json"):
         if file.exists():
             verdicts |= {(v["screen"], v["question"], plain(v["answer"])): v["right"] for v in json.loads(file.read_text())}
-    for line in (folder / "raw" / "answers.jsonl").read_text().splitlines():
+    for line in (questions.raw(folder) / "answers.jsonl").read_text().splitlines():
         record = json.loads(line)
         name, screen, question, picture, number = record["id"].split("/")
         if record.get("error") or (step and name != step) or name in ("time", "wait", "chats", "warm"):

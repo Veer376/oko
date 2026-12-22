@@ -22,6 +22,8 @@ import json
 import math
 from pathlib import Path
 
+import questions
+
 # Official pages, read on 22 December 2026. Dollars per million tokens; Astra's plan in ChatGPT credits per million.
 #   developers.openai.com/api/docs/pricing · platform.claude.com/docs/en/about-claude/pricing · help.openai.com/en/articles/12642688
 PRICES = {
@@ -145,7 +147,7 @@ def tables():
 def check(results):
     """Rebuilds each chat that was sent from its own word counts, and compares what the script says with what was billed."""
     print("| Chat | Rule | Input, script | Input, reported | Off | Cached, script | Cached, reported | Off |\n|---|---|---|---|---|---|---|---|")
-    for line in (results / "raw/answers.jsonl").read_text().splitlines():
+    for line in (questions.raw(results) / "answers.jsonl").read_text().splitlines():
         record = json.loads(line)
         step, name, _, arm, number = record["id"].split("/")
         if step != "chats" or record.get("error"):
