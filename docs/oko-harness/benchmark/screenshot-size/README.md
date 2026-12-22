@@ -2,7 +2,7 @@
 
 How small can the picture of the screen be before the model reads or points worse, and when should an old one leave the chat?
 
-**Oko sends 1024 px, JPEG, quality 80** since 22 December 2026. Before that it was 1280. It is the founder's choice of the safe step: no more mistakes than 1280 so far on gpt-6.3-astra, but the final questions are still unasked. [Claude Haiku 5.5](#claude-haiku-55) misreads small print at 1024 that it reads at 1280.
+**Oko sends 1024 px, JPEG, quality 80** since 22 December 2026. Before that it was 1280. It is the founder's choice of the safe step: no more mistakes than 1280 so far on gpt-6.3-astra, but the final questions are still unasked. [Claude Haiku 5.5](#claude-haiku-55) misreads small print at 1024 that it reads at 1280; 1024 stays for every model, without exceptions.
 **Old pictures leave on the next turn**, as before ([why](OLD_PICTURES.md)).
 
 ## Result so far
