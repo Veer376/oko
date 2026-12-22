@@ -9,13 +9,14 @@ Three things to ask it:
 
 1. Look at a chart or an error, hold ⌘⌥ (Command and Option) and ask **"What does this mean?"** Oko sees the window in front of you.
 2. Click into a mail, hold ⌘⌥ and say **"Write that I'll be ten minutes late."** Oko writes it where your cursor is.
-3. Tap ⌘⌥ twice, let go, and say **"Show me how a heat pump works."** Oko draws while it explains. Talk over it whenever you like: its voice fades and it listens to you.
+3. Press ⌘⌥ once, let go, and say **"Show me how a heat pump works."** Oko draws while it explains. Talk over it whenever you like: its voice fades and it listens to you.
 
 | Keys | What they do |
 | --- | --- |
 | Hold ⌘⌥, talk, let go | Ask, with a picture of the window in front |
-| Double-tap ⌘⌥ | Talk [hands-free](docs/voice/LIVE_MODE.md). Oko notices when you have finished, answers, and listens again |
-| Tap ⌘⌥ while it works | Stop. This also ends a hands-free conversation, and so does a minute of silence |
+| Press ⌘⌥ once, let go, talk | [Live mode](docs/voice/LIVE_MODE.md), a hands-free conversation. Oko notices when you have finished, answers, and listens again |
+| Press ⌘⌥ again in live mode | While Oko listens: send now. While it answers, or before you have said anything: leave. A minute of silence ends it too |
+| Stop, in the notch or in the menu | End what Oko is doing. Outside live mode, the keys only silence its voice |
 | ⌃Space | Open the conversation, to read or to type |
 
 ## What you need
