@@ -46,6 +46,8 @@ assert.equal(script, await readFile(resolve(import.meta.dirname, '../../scripts/
 assert.match(script, /certificate leaf = H\\"[0-9a-f]{40}\\"/, 'install.sh names no release certificate');
 assert.equal(script.trimEnd().split('\n').at(-1), 'main', 'A download that breaks off must run nothing');
 for (const page of ['index.html', 'download/index.html']) {
-  assert((await read(page)).includes(`data-copy="${installCommand}"`), `No install command on ${page}`);
+  const html = await read(page);
+  assert(html.includes(`data-copy="${installCommand}"`), `No install command on ${page}`);
+  assert.match(html, /run commands on your Mac without asking first/, `${page} does not say what the app may do`);
 }
 console.log('Verified the install command and its script.');

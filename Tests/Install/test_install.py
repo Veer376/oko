@@ -115,6 +115,17 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(self.asked[-1], f"open {self.mac}/Applications/Oko.app")
         self.assertIn("/v0.3.0/Oko.zip", self.asked[0])
 
+    def test_what_oko_sends_and_runs_is_said_before_anything_changes(self):
+        for before in (None, "0.2.0"):
+            with self.subTest(before):
+                if before:
+                    subprocess.run(["rm", "-r", self.mac / "Applications/Oko.app"], check=True)
+                    make_app(self.mac / "Applications", before)
+                said = self.install().stdout
+                downloaded = said.index("Downloaded and checked")
+                self.assertLess(said.index("a picture of your whole screen"), downloaded)
+                self.assertLess(said.index("run commands on your Mac without asking first"), downloaded)
+
     def test_an_older_oko_is_closed_and_replaced_and_keeps_its_permissions(self):
         make_app(self.mac / "Applications", "0.2.0")
         (self.mac / "oko-is-open").touch()

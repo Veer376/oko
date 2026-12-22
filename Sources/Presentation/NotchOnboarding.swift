@@ -344,7 +344,7 @@ struct NotchSetupCard: View {
         if let proof = setup.proof { return proof }
         if let note = setup.note { return note }
         switch setup.step {
-        case .wake: return "\(AppBrand.displayName) lives here, above your windows. Wake its senses one at a time."
+        case .wake: return "\(AppBrand.displayName) lives here, above your windows. Wake its senses one at a time.\nIt can run commands on your Mac without asking first."
         case .think:
             if let key = setup.keyEntry?.provider {
                 return "It stays in a file on this Mac and goes only to \(key.company).\nThey bill you for what you use."

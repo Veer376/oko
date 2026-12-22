@@ -342,7 +342,7 @@ const FLOW = {
 function hello(listed) {
   const needs = el('dl', 'needs');
   for (const [name, why] of [['Think', 'A Claude key, your ChatGPT account or an OpenAI key.'], ['Speak', 'Two voice models, about 770 MB, kept on this Mac.'], ['Hear', 'The microphone, only while you hold its keys.'], ['See', 'Screen Recording, to look at the window you ask about.'], ['Touch', 'Accessibility, to read a selection and write at your cursor.']]) needs.append(el('dt', '', name), el('dd', '', why));
-  say(`This is Oko. It lives ${S.cases.has('nonotch') ? 'up here' : 'in your notch'}.`, { sub: listed ? null : 'It wakes up one sense at a time. About two minutes, and you can skip any of them.', extra: listed ? needs : null,
+  say(`This is Oko. It lives ${S.cases.has('nonotch') ? 'up here' : 'in your notch'}.`, { sub: listed ? null : 'It wakes up one sense at a time. About two minutes, and you can skip any of them.', extra: listed ? needs : el('p', 'sub', 'It can run commands on your Mac without asking first.'),
     actions: [next('think', 'Wake Oko'), ...(listed ? [] : [{ label: 'What will it ask for?', kind: 'quiet', run: () => hello(true) }])] });
 }
 

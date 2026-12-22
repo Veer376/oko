@@ -135,6 +135,7 @@ h2 { font-size: clamp(30px, 4.6vw, 58px); font-weight: 600; line-height: 1.03; l
 .hero { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 24px; padding: 96px 0 64px; text-align: center; }
 .hero__lede { max-width: 33em; font-size: clamp(17px, 1.7vw, 20.5px); color: var(--soft); text-wrap: pretty; }
 .hero__install { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; width: 100%; margin-top: 6px; }
+.hero__note { font-size: 14px; color: var(--soft); text-wrap: pretty; }
 /* The install command: one line to take along. It scrolls sideways before it wraps, so it is never cut. */
 .command { display: flex; align-items: center; max-width: 100%; height: 52px; padding: 0 6px 0 22px; border-radius: 999px; background: #000; color: var(--ink); text-align: left; }
 .command code { flex: 0 1 auto; min-width: 0; padding-right: 18px; overflow-x: auto; overflow-wrap: normal; white-space: nowrap; scrollbar-width: none; font: 14.5px/1.5 var(--mono); }

@@ -136,6 +136,10 @@ main() {
     fi
   fi
 
+  # Said while nothing has changed yet, because no permission window of macOS says either of them.
+  printf '  With everything you ask by voice, Oko sends a picture of your whole screen.\n'
+  printf '  Oko can run commands on your Mac without asking first.\n'
+
   work="$(mktemp -d)"
   trap 'rm -rf "$work"' EXIT
   download "$version"
