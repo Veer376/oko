@@ -1,15 +1,14 @@
-Oko command sandbox
+Parts of Oko that come from OpenAI Codex
 
 OpenAI Codex, Copyright 2025 OpenAI. Apache-2.0; see Codex.txt.
 https://github.com/openai/codex/tree/rust-v0.157.0
 Commit: 00c972ed5d6ff6499317fd41b7f23605b8e6850d
 
-SeatbeltProfile.swift (grant resolution, protected paths) and CommandProcess.swift adapt logic from
-codex-rs/sandboxing/src/seatbelt.rs and codex-rs/utils/pty/src/process_group.rs.
+CommandProcess.swift adapts how a whole process group is stopped, from
+codex-rs/utils/pty/src/process_group.rs.
 HarnessCommandTool.swift and HarnessCommandOutput.swift adapt the one-shot tool
 contract and text output from codex-rs/core/src/tools/handlers/shell_spec.rs,
 handlers/unified_exec/exec_command.rs, tools/context.rs and utils/string/src/truncate.rs.
-Resource consent, exact-file/new-leaf validation and revocation admission are Oko extensions.
 The included Codex NOTICE is reproduced below; no Ratatui code is used here.
 
 OpenAI Codex
