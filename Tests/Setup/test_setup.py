@@ -16,7 +16,7 @@ STAND_INS = {
     'df': 'printf "Filesystem 1G-blocks Used Available\\ndisk 460 1 ${FREE_GB:-50}\\n"',
     'xcodebuild': '[ "$1" != -version ] || echo "Xcode ${SDK:-27.3}"',
     'xcrun': 'echo "${SDK:-27.3}"',
-    'xcodegen': 'if [ "$1" = --version ]; then echo "Version: 2.46.0"; else echo project >> steps; fi',
+    'xcodegen': 'if [ "$1" = --version ]; then echo "Version: 2.46.0"; else echo project >> steps; echo "${XCODEGEN_SAYS:-}"; fi',
     'node': 'if [ "$1" = --version ]; then echo v24.14.0; else echo /nvm/v24/bin/node; fi',
     'codesign': 'cat "$KEYCHAIN/installed" >&2',
     'security': 'cat "$KEYCHAIN/$1"',
@@ -89,7 +89,7 @@ class SetupTests(unittest.TestCase):
         result = self.setup_oko()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.settings(), {'OKO_BUNDLE_ID': 'dev.oko.janedoe', 'DEVELOPMENT_TEAM': JANE, 'OKO_NODE': '/nvm/v24/bin/node'})
-        self.assertEqual((self.root / 'steps').read_text().split(), ['bootstrap-build-tools', 'build-native', 'project'])
+        self.assertEqual((self.root / 'steps').read_text().split(), ['project', 'bootstrap-build-tools', 'build-native'])
         (self.root / LOCAL).write_text('OKO_BUNDLE_ID = com.example.mine\nOKO_NODE = /mine/node\n')
         self.assertEqual(self.setup_oko('--team', WORK).returncode, 0)
         self.assertEqual(self.settings(), {'OKO_BUNDLE_ID': 'com.example.mine', 'OKO_NODE': '/mine/node'})
@@ -128,6 +128,13 @@ class SetupTests(unittest.TestCase):
         self.checkout(worktree)
         self.assertEqual(self.setup_oko(root=worktree).returncode, 0)
         self.assertEqual((worktree / LOCAL).read_text(), (self.root / LOCAL).read_text())
+
+    def testProjectThatWouldNotBuildIsNotCalledReady(self):
+        result = self.setup_oko(XCODEGEN_SAYS='No "base" settings found')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('does not find its own settings files', result.stdout)
+        self.assertNotIn('Ready', result.stdout)
+        self.assertEqual((self.root / 'steps').read_text().split(), ['project'])
 
     def testEveryProblemIsNamedAtOnce(self):
         self.assertStopped(self.setup_oko(tools=False, SDK='26.5', FREE_GB='3'), 'Xcode 26.5 is too old',

@@ -2,9 +2,9 @@
 # Gets a fresh clone ready to build. Safe to run again: finished steps are kept or take seconds.
 # It never uses sudo and installs nothing outside this folder. A missing tool is named, not installed.
 #
-#   check this Mac ─► Configuration/Local.xcconfig ─► ComputerUse/build/native ─► Oko.xcodeproj
-#   (all problems      (who signs; an existing        (the pinned driver;         (xcodegen)
-#    in one list)       file is never replaced)        minutes the first time)
+#   check this Mac ─► Configuration/Local.xcconfig ─► Oko.xcodeproj ─► ComputerUse/build/native
+#   (all problems      (who signs; an existing        (xcodegen)        (the pinned driver;
+#    in one list)       file is never replaced)                          minutes the first time)
 set -euo pipefail
 
 usage() {
@@ -40,7 +40,7 @@ problems=0
 good() { printf '  ✓ %s\n' "$1"; }
 bad() { printf '  ✗ %s\n' "$1"; shift; printf '      %s\n' "$@"; problems=$((problems + 1)); }
 stop_on_problems() {
-  [[ $problems -eq 0 ]] || { printf '\nNothing was changed. Fix the lines with ✗, then run scripts/setup.sh again.\n'; exit 1; }
+  [[ $problems -eq 0 ]] || { printf '\n%sFix the lines with ✗, then run scripts/setup.sh again.\n' "${1:-}"; exit 1; }
 }
 major() { printf '%s' "${1%%.*}"; }
 
@@ -149,7 +149,7 @@ write_signing() {
     else
       bad "Several certificates. Choose a team, for example: scripts/setup.sh --team ${known%%$'\t'*}" "$known"
     fi
-    stop_on_problems
+    stop_on_problems "Nothing was changed. "
   fi
 
   {
@@ -167,23 +167,37 @@ tell_xcode_where_node_is() {
   fi
 }
 
+write_project() {
+  local notes
+  if ! notes="$(xcodegen generate --spec project.yml --quiet 2>&1)"; then
+    bad "XcodeGen stopped" "$notes"
+  elif [[ "$notes" == *"settings found"* ]]; then
+    # XcodeGen reports success in this case too, but the project it wrote does not build.
+    bad "$(command -v xcodegen) does not find its own settings files" \
+      "They are in share/xcodegen, next to the bin folder it was installed in." \
+      "Install it again: brew reinstall xcodegen"
+  else
+    good "Oko.xcodeproj"
+  fi
+  stop_on_problems
+}
+
 echo "This Mac and its tools"
 check_mac
 check_tools
-stop_on_problems
+stop_on_problems "Nothing was changed. "
 
 printf '\nWho signs Oko\n'
 write_signing
 tell_xcode_where_node_is
 
+printf '\nThe Xcode project\n'
+write_project
+
 printf '\nThe computer-use driver: about 5 minutes and 2.5 GB the first time, all inside ComputerUse/\n'
 printf 'Its own copy of Rust goes in there too, so ignore what Rust says about your PATH.\n'
 bash ComputerUse/scripts/bootstrap-build-tools.sh
 bash ComputerUse/scripts/build-native.sh
-
-printf '\nThe Xcode project\n'
-xcodegen generate --spec project.yml --quiet
-good "Oko.xcodeproj"
 
 cat <<'TEXT'
 
