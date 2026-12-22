@@ -1448,6 +1448,14 @@
 			path = Support;
 			sourceTree = "<group>";
 		};
+		946DF91AA752D167269B94A4 /* Harness */ = {
+			isa = PBXGroup;
+			children = (
+				2A2EBB73BB04C3657D86D0EB /* ScreenshotSizeBenchmarkTests.swift */,
+			);
+			path = Harness;
+			sourceTree = "<group>";
+		};
 		963D422121E3D73A2108991D /* Claude */ = {
 			isa = PBXGroup;
 			children = (
@@ -1784,6 +1792,7 @@
 		EC0847BB45FA1E5C84E9B8A6 /* Benchmarks */ = {
 			isa = PBXGroup;
 			children = (
+				946DF91AA752D167269B94A4 /* Harness */,
 				5565C29447D6EF6047D8049D /* Voice */,
 			);
 			path = Benchmarks;

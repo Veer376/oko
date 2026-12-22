@@ -12,7 +12,7 @@ Oko is under the [GPL, version 3 only](LICENSE). What you contribute comes in un
 scripts/test-integration.sh all
 ```
 
-This runs 1,083 Swift tests and 59 Python tests in about 3 minutes on an M5, plus the first build. It needs no account and no permission, and it leaves the Oko you use and its chats alone, because the tests get a home folder of their own. Tests that need a microphone, a model or another app skip themselves, 43 of them today. Each run leaves about 160 tiny settings files in `~/Library/Preferences`, which nothing uses.
+This runs 1,092 Swift tests and 59 Python tests in about 3 minutes on an M5, plus the first build. It needs no account and no permission, and it leaves the Oko you use and its chats alone, because the tests get a home folder of their own. Tests that need a microphone, a model or another app skip themselves, 45 of them today. Each run leaves about 160 tiny settings files in `~/Library/Preferences`, which nothing uses.
 
 To run one group, name it. The first word is that home folder, so keep it:
 
@@ -34,7 +34,7 @@ The run ends with `Failed: signature icons` and `Failed: Swift tests`. Both were
 
 **The signature icons.** Some icons in `SignatureIconArtwork.swift` were added by hand, and the generator does not know them. Run `generate-signature-icons.py` only with `--check`, because without it the script removes icons Oko uses.
 
-**Nine Swift tests**, on 22 December 2026:
+**Eight Swift tests**, on 22 December 2026:
 
 ```text
 AgentNarrationAccumulatorTests  testCompletedTextIsComparedAndDeliveredWithoutItsBlocks
@@ -44,8 +44,7 @@ IslandIntegrationTests          testInsertBurstsCarryTheDestinationAndDoNotAnnou
                                 testOnlyMicrophonePreparationShowsCaptureLoader
 OkoActionPresentationTests      testCanvasStatementsCoalesceIntoSingleRowPerCanvasID
 OkoAgentRuntimeTests            testFollowUpPreservesRawOutputsButRemovesEarlierCaptureAfterItsFileIsRemoved
-SpeechCoordinatorTests          testActualShortcutTapStartsListeningAndSecondPressSendsWithoutStoppingAgent
-                                testHarnessVoiceUsesStreamedSpeechAndStopAllowsTheNextAnswer
+SpeechCoordinatorTests          testHarnessVoiceUsesStreamedSpeechAndStopAllowsTheNextAnswer
 ```
 
 Two more fail now and then: `testSteerAfterLastRequestCompletedBeforeTurnEndsMakesOneMoreRequest` in `OkoAgentRuntimeTests` and `testProgressLightStartsAtTenPercentWithOneBottomStroke` in `VoiceModelInstallerTests`. Any other failure is new. To find out whether the test or the code is wrong in one of these is a good first change.
