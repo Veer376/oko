@@ -222,6 +222,10 @@ actor ModelSocket {
                 // The frame has no response ID. Only use it between creation and the terminal frame.
                 onTiming(.provider(timing))
             }
+            if let onTiming {
+                if kind == "response.output_text.delta" { onTiming(.text(receivedAt)) }
+                if let hold = ModelSocketTiming.Hold(frame["safety_buffering"]) { onTiming(.held(hold)) }
+            }
             let event: ModelEvent?
             do { event = try parser.event(frame, record: record) } catch { return try failed(error, started: started, reused: reused) }
             guard let event else { continue }

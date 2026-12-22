@@ -28,6 +28,35 @@ During a model request the chosen route updates the component snapshot. The term
 
 The viewer shows optional pre-inference and total durations from the provider’s `responsesapi.websocket_timing` frame separately. These values use the provider’s clock and can overlap the client intervals. Timing without a response ID is accepted only between creation and the terminal frame. Missing values are omitted, and captured metadata contains no headers or frame contents.
 
+### When a whole answer arrives at once
+
+Each call has two rows of times for its text. `socketTiming.firstTextMS`, `lastTextMS` and `textFrames` are stamped as the frames leave the socket. `modelCall.firstTextMS` and `lastTextMS` are stamped when the runtime takes the same text. An HTTP call has only the second row.
+
+```text
+socket first 2.1 s, last 13.2 s, 450 frames     the answer streamed
+socket first 15.5 s, last 15.5 s                the provider kept it and sent it all at once
+socket first 2.1 s, runtime first 15.5 s        it waited inside Oko
+```
+
+`socketTiming.held` appears when the provider says it checks an answer before letting it out. It holds the short labels from the event's `safety_buffering` field. An answer can be kept back without that notice, so a missing `held` proves nothing.
+
+**What was seen.** On 22 December 2026, five answers in a row (05:00–05:08 UTC, 9 to 606 tokens) reached the runtime in one piece, the longest after 17.3 s. They are the only five among 871 answers of eight tokens or more over this sign-in's socket since 26 November. The provider's own clock counted 15 and 17 s of work for the two long ones, and their text came 0.3–0.5 s after that, at a normal writing speed. These calls predate the socket row, so this is strong evidence for the provider, not a direct catch.
+
+**What was measured, 05:19–06:00 UTC the same day.** 197 answers streamed, none was kept back: a story, a made-up story, an explanation, a list, a poem and a canvas, over the socket and HTTP, and the story also at high effort and on two other models. Oko added 1 ms at the median and at most 8 ms on the socket (68 ms once over HTTP).
+
+| Story, seconds after sending | First text, median (range) | Last text, median |
+| --- | --- | --- |
+| Astra low, socket | 2.3 (1.8–4.0) | 15.7 |
+| Astra low, socket, asked for the opening sentence only | 2.6 (2.0–4.0) | 3.5 |
+| Astra low, HTTP | 2.7 (2.2–3.5) | 16.0 |
+| Astra high, socket | 7.1 (4.7–13.2) | 19.0 |
+| Sol 6.2 low, socket | 1.6 (1.3–2.1) | 4.8 |
+| Luna 6 low, socket | 1.2 (1.2–1.7) | 4.4 |
+
+OpenAI says it [may delay streaming while it runs checks](https://developers.openai.com/api/docs/guides/safety-checks). Users of its own Codex client report the same thing: [whole answers at once, for hours, for one account, with any question and without a notice](https://github.com/openai/codex/issues/64325). That this is what happened here is an inference. No request field that turns it off is documented. What shortens the wait is an answer that is finished sooner: a faster model, or a first request for the opening sentence alone, which costs one more request for every answer. Neither was tried while answers were being kept back.
+
+To repeat the measurement, run `StreamArrivalLiveTests` with `OKO_STREAM_ARRIVAL_LIVE=1`. It spends the signed-in account's allowance, and writes the kind, time and length of each frame, never its text.
+
 ## Reviewing a user's report
 
 1. Ask for the approximate time, what the person expected, and what they observed. In Oko Settings → Diagnostics, **Export metadata** creates a local bundle the person can choose to share. This is the starting point for startup, delay and failure reports.
