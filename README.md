@@ -1,82 +1,127 @@
 # Oko
 
-Status: a native notch activity surface and **one resizable conversation panel**. The notch uses the black/ink signature, animated eyes and icons, bundled Geist, a conversation reader and the panel's shared draft. The panel includes Account, General, Access and Diagnostics settings. First-run setup is required: saved ChatGPT sign-in is checked before offering login, and both voice models and the required permissions must be ready before normal interaction. See [the current notch/panel contract and evidence](docs/ui/NOTCH_PANEL.md) and [the visual signature](Design/SIGNATURE.md). Signed installed-app and hardware acceptance is recorded separately from automated/fixture checks.
+Oko is a voice assistant that lives in your Mac's notch: hold two keys and talk, and it answers aloud, draws on your screen, or does the thing for you.
 
-## Purpose
+<!-- BEFORE PUBLISHING: put the demo video (live mode) here and delete the next line. -->
+**[ The demo video goes here ]**
 
-Build a native macOS voice assistant. Hold Command–Option, speak and release to send; or tap it to keep listening and press it again to send. The notch shows real capture, work and playback state without focusing another app. Click it or press Control–Space for the conversation, attachments, queue and composer. Voice-origin requests speak automatically; typed requests use explicit Speak.
+Three things to ask it:
 
-Command–Option silences speech and starts capture immediately while the agent and its tools keep running. Release within 250 ms to latch listening on; a longer hold sends on release. While latched, the next press sends immediately. Final transcripts steer an active turn or start a new turn in the same conversation. Control–Option or the Stop button cancels recording, pending handoff, speech and agent work. The modifier monitor polls every 25 ms, so presses/releases entirely between samples can be missed.
+1. Look at a chart or an error, hold ⌘⌥ (Command and Option) and ask **"What does this mean?"** Oko sees the window in front of you.
+2. Click into a mail, hold ⌘⌥ and say **"Write that I'll be ten minutes late."** Oko writes it where your cursor is.
+3. Tap ⌘⌥ twice, let go, and say **"Show me how a heat pump works."** Oko draws while it explains. Talk over it whenever you like: its voice fades and it listens to you.
 
-Computer use runs through Oko’s bundled native driver and JavaScriptCore helper. App grants control window observation and input. Command resource permissions and invocation window context have separate owners. See the [native API](docs/cua/API.md) and [permissions](docs/cua/PERMISSIONS.md).
+| Keys | What they do |
+| --- | --- |
+| Hold ⌘⌥, talk, let go | Ask, with a picture of the window in front |
+| Double-tap ⌘⌥ | Talk [hands-free](docs/voice/LIVE_MODE.md). Oko notices when you have finished, answers, and listens again |
+| Tap ⌘⌥ while it works | Stop. This also ends a hands-free conversation, like Esc or a minute of silence |
+| ⌃Space | Open the conversation, to read or to type |
 
-## Project map
+## What you need
 
-- [Documentation index](docs/README.md)
-- [Agent code and runtime ownership](Sources/Agent/README.md)
-- [Tests and verification](Tests/README.md)
-- [Evals](evals/README.md)
-- [Computer-use module](ComputerUse/README.md)
-- [Visual design](Design/README.md)
+- A Mac with Apple Silicon (M1 or newer) and 8 GB of free disk space
+- Xcode 27. Version 27.3 needs macOS 26.6 or newer. Oko itself is built for macOS 15 and newer
+- XcodeGen and Node.js 18 or newer: `brew install xcodegen node`
+- To talk to it: a ChatGPT account. Oko answers through your own plan
 
-## Principle
-Own the interaction and context boundaries. Keep the agent engine replaceable until experiments establish evidence. Expose a working demo publicly within a bounded seven-day probe; do not confuse a demo with validated product demand.
+## Build it
 
-## Native M0 foundation (implemented)
-
-The `Oko.xcodeproj` is generated from `project.yml` with XcodeGen. The talk shortcut is **Command + Option on either side of the keyboard**, supporting both tap-to-toggle and hold-to-talk with a 250 ms recognition threshold. **Control + Option** stops the interaction. It polls the macOS login session's modifier state rather than installing global keyboard event monitors. No keyboard permission prompt is requested. A Start/Stop recording action in the Oko menu provides a keyboard-independent fallback. Recording has no app-enforced duration limit; release or Stop ends capture. Capture, model loading and inference report separate errors. See the [current shortcut guide](docs/voice/COMMAND_OPTION_SHORTCUT.md).
-
-The native app and [public website](Website/README.md) share the `APP_DISPLAY_NAME` default in [Brand.xcconfig](Configuration/Brand.xcconfig). Override it for a native build:
-
-```sh
-xcodebuild -project Oko.xcodeproj -scheme Oko -configuration Release \
-  APP_DISPLAY_NAME="Candidate Name" build
-```
-
-The app and agent use the resulting `CFBundleDisplayName`. Packaging can read that value from the built `Contents/Info.plist` for installer labels and filenames. The build product remains `Oko.app`; its executable, bundle ID, signing settings, preferences, storage paths and wire identifiers stay stable. The [launch checklist](LAUNCH_CHECKLIST.md) tracks the release bundle ID, website and wordmark separately.
-
-The [design index](Design/README.md) links to the onboarding replica, notch and panel studies, and shared artwork.
-
-### Notch and one conversation panel
-
-- The built-in notched display is preferred. Idle leaves the physical notch bare; active shoulders carry animated eyes and one real activity. Brief events extend horizontally, with the eyes carrying the signal colour.
-- Hover uses a 150 ms dwell and 220 ms exit grace. The expansion retains the conversation, selectable answers, request cards and a one-line composer. The reader grows to 296 points and keeps its height while hovered or active. Typing `/` replaces the thread with commands in the same viewport; `/copy` and `/speak` target the last answer. Stop, Steer and Force Stop share the composer's primary button.
-- Clicking opens/focuses the panel; Control–Space toggles it. Voice never opens or focuses it. Hiding presentation preserves work, playback and the draft.
-- The panel starts at 440 × 620 points, resizes from 360–640 points wide and remembers size/position per display. Only its header drags the window. The gear opens settings over the same editor and reading position.
-- Notchless Macs use a stationary top-center activity surface while active and for event notifications; it hides while idle. There is no cursor-follow fallback.
-
-The composer microphone dictates into the existing draft; clicking its waveform finishes capture without submitting. The global talk shortcut retains its existing send-on-completion behavior. See [the panel presence contract](docs/history/ui/PANEL_PRESENCE.md).
-
-System appearance is the default, with explicit Light/Dark choices; the notch stays black. Portable values live in [Design/tokens.json](Design/tokens.json); deterministic generators produce native tokens, matching [CSS variables](Design/oko.css) and the signature icon paths. The eye engine has a web/native frame parity fixture.
-
-### Voice and reasoning
-
-Voice uses **Parakeet Ultra** for recognition and **Phonon 31M English** for playback on Apple Silicon (macOS 15+). Onboarding prepares the two local models; the app ships both workers and one fixed voice. See [voice setup and packaging](docs/voice/LOCAL_VOICE_PACKAGING.md), [local STT](docs/voice/LOCAL_STT.md), and [local TTS](docs/voice/LOCAL_TTS.md).
-
-Requests share one Codex conversation; new input steers an acknowledged active turn. Historical queue recovery remains explicit. Stop/Force Stop and history retain their existing owners. New conversations use shared Scratch; historical chats retain their folders. The source default now constrains commands through native resource permissions, with This chat / Always grants for additional files, folders and network access. Application/website enforcement and signed acceptance remain separate work. See [permissions implementation and limits](docs/product/PERMISSIONS_IMPLEMENTATION.md). Codex is the default runtime and uses its own home and ChatGPT sign-in inside Oko. A [Debug-only direct Responses runtime](docs/HARNESS_PLAN.md#2-turn-loop-without-tools) implements streaming, screenshots and an in-memory chat; it has an independent Continue with ChatGPT flow using the public Responses API. Its signed voice/Stop acceptance is pending. Switching models preserves the current chat and draft. Opening the panel prepares the runtime without submitting a prompt. See [the Codex client](docs/agent/CODEX_CLIENT_DESIGN.md) and [model selection](docs/agent/CODEX_MODELS.md).
-
-## Computer Use module
-
-The Xcode build embeds the driver from the reviewed [Veer376/cua source pin](ComputerUse/sources.lock.json). From the repository root, prepare it before building Oko:
+Clone this repository, open a terminal in its folder, and run:
 
 ```sh
-bash ComputerUse/scripts/bootstrap-build-tools.sh
-bash ComputerUse/scripts/build-native.sh
-xcodegen generate --spec project.yml
+scripts/setup.sh
 ```
 
-The build checks the fork revision, clean source and binary hash against the provenance manifest. See [driver setup and legacy tooling](ComputerUse/README.md), [engineering guardrails](ComputerUse/AGENTS.md) and [desktop qualification](docs/INTEGRATION_TESTING.md#foreground-demo-qualification-2026-11-20).
+It checks your Mac, says what is missing and how to get it, and prepares everything else. It never uses sudo and installs nothing outside this folder. The first time takes about 5 minutes, because it builds the driver Oko uses to click in other apps.
 
-## Invocation context
+Then open `Oko.xcodeproj`, choose the Oko scheme and press ⌘R. Or stay in the terminal:
 
-Voice context and `/context` send bounded focused-field/selection evidence and the captured window image to Codex on submission. Source identity is selected before presentation; field and image acquisition are independent. `/screenshot` attaches just the window image and its source metadata. Context is historical evidence; existing computer-use tools acquire fresh action references. See [the context contract](docs/context/WINDOW_CONTEXT.md) and [explicit screenshot behavior](docs/context/SCENE_CAPTURE.md). Signed capture previously passed for a native text-view fixture and Chrome New Tab. That capture check predates direct image delivery for `/context`.
+```sh
+xcodebuild -project Oko.xcodeproj -scheme Oko -derivedDataPath build/xcode build
+open build/xcode/Build/Products/Debug/Oko.app
+```
 
-See [M2 architecture, safety boundaries, verification and manual checklist](docs/history/milestones/M2_CODEX_INTEGRATION.md).
+The first build takes about 5 minutes on an M5.
 
-## Draft and conversation ownership
+**Who signs it.** macOS remembers Oko's permissions by who signed the app. Setup uses the Apple Development certificate on your Mac, and Xcode makes one from a free Apple account. Without an account, run `scripts/setup.sh --no-account`: Oko still builds, but macOS asks for its permissions again after every build. [More about building](docs/BUILDING.md)
 
-Opening the panel captures nothing. `/context` stages invocation evidence and the available window image; `/screenshot` stages the image alone with its source metadata. File pickers, paste and drop stage immutable copies. Skills apply to the next accepted input only. History, attachments, tool details, previews and native text input remain in the same conversation.
+**The first start.** Oko asks you to sign in to ChatGPT, downloads two voice models (768 MB), and asks macOS for the microphone, Screen Recording and Accessibility.
 
-Voice binds the visible conversation draft at shortcut press. When Settings is open, the hidden draft is preserved and voice submits separately. Later presentation changes cannot redirect that recording. Silence, failure or cancellation preserves the bound draft. Hiding presentation never cancels speech/work; explicit Stop does.
+## What leaves your Mac, and what stays
 
-See [the current ownership and verification record](docs/ui/NOTCH_PANEL.md). Earlier [M0](docs/history/milestones/M0_RUN.md), [M1](docs/history/milestones/M1_IMPLEMENTATION.md), [M2](docs/history/milestones/M2_CODEX_INTEGRATION.md), [pill](docs/history/ui/PILL_MAIN_INTEGRATION.md) and [Paper & Ink](docs/history/ui/SIDE_PANEL.md) documents/images are historical implementation evidence, not the current UI.
+**This goes to ChatGPT or Claude, whichever you chose:**
+
+- Your words as text, the chat so far, and the list of things Oko remembers about you.
+- When you hold ⌘⌥: a picture of the window in front, the text of the field you are in, and the text you selected. No setting turns this off. Hands-free requests send only your words.
+- Whatever Oko looks at while it works: the output of its commands, and the files and pictures it opens.
+
+**This stays on your Mac:**
+
+- Your voice. One model on the Mac turns it into text, and another one speaks the answer.
+- Your chats with the pictures sent in them, what Oko remembers, your sign-in and the voice models. All of it is in `~/.oko`. A chat stays there until you delete the folder `~/.oko/History`, because there is no button for it yet.
+- A log for finding bugs, also in `~/.oko`. It keeps the text of requests and answers for up to 24 hours. Settings has a button to delete it.
+
+Oko collects no usage statistics. It gets the voice models from huggingface.co, and its drawings can load pictures from other websites. [The details](docs/product/PRIVACY.md)
+
+> [!WARNING]
+> **Oko runs shell commands as you, and nothing asks you first.** It can read, change and delete whatever you can. Its instructions tell the model to confirm before it sends, buys or deletes something, but nothing enforces that. [How commands run](docs/execution/README.md)
+
+## What works, and what does not yet
+
+This version has been used on one Mac, an M5 with macOS 27. There it does this:
+
+- Answers about what is on your screen. You can also type a question in the notch
+- Hands-free conversation that you can interrupt
+- Drawings while it speaks: marks on your screen, and pages with charts, diagrams and equations
+- Step-by-step help: it marks the next button and waits until you have clicked it
+- Writing into the field you are in, opening apps and websites, web search, and commands that keep running in the background
+- Memory across chats, and your own skills in `~/.oko/skills`
+- Clicking and typing in other apps by itself. This is off until you switch it on in Settings
+
+Not yet:
+
+- **Not tried at all:** the first start on another Mac, a free Apple account, macOS 15 and 26, and a Mac without a notch.
+- **A Claude key alone gets stuck at the first start.** Setup asks for ChatGPT, and the field for the key comes later. [A way round](docs/BUILDING.md#only-a-claude-key)
+- Oko speaks English only.
+- If somebody near you talks as loudly as you do, hands-free Oko can take them for you.
+- Screenshots you send from an iPhone cross your own network unencrypted. This is off until you switch it on.
+- The keys ⌘⌥ cannot be changed.
+- There is no download of this version, and it does not update itself. You build it yourself.
+
+## Find your way in the code
+
+The way of one question:
+
+```text
+                                                              ┌─► speech, made on this Mac
+hold ⌘⌥ ─┬─► microphone ─► text, made on this Mac ─┬─► model ─┼─► marks and drawings
+         └─► picture and text of the front window ─┘          └─► actions and tools
+```
+
+The model is ChatGPT or Claude. Oko speaks, draws and acts while the answer is still arriving, and what a tool returns goes back to the model.
+
+[OkoApp.swift](Sources/OkoApp.swift) starts the app. [AppCoordinator.swift](Sources/AppCoordinator.swift) connects all the parts below. It has grown too long, and there is a [plan to split it](docs/APP_COORDINATOR_SPLIT.md).
+
+| Folder | What is in it | Open this first |
+| --- | --- | --- |
+| `Sources/Agent` | The conversation with the model, its tools, chats and memory | [OkoAgentRuntime.swift](Sources/Agent/OkoAgentRuntime.swift), then [prompts.md](Sources/Agent/prompts.md) |
+| `Sources/Voice` | Microphone, speech to text, when a turn ends, speaking | [LiveTurn/LiveTurnDetector.swift](Sources/Voice/LiveTurn/LiveTurnDetector.swift) |
+| `Sources/Stage` | Everything Oko draws, in step with its voice | [StageCoordinator.swift](Sources/Stage/StageCoordinator.swift) |
+| `Sources/OkoActions` | What an answer can do besides text: say, ring, click, write | [OkoActionKind.swift](Sources/OkoActions/OkoActionKind.swift) |
+| `Sources/Context` | What Oko sees when you ask | [InvocationContextLease.swift](Sources/Context/InvocationContextLease.swift) |
+| `Sources/ComputerControl` | Working in other apps by itself | [ComputerUseBridge.swift](Sources/ComputerControl/ComputerUseBridge.swift) |
+| `Sources/Presentation` | First start, Settings, the text field | [NotchOnboarding.swift](Sources/Presentation/NotchOnboarding.swift) |
+| `Sources/Diagnostics` | The log that stays on the Mac | [DiagnosticStore.swift](Sources/Diagnostics/DiagnosticStore.swift) |
+| `Packages/Island` | The notch: its states, eyes and icons | [IslandReducer.swift](Packages/Island/Sources/IslandCore/IslandReducer.swift) |
+| `Workers/Speech` | Two small programs that run the voice models | [ParakeetWorker/main.swift](Workers/Speech/Sources/ParakeetWorker/main.swift) |
+| `ComputerUse` | Builds the driver that clicks and types | [README.md](ComputerUse/README.md) |
+| `Design` | The look, tried out as web pages before it goes into Swift | [README.md](Design/README.md) |
+| `Tests`, `evals` | Tests, and questions whose answers are judged by hand | [README.md](Tests/README.md) |
+| `docs` | A page for each part | [README.md](docs/README.md) |
+
+## Help, and the licence
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): run the tests and propose a change.
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): the work of others that Oko uses.
+- The licence is not chosen yet. Until there is one, the code is here to read, not to reuse. <!-- BEFORE PUBLISHING: add LICENSE and change this line. -->

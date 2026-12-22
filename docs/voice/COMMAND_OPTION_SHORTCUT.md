@@ -14,7 +14,7 @@
 
 Either side of the keyboard works. Recording always starts as soon as Command + Option crosses the 40 ms confirmation threshold (`.down`), so holding to talk incurs no extra startup delay. Starting Command + Option silences local speech immediately while leaving any running agent turn active until release decides whether the gesture was a tap (Stop) or a hold (steer/submit). Stop does not undo completed actions.
 
-Ending a recording with no audio, less audio than the selected provider accepts, or no recognized speech closes voice activity quietly without submitting to the agent. The app checks the retained clip after stopping and draining the microphone; microphone startup and transcription failures still report errors.
+Ending a recording with no audio, less audio than the selected provider accepts, or no recognized speech closes voice activity quietly without submitting to the agent. The app checks the retained clip after stopping and draining the microphone; a microphone that does not start, a model that does not load and a transcription that fails each report their own error. A held recording has no time limit: letting go or Stop ends it. Without the keys, **Start recording** and **Finish recording** in the Oko menu do the same.
 
 ## Gesture recognition and ownership
 

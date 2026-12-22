@@ -29,3 +29,6 @@ Separate task/surface threads with one ambient continuity layer; scene timelines
 
 ## Signal
 A good demo is not product-market fit. Verify daily self-use, then expose a usable demonstration to people outside the project within seven days. Record whether they want to try it, repeat a task or ask for a concrete missing capability.
+
+## Principle
+Own the interaction and context boundaries. Keep the agent engine replaceable until experiments establish evidence. Do not confuse a demo with validated product demand.
