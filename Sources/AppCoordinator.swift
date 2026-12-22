@@ -1383,7 +1383,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     func requestScreenRecording() {
         let granted = CGRequestScreenCaptureAccess()
         sceneContextMessage = granted ? "Screen Recording allowed. Add window context or start a new voice recording."
-            : "Allow \(AppBrand.displayName) in System Settings → Privacy & Security → Screen Recording, then retry."
+            : ["Allow \(AppBrand.displayName) in System Settings → Privacy & Security → Screen Recording.",
+               PrivacySettings.current.missingFromScreenRecording(AppBrand.displayName), "Then retry."].compactMap { $0 }.joined(separator: " ")
     }
     private func copyNotchDraft(messageID: String) -> Bool {
         guard let draft = panelTimeline.items.first(where: { $0.id == messageID })?.draft else { return false }
@@ -2258,7 +2259,9 @@ extension AppCoordinator {
             }
         case .see:
             guard CGPreflightScreenCaptureAccess() else {
-                session.note = "Turn on \(AppBrand.displayName) in Screen Recording, then choose Quit & Reopen. Keep System Settings open until \(AppBrand.displayName) is back, about 3 seconds."
+                session.note = ["Turn on \(AppBrand.displayName) in Screen Recording.",
+                                session.privacy.missingFromScreenRecording(AppBrand.displayName),
+                                "Then choose Quit & Reopen, and keep System Settings open until \(AppBrand.displayName) is back, about 3 seconds."].compactMap { $0 }.joined(separator: " ")
                 sendToSettings("ScreenCapture") { _ = CGRequestScreenCaptureAccess() }
                 return
             }
@@ -2266,7 +2269,7 @@ extension AppCoordinator {
             if session.proof == nil { session.note = "Open a window in any other app, and \(AppBrand.displayName) reads its name." }
         case .touch:
             guard AXIsProcessTrusted() else {
-                session.note = "Turn on \(AppBrand.displayName) in Accessibility. Setup carries on here when the switch is on."
+                session.note = session.privacy.controlSteps(for: AppBrand.displayName) + " Setup carries on here when it is on."
                 // "AXTrustedCheckOptionPrompt" is kAXTrustedCheckOptionPrompt's value; the
                 // imported global is not concurrency-safe to read.
                 sendToSettings("Accessibility") { _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary) }
@@ -2297,10 +2300,11 @@ extension AppCoordinator {
     private func openPrivacyPane(_ pane: String) {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_" + pane) { NSWorkspace.shared.open(url) }
     }
-    /// Asks macOS for a permission, then gets the person to its switch. The request
-    /// lists Oko on the privacy page, switched off. When Oko was not listed, macOS also
+    /// Asks macOS for a permission, then gets the person to its page. Before macOS 27.3
+    /// the request lists Oko there, switched off. When Oko was not listed, macOS also
     /// shows its own alert, whose button opens System Settings; Oko opens the page
-    /// itself only when no alert came, so the person never has both to answer.
+    /// itself only when no alert came, so the person never has both to answer. From 27.3
+    /// on neither can be counted on, and the card says how to add Oko by hand.
     /// The alert appears near the top of the screen, so the card folds the moment it
     /// shows, without waiting for its explanation or for the pointer to leave.
     ///

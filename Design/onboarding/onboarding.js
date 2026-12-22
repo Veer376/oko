@@ -440,6 +440,8 @@ function seeAgain() {
   });
 }
 
+/// Drawn as on macOS 26. Newer versions name this page differently, and from 27.3 on the person
+/// adds Oko to it with + (docs/ui/NOTCH_ONBOARDING.md, “The pages in System Settings”).
 function touchPane() {
   eyes.look(0, 0.9, false);
   say('Turn on Oko in the list.', { sub: 'Oko is watching for the switch.' });

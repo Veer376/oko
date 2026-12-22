@@ -259,7 +259,7 @@ struct SettingsView: View {
             settingsGroup("\(AppBrand.displayName) permissions", symbol: "checkmark.shield") {
                 permissionRow("Microphone", status: permissions.microphone, action: openMicrophoneSettings)
                 permissionRow("Screen Recording", status: permissions.screen, action: coordinator.requestScreenRecording)
-                permissionRow("Accessibility", status: permissions.accessibility, action: coordinator.showComputerUsePermissions)
+                permissionRow(PrivacySettings.current.controlPage, status: permissions.accessibility, action: coordinator.showComputerUsePermissions)
             }
             computerUseSettings
         }

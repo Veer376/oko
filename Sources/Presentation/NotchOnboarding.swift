@@ -110,6 +110,8 @@ final class NotchOnboarding: ObservableObject {
     @Published private(set) var settingsStep: SetupStep?
     private var settingsWatch: Task<Void, Never>?
     private let settingsCheckInterval: Duration
+    /// The names and steps of the macOS the person is on.
+    let privacy: PrivacySettings
     private let readPrerequisites: @MainActor () -> SetupPrerequisites
     private let voiceInstaller: VoiceModelInstaller
     @Published private var voiceJob: Task<Void, Never>?
@@ -140,10 +142,10 @@ final class NotchOnboarding: ObservableObject {
     }
     private var generation = 0
     init(_ defaults: UserDefaults, voicePaths: VoiceModelPaths = .bundled, voiceInstaller: VoiceModelInstaller? = nil,
-         settingsCheckInterval: Duration = .seconds(1),
+         settingsCheckInterval: Duration = .seconds(1), privacy: PrivacySettings = .current,
          readPrerequisites: @escaping @MainActor () -> SetupPrerequisites = { .init() }) {
         self.defaults = defaults; self.readPrerequisites = readPrerequisites
-        self.settingsCheckInterval = settingsCheckInterval
+        self.settingsCheckInterval = settingsCheckInterval; self.privacy = privacy
         self.voicePaths = voicePaths
         self.voiceInstaller = voiceInstaller ?? VoiceModelInstaller(paths: voicePaths)
         voiceIntent = defaults.string(forKey: Self.voiceIntentKey).flatMap(VoiceIntent.init(rawValue:))
@@ -177,7 +179,8 @@ final class NotchOnboarding: ObservableObject {
     ///   speak               while the voice downloads              → the voice, with its line
     ///   think               while the browser sign-in is open      → "Finish signing in"
     ///   hear, see, touch    after Oko opened System Settings for
-    ///                       it, until macOS allows it               → "Turn on …"
+    ///                       it, until macOS allows it               → "Turn on …", or
+    ///                                                                 "Add Oko to …"
     func wait(awaitingLogin: Bool) -> IslandLiveActivity? {
         guard shown else { return nil }
         switch step {
@@ -188,7 +191,8 @@ final class NotchOnboarding: ObservableObject {
             return awaitingLogin ? handOff("Finish signing in") : nil
         case .hear, .see, .touch:
             guard settingsStep == step, !prerequisites.allows(step) else { return nil }
-            let access = step == .hear ? "the microphone" : step == .see ? "Screen Recording" : "Accessibility"
+            if step == .touch, privacy.addsAppsByHand { return handOff("Add \(AppBrand.displayName) to \(privacy.controlPage)") }
+            let access = step == .hear ? "the microphone" : step == .see ? "Screen Recording" : privacy.controlPage
             return handOff("Turn on " + access)
         default:
             return nil
@@ -359,7 +363,7 @@ struct NotchSetupCard: View {
             if setup.prerequisites.voice {
                 let ready = setup.prerequisites
                 if ready.microphone && ready.screen && ready.accessibility {
-                    return "Voice is ready. Microphone, Screen Recording and Accessibility are already allowed. We’ll test them next."
+                    return "Voice is ready. Microphone, Screen Recording, and \(setup.privacy.controlPage) are already allowed. We’ll test them next."
                 }
                 return "Voice is ready. Dictation and speech run on your Mac. We’ll check permissions next."
             }
@@ -375,9 +379,13 @@ struct NotchSetupCard: View {
                 ? "Screen Recording is on. Open a window in any other app, and \(AppBrand.displayName) reads its name."
                 : "When you ask by voice, \(AppBrand.displayName) looks at your whole screen and sends the picture with your question. After you allow it, choose Quit & Reopen and keep System Settings open until \(AppBrand.displayName) is back, about 3 seconds."
         case .touch:
-            return setup.prerequisites.accessibility
-                ? "Accessibility is on. \(AppBrand.displayName) can write where your cursor is and act in apps when you ask."
-                : "\(AppBrand.displayName) writes where your cursor is and acts in apps, only when you ask. Allow Accessibility to let it."
+            let page = setup.privacy.controlPage, byHand = setup.privacy.addsAppsByHand
+            if setup.prerequisites.accessibility {
+                return "\(page) is on. \(AppBrand.displayName) can write where your cursor is and act in \(byHand ? "the apps you allowed" : "apps") when you ask."
+            }
+            return "\(AppBrand.displayName) writes where your cursor is and acts in apps, only when you ask. " + (byHand
+                ? "Add it to \(page) to let it. macOS will warn you that this gives control of your Mac."
+                : "Allow \(page) to let it.")
         case .keys: return "Hold both keys, ask a question, then release. This sends a real request, with a picture of your whole screen."
         case .awake, .complete: return "Click the notch to write, or use your voice shortcut. You can revisit setup from the menu bar."
         }
@@ -480,7 +488,7 @@ struct NotchSetupCard: View {
                 Button("What will it ask for?") { showingRequirements = true }
                     .buttonStyle(.plain).font(.caption).foregroundStyle(.white.opacity(0.56))
                     .popover(isPresented: $showingRequirements) {
-                        Text("A Claude key, your ChatGPT account or an OpenAI key; a one-time \(setup.voiceDownloadSize ?? "voice model") download; and Microphone, Screen Recording and Accessibility access. Setup checks each one before Oko is ready.")
+                        Text("A Claude key, your ChatGPT account or an OpenAI key; a one-time \(setup.voiceDownloadSize ?? "voice model") download; and three permissions: Microphone, Screen Recording, and \(setup.privacy.controlPage). Setup checks each one before Oko is ready.")
                             .font(.system(size: 13)).padding(18).frame(width: 300)
                     }
             }

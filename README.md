@@ -44,7 +44,15 @@ Apple has not checked this app: that takes a paid membership, and this project h
   - a ChatGPT account. Oko answers through your own plan
   - an [OpenAI API key](https://platform.openai.com/api-keys). OpenAI bills you for what you use
 
-**The first start.** Oko asks for one of the three, downloads two voice models (768 MB), and asks macOS for the microphone, Screen Recording and Accessibility.
+**The first start.** Oko asks for one of the three, downloads two voice models (768 MB), and asks macOS for three permissions: the microphone, Screen Recording, and control of other apps. The last one has a different name in each macOS:
+
+| macOS | Page in System Settings → Privacy & Security | What you do there |
+| --- | --- | --- |
+| 15 and 26 | Accessibility | Turn Oko on |
+| 27.0 to 27.2 | Device Control and Data Access | Turn Oko on |
+| 27.3 and newer | System & App Protection Override | Press **+** and choose Oko, then **Override System Protections** for every app, or **Choose Apps** for some |
+
+On macOS 27.3 and newer, Oko may be missing from the Screen Recording list too. Press the top **+** there and choose it. We follow Apple's description and what other apps report for 27.3; we have not run Oko on it yet.
 
 ## Build it
 

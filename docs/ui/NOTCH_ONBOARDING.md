@@ -11,13 +11,29 @@ One required-step cursor is persisted, together with the voice transfer's runnin
 3. Speak verifies or downloads both local model packs, then checks the bundled workers before writing readiness receipts. The straight, 3-point progress line stays flush to the bottom edge in both sizes. It spans the available width, with the shell's corners as its only clipping. The compact shell extends 5 points below the camera band: 3 for the line and 2 for clearance. The fill starts at a visible 10% and pulses until measured progress catches up. One byte total covers both packs (0–90%); worker readiness checks supply the final checkpoints (90%, 95%, ready at 100%). Accessibility reports measured progress. Reduce Motion applies updates directly.
 4. Hear requests microphone access only on the user's explicit action, records a short local test and shows the transcription without submitting an agent turn. Denial stays on this step with System Settings and retry instructions.
 5. See requests Screen Recording. With permission, it reads and briefly outlines the front external window. It does not capture an image for setup.
-6. Touch requests Accessibility. The switch is the whole step: once macOS reports it on, the card says so and offers Continue. It has no test of its own, because reading a selection depends on the app the person happens to be in and could block setup with the permission already on.
-
-macOS lists an app on a privacy page only after the app has asked for that permission, and removing it from the list forgets that. So each permission step makes macOS's formal request before it opens System Settings: the microphone request on Hear, `CGRequestScreenCaptureAccess` on See and `AXIsProcessTrustedWithOptions` with its prompt on Touch. Each adds Oko to the list, switched off. An Oko that was never listed, or was removed, is listed again by the step's button; nobody has to add it with **+**. For Screen Recording and Accessibility, macOS shows its own alert when Oko was not listed, and that alert's button opens System Settings. After the request Oko looks for that alert every 0.1 seconds (`SystemPermissionAlert`). The moment it is on screen the card folds into the notch, without its 2.6-second explanation and even under the pointer, because the alert appears near the top of the screen and must not sit under the card. If no alert has appeared after 0.8 seconds, Oko opens the page itself, so the person never gets the alert and the page together.
-
-Screen Recording applies after macOS reopens Oko. System Settings does the reopening, about 3 seconds after **Quit & Reopen**, and only while it is still open: closing Settings sooner leaves Oko quit (measured on macOS 27.0.1, 11 December 2026). The card says so before the person goes: keep System Settings open until Oko is back. The reopened Oko is the front app and has seen no other app yet, so See reads the topmost window that is not Oko's, and passes without a press. It also checks again whenever another app comes to the front. With the permission on, the card says so; it never keeps asking for what is already allowed.
+6. Touch requests Accessibility, under the name this macOS gives its page. The grant is the whole step: once macOS reports it on, the card says so and offers Continue. It has no test of its own, because reading a selection depends on the app the person happens to be in and could block setup with the permission already on.
 7. Keys uses the production shortcut and agent response path. This sends a real request with a picture of the whole screen, as every voice request does. Its accepted voice invocation identifies which answer can complete the test; unrelated and late callbacks cannot advance setup.
 8. Awake confirms completion and releases the setup surface.
+
+### The pages in System Settings
+
+The access Touch needs is one permission (`AXIsProcessTrusted`), and one link opens its page (`Privacy_Accessibility`). Its name, and the way Oko gets onto a list, depend on macOS. `PrivacySettings` owns both; every text that names the page asks it.
+
+| macOS | Name of the page | How Oko gets onto a list |
+| --- | --- | --- |
+| up to 26 | Accessibility | the request lists it, switched off |
+| 27.0 to 27.2 | Device Control and Data Access | the request lists it, switched off |
+| 27.3 on | System & App Protection Override | the person adds it with **+** |
+
+From 27.3 on, macOS asks after the **+** how far the access goes. **Override System Protections** is every app; **Choose Apps** is only the apps picked. `AXIsProcessTrusted` is true for both, so setup accepts both; with Choose Apps, Oko can read and act only in those apps. The page called Accessibility in 27.3 is for assistive apps with Apple's entitlement, and cannot list Oko. The Screen Recording page keeps its name, but may not list Oko after the request either, so the card also says how to add it there. The 27.3 rows come from [Apple's article](https://support.apple.com/en-us/149699) and from reports by other apps; Oko itself has not been run on 27.3.
+
+### Asking, then opening the page
+
+Before macOS 27.3, macOS lists an app on a privacy page only after the app has asked for that permission, and removing it from the list forgets that. So each permission step makes macOS's formal request before it opens System Settings: the microphone request on Hear, `CGRequestScreenCaptureAccess` on See and `AXIsProcessTrustedWithOptions` with its prompt on Touch. Each adds Oko to the list, switched off. An Oko that was never listed, or was removed, is listed again by the step's button; nobody has to add it with **+**. For Screen Recording and Accessibility, macOS shows its own alert when Oko was not listed, and that alert's button opens System Settings. After the request Oko looks for that alert every 0.1 seconds (`SystemPermissionAlert`). The moment it is on screen the card folds into the notch, without its 2.6-second explanation and even under the pointer, because the alert appears near the top of the screen and must not sit under the card. If no alert has appeared after 0.8 seconds, Oko opens the page itself, so the person never gets the alert and the page together. From 27.3 on no alert is expected, and this is the way to the page.
+
+Screen Recording applies after macOS reopens Oko. System Settings does the reopening, about 3 seconds after **Quit & Reopen**, and only while it is still open: closing Settings sooner leaves Oko quit (measured on macOS 27.0.1, 11 December 2026). The card says so before the person goes: keep System Settings open until Oko is back. The reopened Oko is the front app and has seen no other app yet, so See reads the topmost window that is not Oko's, and passes without a press. It also checks again whenever another app comes to the front. With the permission on, the card says so; it never keeps asking for what is already allowed.
+
+### The card
 
 The cross sits in the open shell's top-right corner. Its 28-point button starts 6 points from the top and 16 points in from the straight right edge, clear of the camera. Its tooltip and accessibility label read “Finish setup later”. It folds the card into the notch; it does not quit the app or bypass setup. The card's words keep a 48-point area and grow only when they need more: up to 88 points (five lines), or 54 (three) on Wake and while Keys shows its key caps. Longer text, such as the answer on Keys, scrolls under a bottom fade, so it never stops on a cut line. Download size is available from “What will it ask for?” on Wake. Speak uses calm duration guidance rather than per-file sizes.
 
@@ -31,7 +47,7 @@ Setup asks in its card, and the card stays open while it needs an answer there. 
 | --- | --- | --- |
 | Speak | the voice downloads | the eyes and the speech icon, with the progress line |
 | Think | the browser sign-in is open | amber eyes and the pointer icon (“Finish signing in”) |
-| Hear, See, Touch | Oko opened System Settings for that access and macOS does not allow it yet | amber eyes and the pointer icon (“Turn on …”) |
+| Hear, See, Touch | Oko opened System Settings for that access and macOS does not allow it yet | amber eyes and the pointer icon (“Turn on …”, or “Add Oko to …”) |
 
 Every wait follows one rule. The card explains itself for 2.6 seconds, then folds into the notch, unless the pointer is on it; then it folds 220 ms after the pointer leaves. Leaving early does not cut the explanation short. Click or hover to see the card again; the existing 150 ms entry dwell and 220 ms exit grace apply. Progress reports and a change of what setup waits for do not reset these timers. When the wait ends, the card opens with its next question. Requests and finished work never open it in normal use; only setup does.
 

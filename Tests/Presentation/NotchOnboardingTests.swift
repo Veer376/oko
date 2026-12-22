@@ -99,11 +99,15 @@ final class NotchOnboardingTests: XCTestCase {
         XCTAssertNil(setup.settingsStep, "Only permission steps send the person to System Settings")
         setup.hide()
 
-        for (step, title) in [(SetupStep.hear, "Turn on the microphone"), (.see, "Turn on Screen Recording"), (.touch, "Turn on Accessibility")] {
+        for (step, privacy, title) in [
+            (SetupStep.hear, PrivacySettings.macOS(26, 5), "Turn on the microphone"), (.see, .macOS(26, 5), "Turn on Screen Recording"),
+            (.touch, .macOS(26, 5), "Turn on Accessibility"), (.touch, .macOS(27, 0), "Turn on Device Control and Data Access"),
+            (.touch, .macOS(27, 3), "Add Oko to System & App Protection Override")
+        ] {
             defaults.set(try JSONEncoder().encode(SetupCheckpoint(step: step)), forKey: NotchOnboarding.key)
             var current = SetupPrerequisites.readyFixture
             current.microphone = step != .hear; current.screen = step != .see; current.accessibility = step != .touch
-            let permission = NotchOnboarding(defaults, readPrerequisites: { current })
+            let permission = NotchOnboarding(defaults, privacy: privacy, readPrerequisites: { current })
             permission.show()
             XCTAssertEqual(permission.step, step)
             XCTAssertNil(permission.wait(awaitingLogin: true), "Sign-in is not this step's wait")
@@ -157,6 +161,28 @@ final class NotchOnboardingTests: XCTestCase {
             XCTAssertEqual(size.width, IslandLayout.width)
             XCTAssertEqual(size.height, 280)
 
+        }
+    }
+
+    /// The page's name and its steps differ per macOS; the card keeps its size with all of them,
+    /// before, while and after the person is in System Settings.
+    func testPermissionCardsFitWithTheWordsOfEveryMacOS() throws {
+        let account = AccountStore(read: { throw CancellationError() }, login: { throw CancellationError() }, logout: {})
+        for privacy in [PrivacySettings.macOS(26, 5), .macOS(27, 2), .macOS(27, 3)] {
+            for step in [SetupStep.speak, .see, .touch] {
+                for allowed in [false, true] {
+                    let defaults = UserDefaults(suiteName: "SetupWords." + UUID().uuidString)!
+                    defaults.set(try JSONEncoder().encode(SetupCheckpoint(step: step)), forKey: NotchOnboarding.key)
+                    var current = SetupPrerequisites.readyFixture
+                    if step == .see { current.screen = allowed }
+                    if step == .touch { current.accessibility = allowed }
+                    let setup = NotchOnboarding(defaults, privacy: privacy, readPrerequisites: { current })
+                    let card = NotchSetupCard(setup: setup, account: account, primary: {}, observe: {}, switchAccount: {})
+                    XCTAssertEqual(NSHostingView(rootView: card).fittingSize.height, 280)
+                    setup.note = privacy.controlSteps(for: "Oko") + " Setup carries on here when it is on."
+                    XCTAssertEqual(NSHostingView(rootView: card).fittingSize.height, 280)
+                }
+            }
         }
     }
 

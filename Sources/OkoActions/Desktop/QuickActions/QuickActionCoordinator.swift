@@ -143,7 +143,7 @@ final class QuickActionCoordinator {
             guard injector.isAccessibilityTrusted() else {
                 presenter.show(point: mapped, label: cleanLabel ?? "Click here", signature: signature)
                 record(.unconfirmed, kind: .click,
-                       message: "Allow Accessibility to click automatically — pointed instead.",
+                       message: "Allow \(PrivacySettings.current.controlPage) to click automatically — pointed instead.",
                        event: "quickActionAccessibilityFallback", context: context)
                 return
             }
@@ -213,7 +213,7 @@ final class QuickActionCoordinator {
                 guard injector.isAccessibilityTrusted() else {
                     presenter.show(point: mapped, label: cleanLabel ?? "Type here", signature: signature)
                     record(.unconfirmed, kind: .typeText,
-                           message: "Allow Accessibility to type automatically — pointed instead.",
+                           message: "Allow \(PrivacySettings.current.controlPage) to type automatically — pointed instead.",
                            event: "quickActionAccessibilityFallback", context: context)
                     return
                 }
@@ -272,7 +272,7 @@ final class QuickActionCoordinator {
         // Bare focus-only typing path (no coordinates).
         guard injector.isAccessibilityTrusted() else {
             record(.failed, kind: .typeText,
-                   message: "Allow Accessibility in System Settings to type automatically.",
+                   message: "Allow \(PrivacySettings.current.controlPage) in System Settings to type automatically.",
                    event: "quickActionAccessibilityFallback", context: context)
             return
         }
@@ -368,7 +368,7 @@ final class QuickActionCoordinator {
         }
         guard injector.isAccessibilityTrusted() else {
             record(.failed, kind: .pressKey,
-                   message: "Allow Accessibility in System Settings to press keys.",
+                   message: "Allow \(PrivacySettings.current.controlPage) in System Settings to press keys.",
                    event: "quickActionAccessibilityFallback", context: context)
             return
         }

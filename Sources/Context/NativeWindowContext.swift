@@ -133,7 +133,7 @@ struct ContextAXCaptureReader {
         guard access.processMatches(source) else { packet.axStatus = "sourceChanged"; return finish() }
         guard access.isTrusted else {
             packet.axStatus = "permissionDenied"; packet.focusQueryStatus = "permissionDenied"
-            packet.warnings.append("\(AppBrand.displayName) needs Accessibility access to read focused-field context. Open Accessibility settings explicitly.")
+            packet.warnings.append("\(AppBrand.displayName) needs \(PrivacySettings.current.controlPage) in System Settings to read focused-field context. Open that page explicitly.")
             return finish()
         }
         let deadline = access.uptime + 2

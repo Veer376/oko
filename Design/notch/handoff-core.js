@@ -48,6 +48,8 @@ const handOff = (step, title) => activity(`setup:${step}`, title, 'wait.cursor',
 export const SIGN_IN = handOff('think', 'Finish signing in');
 /// A question the person put away: Oko waits for them to come back to it.
 export const PUT_AWAY = activity('setup:later', 'Finish setup', 'wait.cursor', 'waitingForUser');
+/// The Touch page is named as on macOS 26. The app names it after the macOS it runs on, and from
+/// 27.3 on says “Add Oko to …”, because its request no longer lists it (PrivacySettings.swift).
 export const PERMISSIONS = Object.freeze({
   hear: handOff('hear', 'Turn on the microphone'),
   see: handOff('see', 'Turn on Screen Recording'),
