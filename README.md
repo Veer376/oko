@@ -4,7 +4,7 @@ Oko is a voice assistant that lives in your Mac's notch: hold two keys and talk,
 
 ![Oko draws how a rocket reaches orbit: the rocket lifts off, turns, and circles the Earth](docs/media/oko-draws.gif)
 
-*"Show me how a rocket reaches orbit." This is Oko's own drawing. In the app it speaks while it draws.*
+*"Show me how a rocket reaches orbit." This is Oko's own drawing, shortened. In the app it speaks while it draws.*
 
 Three things to ask it:
 
@@ -29,6 +29,8 @@ Paste this into Terminal:
 ```sh
 curl -fsSL https://withoko.com/install.sh | bash
 ```
+
+**Oko can run commands on your Mac without asking first.** [What that means](#what-leaves-your-mac-and-what-stays)
 
 It downloads the newest release, checks it, puts it into Applications and opens it, without a password. Run the same line again to update: your chats, sign-in and permissions stay. [The script](scripts/install.sh) · [What it does with an Oko you already have](https://withoko.com/download/) · [Releases](https://github.com/Veer376/oko/releases)
 
@@ -81,7 +83,7 @@ The first build takes about 5 more minutes.
 
 - Your voice. One model on the Mac turns it into text, and another one speaks the answer.
 - Your chats with the pictures sent in them, what Oko remembers, your sign-in and keys, and the voice models. All of it is in `~/.oko`. A chat stays there until you delete the folder `~/.oko/History`, because there is no button for it yet.
-- A log for finding bugs, also in `~/.oko`. It keeps the text of requests and answers for up to 24 hours. Settings has a button to delete it.
+- A log for finding bugs, also in `~/.oko`. It keeps the text of requests, answers and tool results for up to 24 hours, and times, models and outcomes, without that text, for up to 90 days. Settings has a button that deletes the text.
 
 Oko collects no usage statistics. It gets the voice models from huggingface.co, and its drawings can load pictures from other websites. [The details](docs/product/PRIVACY.md)
 

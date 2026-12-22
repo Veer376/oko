@@ -22,6 +22,9 @@ To run one group, name it. The first word is that home folder, so keep it:
 TEST_RUNNER_CFFIXED_USER_HOME="$PWD/build/test-home" xcodebuild test -project Oko.xcodeproj -scheme Oko -destination 'platform=macOS' -derivedDataPath build/tests CODE_SIGNING_ALLOWED=NO -only-testing:OkoTests/LiveTurnTests
 ```
 
+> [!WARNING]
+> **Do you use Oko on this Mac? Then don't run its tests with ⌘U in Xcode**, or with `xcodebuild` without that first word. They would run in your real home folder and can write an old copy of your chat list over the current one. A chat you just started can then vanish from the list, although its file stays in `~/.oko/History`.
+
 The packages `Island`, `DynamicNotchKit` and `AudioDucking` have tests of their own, and all of them pass:
 
 ```sh
