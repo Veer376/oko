@@ -1,6 +1,6 @@
 # Live mode: a hands-free conversation
 
-**Double-tap ⌘⌥** and talk. Oko sends when you have finished, answers, and listens again, so the conversation goes on without the keys. The microphone stays on while Oko answers: say something and Oko goes quiet at once; if you said words, it listens to them, and if it was only a noise, it goes on from the same word.
+**Double-tap ⌘⌥** and talk. Oko sends when you have finished, answers, and listens again, so the conversation goes on without the keys. The microphone stays on while Oko answers: say something and its voice begins to fade at once; if you said words, it stops and listens to them, and if it was only a noise, its voice comes back and goes on.
 
 | To | Do |
 | --- | --- |
@@ -14,7 +14,7 @@ Hands-free turns send no screenshot: its upload was the largest wait before the 
 
 ```text
 double tap ─► listening ─► the turn ends ─► answering ─► the answer and its speech finish ─► listening again
-                  ▲                             │ a voice ─► Oko pauses ─► the words
+                  ▲                             │ a voice ─► Oko fades ─► the words
                   └──────── a person's ◄────────┴── nobody's ─► Oko goes on
 ```
 
@@ -45,18 +45,23 @@ Rules that are easy to break, all measured on 21 December ([NativeConversationAu
 [TalkOverDetector](../../Sources/Voice/LiveTurn/TalkOverDetector.swift) hears every chunk while Oko answers.
 
 ```text
-0.12 s of voice within 0.2 s, about as loud as the person was ─► Oko pauses
-   0.3 s of quiet ─► Parakeet reads all of it ─┬─ no words, or only Oko's own ─► Oko goes on from the same word
+0.12 s of voice within 0.2 s, about as loud as the person was ─► Oko's voice begins to fade
+   0.3 s of quiet ─► Parakeet reads all of it ─┬─ no words, or only Oko's own ─► its voice comes back
                                                └─ any others ──────────────────► Oko stops and listens
-   still talking ─► read again every 0.4 s; any word from after the pause is a person's
+   still talking ─► read again every 0.4 s; any word from after the fade is a person's
+
+Oko's voice   full ─ 0.1 s ─► -8 dB ─ 0.5 s ─► silent, and waits there
+                                   nobody ─► full again within 0.15 s, from where it is
 ```
 
+- **The fade.** Oko speaks on while its voice falls evenly in decibels, and is silent about when the words have been read. If they are not, it keeps its place in silence. What it said softly is not repeated. An answer that has not begun to speak waits instead. [SpeechFade](../../Sources/Voice/Speech/SpeechFade.swift) works on the audio itself, so a busy app cannot make the level jump or lose a word.
+
 - **How loud.** At most 8 dB softer than the person's last turn, and never more than -34 dBFS; -40 dBFS while they have not been heard. So someone 12 dB quieter, across the room, does not count.
-- **Whose words.** What is left of Oko's voice can still be read as words. [OwnVoice](../../Sources/Voice/LiveTurn/OwnVoice.swift) compares them with what Oko has been given to say: when every neighbouring pair is found there, with about a third of the letters different at most, they are Oko's. One word alone must be one of Oko's exactly, and not loud, so "stop" is a person.
-- **False alarms get rarer.** A noise that paused Oko has to be louder to do so again in that answer; Oko's own voice, for the rest of the conversation. Its first 1.5 s of speaking ask for -30 dBFS, because echo cancellation is still finding its place. None of this ever asks for more than the person's own loudness. Once it has read its own words three times, it stops pausing first and speaks on until it has read someone else's.
+- **Whose words.** What is left of Oko's voice can still be read as words. [OwnVoice](../../Sources/Voice/LiveTurn/OwnVoice.swift) compares them with what Oko has been given to say: when every neighbouring pair is found there, with about a third of the letters different at most, they are Oko's. One word alone must be one of Oko's exactly, and not loud, so "stop" is a person. Oko can be heard for 0.75 s after it noticed the voice: the fade, and 0.25 s until the room is still. From then on any word is a person's, whatever it says.
+- **False alarms get rarer.** A noise that made Oko fade has to be louder to do so again in that answer; Oko's own voice, for the rest of the conversation. Its first 1.5 s of speaking ask for -30 dBFS, because echo cancellation is still finding its place. None of this ever asks for more than the person's own loudness. Once it has read its own words three times, it no longer fades first and speaks on until it has read someone else's.
 - **On headphones** nothing removes typing, so Oko always reads the words first and speaks on through noises.
 - **Nothing is lost.** The next recording begins 0.15 s before the first loud sound.
-- A pause nobody ends ends by itself after 4 s.
+- Not decided after 4 s, its voice comes back by itself.
 
 Cutting in stops the speech, not the answer: the new words reach the turn in progress, as when ⌘⌥ is held during an answer. Words spoken while the last turn is still being sent wait for it.
 
@@ -106,7 +111,7 @@ The trace records `liveListeningStarted`, `liveTurnEnded` (its frame count is th
 
 21 December, MacBook speakers and microphone at 25–75% volume, as the level six of ten 20 ms windows hold:
 
-- A person talking over Oko: -22 dBFS (one real sentence). Oko would have paused 0.12 s after its first loud sound and read it correctly 0.67 s in.
+- A person talking over Oko: -22 dBFS (one real sentence). Oko would have noticed it 0.12 s after its first loud sound and read it correctly 0.67 s in.
 - What is left of Oko's voice: at most -47 dBFS in 28 of 29 takes, -42 in the other. After someone else had talked in the room, its next sentence came back at -31 dBFS.
 - Parakeet reads a sentence in about 80 ms, and in about 280 ms after a minute of quiet before it. Its process stops 30 s after its last reading; starting it again adds about 0.4 s.
 
@@ -138,11 +143,13 @@ With Bluetooth headphones, the plain microphone opened in 70 ms, none of Oko's v
 **With a real person at the Mac.** The founder's test on the evening of 21 December, 18 turns:
 
 - Sent 0.60–1.24 s after the last word. The answer was heard 4.5 s after it on average, 3.2 s of that the model (13 spoken answers).
-- All 8 interruptions were given way to, about 0.6 s after they began: 3 while Oko spoke, 5 before it had said a word. In its 13 spoken answers Oko never stopped for itself.
+- All 8 interruptions were given way to, about 0.6 s after they began: 3 while Oko spoke, 5 before it had said a word. Oko still paused at once then, without a fade. In its 13 spoken answers Oko never stopped for itself.
 - The first question measured -45 dBFS, exactly the lower limit, on the plain microphone. The later ones had a median of -33.
 
 **With music.** A song from the Mac's own speakers came back at -68 dBFS at most (volume 19%), so Oko does not hear it. From another device it counts as any other voice. In a simulated room a song 12 dB quieter than the person changed nothing; one as loud as them cut answers and was sent as a request.
 
-Not measured: other Macs.
+**The fade**, rendered without a sound: -8 dB after 0.1 s, silent after 0.5 s, no 10 ms that take away more than a tenth of the voice, and afterwards the next sample at the old level. On the MacBook's own output, at volume 0, the same.
+
+Not measured: other Macs, and how well a person's words are read while Oko is still fading under them.
 
 Not built: a short spoken acknowledgement at the send, the "Hey Oko" wake word, and sending at the pause before the turn has ended.
