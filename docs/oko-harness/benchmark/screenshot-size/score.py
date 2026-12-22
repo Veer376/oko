@@ -24,8 +24,10 @@ TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
 
 
 def plain(text):
-    """Lower case, one kind of quote and dash, no spaces, commas or marks, so "€ 1,240.50" is "€1240.50"."""
+    """Lower case, one kind of quote and dash, no spaces, commas or marks, so "€ 1,240.50" is "€1240.50".
+    A comma with a space between two numbers keeps them apart: "December 18, 2026" is not 182026."""
     text = text.lower().translate(str.maketrans("“”‘’–—−", "\"\"''---"))
+    text = re.sub(r"(?<=\d), +(?=\d)", "|", re.sub(r"(?<=\d) ?per ?cent\b", "%", text))
     return re.sub(r"[\s,`*_\"\\]", "", text)
 
 

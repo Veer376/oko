@@ -1,9 +1,19 @@
 # Screenshot size
 
-**Send this:** not measured yet. Until then today's 1280 px, JPEG, quality 80.
+**Send this:** not settled. Keep today's 1280 px, JPEG, quality 80 until the kept-back questions are asked. Early sign: 896 px.
 **Drop old pictures after turn:** 1, as today. This comes from the sums and from token counts Oko had recorded; the check with real 20-turn chats is still open.
 
-**Status, 22 December 2026:** stopped by ChatGPT's usage limit after 17 requests (10 try-out answers, 7 refused). Nothing can be said about sizes yet. The questions, the runner and the scoring are ready.
+**Status, 22 December 2026:** two ChatGPT accounts reached their usage limit, the second after 263 requests. 49 of the 120 choosing questions were answered at all five sizes, 245 answers. The 144 kept-back questions have not been asked.
+
+| Picture | Reading | Pointing |
+|---|---|---|
+| 1280 px | 24 of 25 | 24 of 24 |
+| 1024 px | 24 of 25 | 24 of 24 |
+| 896 px | 24 of 25 | 24 of 24 |
+| 768 px | 21 of 25 | 24 of 24 |
+| 640 px | 21 of 25 | 24 of 24 |
+
+At 768 and 640 px it misread small print: a contract number, a version number and a small board number. 25 reading questions are too few to say 896 is as good: a size that fails 1 question in 10 would still get through all of them about 7 times in 100. All answers were read by hand; the [sheet](results/2026-12-22-gpt-6.3-astra-high/sheet.html) shows those on the created screens, the [tables](results/2026-12-22-gpt-6.3-astra-high/tables.md) all counts.
 
 Oko sends a picture of the screen with every request: a JPEG, 1280 pixels on its long side, quality 80. A smaller one costs fewer tokens and uploads faster. This benchmark finds the smallest picture the model still reads and points on as well as today's, and the turn after which an old picture should leave the chat. It is meant to be run again for every new model.
 
@@ -30,7 +40,15 @@ A size that fails is out, and the next bigger one is confirmed the same way. The
 
 **The 60 hardest** choosing questions are those with the most wrong answers over the five sizes; between equals, the smallest target.
 
-**Changed after the 10 try-out questions, before any that count:** every question now follows a fixed "Hi." and "Hello!". The cache holds whole requests only, so without that greeting Oko's rules, about 9,000 tokens, were paid for again with each question. It is the same for every size. The try-out answers are not counted; the questions are asked again.
+**Changed after the 10 try-out questions, before any that count:** every question now follows a fixed "Hi." and "Hello!", the same for every size. It was meant to keep Oko's rules, about 9,000 tokens, in the cache. It hardly did: 75 of the first 261 requests found them there. The greeting stays, so that all questions are asked the same way. The try-out answers are not counted; the questions are asked again.
+
+**Changed before the chat step:** the 20-turn chats run on one open connection, as in the app, instead of a new one per request.
+
+**Changed after the first 249 answers:**
+
+- The scorer took "December 18, 2026" for one number and did not know "percent" for "%". Two questions were marked wrong although the answers were right. The fix is the same for every size.
+- Questions are asked one by one on one open connection, no longer four at once. Of the first 261 requests only 75 found Oko's rules in the cache, and a request cost about 1.7 credits by the price list. How much the open connection saves is not measured yet.
+- The choosing part ends at 49 questions, which came in a shuffled order. By the rule above they name 896 px as the candidate. The kept-back questions and the pass mark stay as they were.
 
 ### Predictions
 

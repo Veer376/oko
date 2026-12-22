@@ -136,7 +136,7 @@ def is_mine(pid):
 def ask(step, jobs, results, options):
     answers = results / "raw/answers.jsonl"
     here = questions.screens()
-    timed = jobs[0]["lane"] == "socket"
+    timed, single = step in ("time", "wait"), jobs[0]["thread"] == "picture-size"
     # A job that has begun is finished. One question takes seconds, a chat of 20 turns some minutes.
     spare = 40 if step != "chats" else 260
     while waiting := left(jobs, answers):
@@ -159,7 +159,7 @@ def ask(step, jobs, results, options):
                     "parallel": options.parallel, "stopAtPlanPercent": options.plan_percent,
                     "screens": {n: {"png": here[n]["png"], "app": here[n]["app"], "title": here[n]["title"],
                                     "pixels": [p * here[n]["scale"] for p in here[n]["points"]]} for n in used},
-                    "jobs": (plan.warm_up(jobs[0]["effort"], run.name) if jobs[0]["thread"].startswith("picture-size") else []) + waiting}))
+                    "jobs": plan.spread(waiting, options.parallel, run.name) if single else waiting}))
                 process = subprocess.Popen([sys.executable, str(ROOT / "scripts/test-harness-commands.py"), "--live", "--suite", "screenshot-size",
                                             "--reuse-build", "--derived-data", options.derived_data, "--jobs", str(file), "--output", str(run)],
                                            stdout=subprocess.DEVNULL)
@@ -245,7 +245,7 @@ def main():
     parser.add_argument("--winner", type=int)
     parser.add_argument("--most", type=int, default=2800, help="Requests over all steps of these results.")
     parser.add_argument("--first", type=int, help="Only the first N jobs: a small try before the whole step.")
-    parser.add_argument("--parallel", type=int, default=4)
+    parser.add_argument("--parallel", type=int, default=1, help="Questions at once. 1 uses one open connection, as the app; more is faster and costs more of the plan.")
     parser.add_argument("--plan-percent", type=float, default=90, help="Stop when this much of the 5-hour window is used.")
     parser.add_argument("--derived-data", default=os.environ.get("COMPANION_TEST_DERIVED_DATA", "/private/tmp/oko-screenshot-size"))
     parser.add_argument("--name", default="oko-picture-test", help="What the other sessions read while this one has the turn.")

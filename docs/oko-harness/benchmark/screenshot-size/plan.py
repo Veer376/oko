@@ -23,7 +23,6 @@ SIZES = [1280, 1024, 896, 768, 640]
 CWEBP = "/opt/homebrew/bin/cwebp"
 READY = "Reply with one word: ready."
 HELLO = {"ask": "Hi.", "say": "Hello!"}
-THREADS = 4
 
 
 def arm(size, kind="jpeg", quality=80):
@@ -84,19 +83,26 @@ def single(step, asked, arms, rounds, effort, webp=None):
             for picture in mine:
                 jobs.append(job(f"{step}/{screen['name']}/{question['id']}/{picture}/{number}",
                                 [HELLO, turn(question["ask"], screen, picture, webp)], effort))
-    for index, made in enumerate(jobs):
-        made["thread"] = f"picture-size-{index % THREADS}"
     return jobs
 
 
-def warm_up(effort, run):
-    """The cache holds whole requests only. So each run first sends the greeting that every question begins with:
+def spread(jobs, at_once, run):
+    """Sets how single questions travel, and puts a greeting for the cache in front.
+
+        at_once 1    one after the other on one open connection, as the app asks     slower, meant to be light on the plan
+        at_once 4    four separate connections, each with its own cache key          about 36 a minute, most miss the cache
+
+    The cache holds whole requests only, so each run first sends the greeting that every question begins with:
 
         greeting    [Oko's rules | "Hi."]
         question    [Oko's rules | "Hi." | "Hello!" | question, picture]      the part in front is read from the cache
 
-    Without it all of Oko's rules were new again for every question, about 9,000 tokens each time."""
-    return [job(f"warm/-/-/{index}/{run}", [{"ask": HELLO["ask"]}], effort, thread=f"picture-size-{index}", requests=1) for index in range(THREADS)]
+    With four at once 75 of the first 261 requests found it there, few at the start and over half at the end."""
+    lane = "socket" if at_once == 1 else "http"
+    for index, made in enumerate(jobs):
+        made["thread"], made["lane"] = f"picture-size-{index % at_once}", lane
+    return [job(f"warm/-/-/{index}/{run}", [{"ask": HELLO["ask"]}], jobs[0]["effort"], lane, f"picture-size-{index}", requests=1)
+            for index in range(at_once)] + jobs
 
 
 def every(part):
@@ -125,7 +131,8 @@ def reading(screen):
 
 
 def chats(sizes):
-    """Two chats of 20 turns over created screens, every turn a real request. One size each."""
+    """Two chats of 20 turns over created screens, every turn a real request. One size each.
+    On one open connection, as in the app: separate connections often miss the cache."""
     dice, jobs = random.Random(f"{questions.SEED}/chats"), []
     here = [s for s in questions.screens().values() if s["kind"] == "made"]
     for index, size in enumerate(sizes):
@@ -134,7 +141,7 @@ def chats(sizes):
             for rule in ("keep", "swap"):
                 name = f"chats/chat-{index + 1}/all/{arm(size)}-{rule}/{number}"
                 jobs.append(job(name, [turn(reading(s)[index]["ask"], s, arm(size)) for s in order], "low",
-                                thread=name, keeps=rule == "keep", requests=1))
+                                lane="socket", thread=name, keeps=rule == "keep", requests=1))
     return jobs
 
 
