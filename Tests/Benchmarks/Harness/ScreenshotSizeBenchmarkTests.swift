@@ -214,7 +214,7 @@ final class ScreenshotSizeBenchmarkTests: XCTestCase {
         } catch {
             record.error = String(describing: error)
             progress.failuresInARow += 1
-            if case ModelError.rateLimited = error { progress.stop = "usage-limit" }
+            if isUsageLimit(error) { progress.stop = "usage-limit" }
             if case ModelError.signInExpired = error { progress.stop = "sign-in" }
             if progress.failuresInARow >= 4 { progress.stop = progress.stop ?? "failures" }
         }
@@ -329,6 +329,15 @@ final class ScreenshotSizeBenchmarkTests: XCTestCase {
 
     // MARK: Pieces
 
+    /// ChatGPT answers 429, or accepts the request and then ends it with a code that names the limit.
+    static func isUsageLimit(_ error: Error) -> Bool {
+        switch error as? ModelError {
+        case .rateLimited: true
+        case .failed(let code, _): code?.contains("usage_limit") == true
+        default: false
+        }
+    }
+
     private nonisolated static func milliseconds(since start: ContinuousClock.Instant) -> Int {
         let parts = start.duration(to: .now).components
         return Int(parts.seconds) * 1_000 + Int(parts.attoseconds / 1_000_000_000_000_000)
@@ -395,5 +404,9 @@ final class ScreenshotSizeBenchmarkTests: XCTestCase {
         var failed = Record(id: "b", model: "m", effort: "low", at: ""); failed.error = "streamEndedEarly"
         try Self.append(failed, to: answers)
         XCTAssertEqual(try Self.finished(in: answers), ["a"])
+
+        XCTAssertTrue(Self.isUsageLimit(ModelError.failed(code: "subscription_sharing_usage_limit_exceeded", message: nil)))
+        XCTAssertTrue(Self.isUsageLimit(ModelError.rateLimited(retryAt: nil)))
+        XCTAssertFalse(Self.isUsageLimit(ModelError.failed(code: "server_error", message: nil)))
     }
 }

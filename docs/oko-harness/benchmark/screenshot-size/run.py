@@ -159,14 +159,14 @@ def ask(step, jobs, results, options):
                     "parallel": options.parallel, "stopAtPlanPercent": options.plan_percent,
                     "screens": {n: {"png": here[n]["png"], "app": here[n]["app"], "title": here[n]["title"],
                                     "pixels": [p * here[n]["scale"] for p in here[n]["points"]]} for n in used},
-                    "jobs": waiting}))
+                    "jobs": (plan.warm_up(jobs[0]["effort"], run.name) if jobs[0]["thread"].startswith("picture-size") else []) + waiting}))
                 process = subprocess.Popen([sys.executable, str(ROOT / "scripts/test-harness-commands.py"), "--live", "--suite", "screenshot-size",
                                             "--reuse-build", "--derived-data", options.derived_data, "--jobs", str(file), "--output", str(run)],
                                            stdout=subprocess.DEVNULL)
                 watch_builds(process, results / "raw/builds.log")
                 told = json.loads((run / "results.json").read_text())
                 reason = told.get("stopped") or (None if told["status"].startswith("recorded") else told.get("message", told["status"]))
-                say(f"{step}: {told.get('finished', 0)} answered, {told.get('left', '?')} left, {spent(results)} requests so far, "
+                say(f"{step}: {told.get('finished', 0)} answered, {len(left(jobs, answers))} left, {spent(results)} requests so far, "
                     f"plan {told.get('planPercent')}% of 5 h, {told.get('planWeekPercent')}% of the week, stopped: {reason}")
                 if reason not in (None, "time"):
                     break

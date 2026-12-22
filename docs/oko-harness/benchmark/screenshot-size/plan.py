@@ -22,6 +22,8 @@ import questions
 SIZES = [1280, 1024, 896, 768, 640]
 CWEBP = "/opt/homebrew/bin/cwebp"
 READY = "Reply with one word: ready."
+HELLO = {"ask": "Hi.", "say": "Hello!"}
+THREADS = 4
 
 
 def arm(size, kind="jpeg", quality=80):
@@ -81,11 +83,20 @@ def single(step, asked, arms, rounds, effort, webp=None):
             dice.shuffle(mine)
             for picture in mine:
                 jobs.append(job(f"{step}/{screen['name']}/{question['id']}/{picture}/{number}",
-                                [turn(question["ask"], screen, picture, webp)], effort))
-    # Fixed keys, one per request in flight, so the 16,000 tokens in front of every question are read from the cache.
+                                [HELLO, turn(question["ask"], screen, picture, webp)], effort))
     for index, made in enumerate(jobs):
-        made["thread"] = f"picture-size-{index % 4}"
+        made["thread"] = f"picture-size-{index % THREADS}"
     return jobs
+
+
+def warm_up(effort, run):
+    """The cache holds whole requests only. So each run first sends the greeting that every question begins with:
+
+        greeting    [Oko's rules | "Hi."]
+        question    [Oko's rules | "Hi." | "Hello!" | question, picture]      the part in front is read from the cache
+
+    Without it all of Oko's rules were new again for every question, about 9,000 tokens each time."""
+    return [job(f"warm/-/-/{index}/{run}", [{"ask": HELLO["ask"]}], effort, thread=f"picture-size-{index}", requests=1) for index in range(THREADS)]
 
 
 def every(part):

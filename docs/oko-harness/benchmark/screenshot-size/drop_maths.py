@@ -4,6 +4,9 @@
     request n     [ prefix | turn 1: words, picture, answer | turn 2 … | turn n: words, picture ]
                     └────── same as the last request: read from the cache ──────┘ └─ new: written ─┘
 
+    The last answer is always new: the cache holds what was sent, not what came back. In Oko's own records of
+    18 to 22 December the cached part was the request before, less the 135 tokens of runtime facts at its end.
+
     keep          every old picture is read again on every call             cheap per call, never ends
     swap          a note takes its place, so the text after it is new again   paid once per picture
 

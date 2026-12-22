@@ -94,7 +94,7 @@ def load(folder, step=None):
     for line in (folder / "raw" / "answers.jsonl").read_text().splitlines():
         record = json.loads(line)
         name, screen, question, picture, number = record["id"].split("/")
-        if record.get("error") or (step and name != step) or name in ("time", "wait", "chats"):
+        if record.get("error") or (step and name != step) or name in ("time", "wait", "chats", "warm"):
             continue
         asked = next(q for q in here[screen]["questions"] if q["id"] == question)
         last = record["turns"][-1]
