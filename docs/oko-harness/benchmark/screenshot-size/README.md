@@ -15,6 +15,22 @@
 
 At 768 and 640 px it misread small print: a contract number, a version number and a small board number. 25 reading questions are too few to say 896 is as good: a size that fails 1 question in 10 would still get through all of them about 7 times in 100. All answers were read by hand; the [sheet](results/2026-12-22-gpt-6.3-astra-high/sheet.html) shows those on the created screens, the [tables](results/2026-12-22-gpt-6.3-astra-high/tables.md) all counts.
 
+![The same small print at four sizes, with what the model read](results/2026-12-22-gpt-6.3-astra-high/what-broke.png)
+
+![Four targets of 14 to 20 points at 640 px, with where the model pointed](results/2026-12-22-gpt-6.3-astra-high/pointing-640.png)
+
+**A smaller picture was not faster.** The same 49 questions at effort high, four at once, compared with 1280 px:
+
+| Picture | Picture tokens | Picture, KB | Thought before answering | Whole answer, median difference (95%) |
+|---|---|---|---|---|
+| 1280 px | 1,248 | 258 | 19 of 49 | — |
+| 1024 px | 807 | 188 | 25 of 49 | −0.4 s (−1.0 to −0.0) |
+| 896 px | 639 | 151 | 31 of 49 | +0.8 s (−0.1 to +1.4) |
+| 768 px | 461 | 117 | 38 of 49 | +0.6 s (−0.2 to +1.3) |
+| 640 px | 312 | 90 | 43 of 49 | +0.7 s (+0.0 to +2.7) |
+
+The smaller the picture, the more often the model thought first. Sending 640 px instead of 1280 saved 0.04 s. Live mode runs at effort low; the time step, which measures that, has not run.
+
 Oko sends a picture of the screen with every request: a JPEG, 1280 pixels on its long side, quality 80. A smaller one costs fewer tokens and uploads faster. This benchmark finds the smallest picture the model still reads and points on as well as today's, and the turn after which an old picture should leave the chat. It is meant to be run again for every new model.
 
 ## Rules, written down before the first run (22 December 2026)
