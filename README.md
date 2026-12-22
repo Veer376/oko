@@ -103,7 +103,8 @@ This version has been used on one Mac, an M5 with macOS 27. There it does this:
 
 Not yet:
 
-- **Not tried at all:** the first start on another Mac, a free Apple account, macOS 15 and 26, and a Mac without a notch.
+- **Hardly tried on other Macs.** After every release, GitHub installs Oko on macOS 15, 26 and 27, without a notch, and looks whether it opens. Everything after the welcome (sign-in, permissions, talking to it) has only been used on our one Mac.
+- **Not tried at all:** building it with a free Apple account.
 - **An OpenAI key** was tried with one account. A new account may have limits we have not seen. Oko then shows OpenAI's own message.
 - Oko speaks English only.
 - If somebody near you talks as loudly as you do, hands-free Oko can take them for you.
