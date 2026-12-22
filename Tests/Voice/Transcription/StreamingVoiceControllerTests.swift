@@ -536,6 +536,32 @@ final class StreamingVoiceControllerTests: XCTestCase {
         controller.cancel()
     }
 
+    func testTheNextTurnGoesByHowLoudThePersonUsuallyIsNotByTheLastTurn() async {
+        let recorder = CaptureFixture()
+        var ends = [LiveTurnEnd]()
+        let controller = StreamingVoiceController(recorder: recorder, provider: TranscriberFixture(channel: FakeLiveChannel()),
+                                                  turnJudge: TurnJudgeFixture(verdicts: [], available: false), faintestVoice: { -45 }) { _ in }
+        // Two ordinary turns, one loud word, and an ordinary turn again.
+        for (count, level) in [Float(-38), -38, -12, -38].enumerated() {
+            controller.press()
+            await wait { recorder.starts == count + 1 }
+            recorder.emit(.frames(duration: 0.2, rms: 0.2, hasSignal: true, pcm: LiveTurnAudio.pcm(.quiet, seconds: 0.2)))
+            await wait { controller.display.phase == .listening }
+            XCTAssertTrue(controller.listenHandsFree { ends.append($0) })
+            recorder.emit(.frames(duration: 1, rms: 0.4, hasSignal: true, pcm: LiveTurnAudio.talk(level, seconds: 1)))
+            for step in 1...10 where ends.count == count {
+                recorder.emit(.frames(duration: 1 + Double(step) * 0.2, rms: 0, hasSignal: true, pcm: LiveTurnAudio.pcm(.quiet, seconds: 0.2)))
+                for _ in 0..<20 { await Task.yield() }
+            }
+            await wait { ends.count == count + 1 }
+            XCTAssertEqual(ends.last?.person ?? 0, level, accuracy: 0.5)
+            controller.release()
+            await wait { controller.display.phase == .ready }
+        }
+        XCTAssertEqual(ends.map(\.reason), Array(repeating: .silence, count: 4))
+        controller.cancel()
+    }
+
     func testCancelEndsHandsFreeListeningWithoutATurnEnd() async {
         let recorder = CaptureFixture()
         var ends = [LiveTurnEnd]()

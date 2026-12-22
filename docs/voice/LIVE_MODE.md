@@ -56,7 +56,7 @@ Oko's voice   full ─ 0.1 s ─► -8 dB ─ 0.5 s ─► silent, and waits the
 
 - **The fade.** Oko speaks on while its voice falls evenly in decibels, and is silent about when the words have been read. If they are not, it keeps its place in silence. What it said softly is not repeated. An answer that has not begun to speak waits instead. [SpeechFade](../../Sources/Voice/Speech/SpeechFade.swift) works on the audio itself, so a busy app cannot make the level jump or lose a word.
 
-- **How loud.** At most 8 dB softer than the person's last turn, and never more than -34 dBFS; -40 dBFS while they have not been heard. So someone 12 dB quieter, across the room, does not count.
+- **How loud.** At most 8 dB softer than the person usually is, and never more than -34 dBFS; -40 dBFS while they have not been heard. So someone 12 dB quieter, across the room, does not count.
 - **Whose words.** What is left of Oko's voice can still be read as words. [OwnVoice](../../Sources/Voice/LiveTurn/OwnVoice.swift) compares them with what Oko has been given to say: when every neighbouring pair is found there, with about a third of the letters different at most, they are Oko's. One word alone must be one of Oko's exactly, and not loud, so "stop" is a person. Oko can be heard for 0.75 s after it noticed the voice: the fade, and 0.25 s until the room is still. From then on any word is a person's, whatever it says.
 - **False alarms get rarer.** A noise that made Oko fade has to be louder to do so again in that answer; Oko's own voice, for the rest of the conversation. Its first 1.5 s of speaking ask for -30 dBFS, because echo cancellation is still finding its place. None of this ever asks for more than the person's own loudness. Once it has read its own words three times, it no longer fades first and speaks on until it has read someone else's.
 - **On headphones** nothing removes typing, so Oko always reads the words first and speaks on through noises.
@@ -100,7 +100,9 @@ The nearer the rest of the room comes to the person's loudness, the longer the p
 | --- | --- | --- | --- | --- | --- | --- |
 | The pause lasts at least | – | 1 s | 1.5 s | 2.2 s | 3.5 s | 6 s |
 
-- **The person's loudness** is what the loudest 0.6 s of their speech reach. It carries over to the next turns of the conversation, in which a voice opens the turn only within 8 dB of it (`PersonsVoice`).
+- **The person's loudness** is what the loudest 0.6 s of their speech reach. Oko remembers it for their last 10 turns, also between conversations, until it is quit. The middle one is how loud they usually are, and a voice opens a turn only within 8 dB of that (`PersonsVoice`).
+- **Someone who moved away.** On the built-in microphone, when nobody has reached that for 5 s, any voice from -45 dBFS up may be theirs, and what was said in those 5 s counts. The price: someone else who talks near the Mac is then heard too. On other microphones the 8 dB stay, because nothing else keeps the room out there.
+- **Another kind of microphone** (built-in or not) starts over: the same voice arrives at another level.
 - **Nobody at the Mac.** Into the built-in microphone, a voice fainter than -45 dBFS is never the person's. How loud a near voice is on other microphones is not known, so there any voice that stands out of the room may be.
 - **What is sent** is the person's part: up to 0.4 s after their last loud sound and, once their voice is known, from 3 s before their first.
 - **Limits.** 20 s of sound without one breath (0.3 s in which everything stays 9 dB below the person), or two minutes in all, ends the turn and sends it. A minute without the person ends the conversation. Words that take over 3 s to read count as unsure.
@@ -162,6 +164,14 @@ With Bluetooth headphones, the plain microphone opened in 70 ms, none of Oko's v
 - Sent 0.60–1.24 s after the last word. The answer was heard 4.5 s after it on average, 3.2 s of that the model (13 spoken answers).
 - All 8 interruptions were given way to, about 0.6 s after they began: 3 while Oko spoke, 5 before it had said a word. Oko still paused at once then, without a fade. In its 13 spoken answers Oko never stopped for itself.
 - The first question measured -45 dBFS, exactly the lower limit, on the plain microphone. The later ones had a median of -33.
+
+**How much one person's loudness varies.** 67 of the founder's turns in 7 conversations on 21 and 22 December, from the journal, without the first turn of each and one loud word: -36 dBFS in the middle, 3 dB of standard deviation, and at most 7.6 dB softer than the middle of the ten before. So 8 dB is just enough for them and still well short of the 12 dB that someone across the room is softer. What the next turn would have met, had each been preceded by one loud word at -15 dBFS (57 turns with ten before them):
+
+| Oko goes by | the last turn | the average of 10 | the middle of 10 |
+| --- | --- | --- | --- |
+| Turns too soft for it | 52 | 2 | 0 |
+
+It went by the last turn until 22 December, when after one loud word the next sentence stopped Oko's voice but was never sent. The journal holds only the turns Oko did hear, so what it missed before is not in these numbers. The first turn of a conversation, on the plain microphone, was up to 12 dB softer than the later ones.
 
 **With music.** A song from the Mac's own speakers came back at -68 dBFS at most (volume 19%), so Oko does not hear it. From another device it counts as any other voice. In a simulated room a song 12 dB quieter than the person changed nothing; one as loud as them cut answers and was sent as a request.
 

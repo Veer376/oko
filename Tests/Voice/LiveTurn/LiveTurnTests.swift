@@ -103,6 +103,51 @@ final class LiveTurnTests: XCTestCase {
         }
     }
 
+    func testOneLoudWordDoesNotMakeThePersonsOrdinaryVoiceTooSoft() {
+        // A real conversation, in which the last turn was one loud word.
+        let turns: [Float] = [-43.5, -36.5, -38.1, -36.2, -34.8, -35.8, -38.1, -40.1, -38.1, -32.9, -34.8, -36.1, -36.0, -34.1, -41.0, -15.1]
+        var person = PersonsVoice(faintest: -45)
+        XCTAssertNil(person.loudness)
+        for turn in turns { person.spoke(turn) }
+        XCTAssertEqual(person.loudness, -36.1)
+        XCTAssertEqual(person.threshold, -44.1, accuracy: 0.01)
+        person.spoke(nil)
+        XCTAssertEqual(person.loudness, -36.1, "A turn in which nobody spoke says nothing")
+
+        var early = PersonsVoice(turns: [-43.5], faintest: -45)
+        early.spoke(-15.1)
+        XCTAssertEqual(early.loudness, -43.5, "Of two, the softer one")
+    }
+
+    func testTheUsualLoudnessFollowsThePersonAndTheirMicrophone() {
+        var person = PersonsVoice(turns: Array(repeating: -36, count: 10), faintest: -45)
+        for _ in 0..<5 { person.spoke(-28) }
+        XCTAssertEqual(person.loudness, -36)
+        person.spoke(-28)
+        XCTAssertEqual(person.loudness, -28, "Most of the last ten turns were this loud")
+        person.faintest = -45
+        XCTAssertEqual(person.loudness, -28)
+        person.faintest = SpeechActivity.quietest
+        XCTAssertNil(person.loudness, "Another kind of microphone hears them at another level")
+    }
+
+    func testSomeoneWhoMovedAwayFromTheMacIsHeardAfterAFewSeconds() async {
+        let turn = Turn(person: -26, faintest: -45, words: ["What's next?"])
+        turn.hear(.quiet, 1); turn.hear(talk: -40, 1); turn.hear(.quiet, 2.9)
+        await turn.settle()
+        XCTAssertEqual(turn.readings, 0, "Much softer than usual: it may be someone else")
+        turn.hear(.quiet, 0.2)
+        await turn.settle()
+        turn.hear(.quiet, 0.1)
+        XCTAssertEqual(turn.ends.map(\.reason), [.silence], "Nobody else spoke, so it was the person, and nothing they said is lost")
+        XCTAssertEqual(turn.ends.first?.words?.upperBound ?? 0, 2.4, accuracy: 0.1)
+
+        let others = Turn(person: -26, faintest: -45, words: ["Someone else's words."])
+        others.hear(talk: -48, 20)
+        await others.settle()
+        XCTAssertEqual(others.readings, 0, "Across the room is still too far")
+    }
+
     func testALongRequestIsNotCutShortWhereOthersFillItsPauses() async {
         let turn = Turn(words: Array(repeating: "and then", count: 80))
         for _ in 0..<30 { turn.hear(talk: -26, 1.6); turn.hear(talk: -36, 0.4); await turn.settle() }
@@ -598,7 +643,7 @@ private final class Turn {
 
     init(person: Float? = nil, faintest: Float = SpeechActivity.quietest, words: [String]?, stuck: Bool = false) {
         var words = words
-        detector = LiveTurnDetector(person: .init(loudness: person, faintest: faintest), judge: TurnJudgeFixture(verdicts: [], available: false), transcribe: { [weak self] _ in
+        detector = LiveTurnDetector(person: .init(turns: person.map { [$0] } ?? [], faintest: faintest), judge: TurnJudgeFixture(verdicts: [], available: false), transcribe: { [weak self] _ in
             self?.readings += 1
             if stuck { try await Task.sleep(for: .seconds(60)) }
             guard words != nil else { throw TranscriptionError.localInference }
@@ -633,7 +678,7 @@ private final class TalkOverListener {
 
     init(person: Float? = nil, words: [String] = [], saying: String = "", fadesFirst: Bool = true, echo: TalkOverDetector.Echo = .init()) {
         var words = words
-        detector = TalkOverDetector(person: .init(loudness: person), fadesFirst: fadesFirst, echo: echo, oko: { [weak self] in .init(text: saying, speakingFor: self?.speakingFor) }, transcribe: { [weak self] audio in
+        detector = TalkOverDetector(person: .init(turns: person.map { [$0] } ?? []), fadesFirst: fadesFirst, echo: echo, oko: { [weak self] in .init(text: saying, speakingFor: self?.speakingFor) }, transcribe: { [weak self] audio in
             self?.read.append(Double(audio.count / 2) / 16_000)
             await Task.yield()
             return words.isEmpty ? "" : words.removeFirst()

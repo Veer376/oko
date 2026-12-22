@@ -45,8 +45,8 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     /// The part of the current recording that is the person's request, once a hands-free turn
     /// has ended by itself. Without it the whole recording is.
     private var request: Range<TimeInterval>?
-    /// What this conversation knows of the person's voice. Whoever is much quieter is someone
-    /// else in the room.
+    /// What is known of the person's voice, from this conversation and the ones before it. Whoever
+    /// is much quieter is someone else in the room.
     private var person = PersonsVoice()
     private let faintestVoice: @MainActor () -> Float
     /// Present while Oko answers in a conversation.
@@ -102,7 +102,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
             return try await open.transcriptSoFar(in: inRecording(part))
         }, onPause: onPause, onEnd: { [weak self] end in
             guard let self, sessionID == id else { return }
-            person.loudness = end.person ?? person.loudness
+            person.spoke(end.person)
             handsFree = nil
             request = end.words.map(inRecording)
             trace?.diagnosticStore?.emit("liveTurn", subsystem: .microphone, context: trace?.diagnosticContext,
@@ -237,7 +237,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
 
     func release() {
         guard held, let id = sessionID else { return }
-        person.loudness = handsFree?.person ?? person.loudness
+        person.spoke(handsFree?.person)
         stopHandsFree()
         trace?.event(.transcriptionFinalizing)
         guard capture.release(id: id) else {
