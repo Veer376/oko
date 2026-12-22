@@ -45,6 +45,16 @@ Xcode compiles Oko and adds to Oko.app/Contents
 - The build refuses a driver whose source commit, uncommitted changes or hash differ from the record. After a change to `ComputerUse/sources.lock.json`, run `scripts/setup.sh` again.
 - Every version is fixed: the Swift packages in `Package.resolved`, the libraries of the drawing page by hash in `Design/present/canvas/bundle.mjs`.
 
+## What it takes
+
+| Step | Time | Download | Disk |
+| --- | --- | --- | --- |
+| `scripts/setup.sh`, the first time | 3 to 4 minutes | 235 MB | 2.3 GB in `ComputerUse/` |
+| The first build | 5 minutes | at most 600 MB | 1.9 GB in `build/`, 0.6 GB in `~/Library/Caches` |
+| The first start | not measured | 768 MB of voice models | the same, in `~/.oko` |
+
+Measured on 22 December 2026 in a fresh clone with an empty home folder, on an M5 with macOS 27.0.1 and Xcode 27.3. Other builds ran on that Mac at the same time.
+
 ## Give it another name
 
 `APP_DISPLAY_NAME` in [Brand.xcconfig](../Configuration/Brand.xcconfig) is the name people see, in the app and on the website. To try another one:

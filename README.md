@@ -33,7 +33,7 @@ Clone this repository, open a terminal in its folder, and run:
 scripts/setup.sh
 ```
 
-It checks your Mac, says what is missing and how to get it, and prepares everything else. It never uses sudo and installs nothing outside this folder. The first time takes about 5 minutes, because it builds the driver Oko uses to click in other apps.
+It checks your Mac, says what is missing and how to get it, and prepares everything else. It never uses sudo and installs nothing outside this folder. The first time takes 3 to 4 minutes on an M5, because it builds the driver Oko uses to click in other apps.
 
 Then open `Oko.xcodeproj`, choose the Oko scheme and press ⌘R. Or stay in the terminal:
 
@@ -42,7 +42,7 @@ xcodebuild -project Oko.xcodeproj -scheme Oko -derivedDataPath build/xcode build
 open build/xcode/Build/Products/Debug/Oko.app
 ```
 
-The first build takes about 5 minutes on an M5.
+The first build takes about 5 more minutes.
 
 **Who signs it.** macOS remembers Oko's permissions by who signed the app. Setup uses the Apple Development certificate on your Mac, and Xcode makes one from a free Apple account. Without an account, run `scripts/setup.sh --no-account`: Oko still builds, but macOS asks for its permissions again after every build. [More about building](docs/BUILDING.md)
 
