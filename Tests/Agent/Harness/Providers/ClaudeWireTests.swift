@@ -121,11 +121,10 @@ final class ClaudeWireTests: XCTestCase {
         ])
         let body = ClaudeRequest.messages(fromResponses: request)
         XCTAssertEqual(body["system"], .array([
-            .object(["type": .string("text"), "text": .string("Be brief."), "cache_control": .object(["type": .string("ephemeral")])]),
-            .object(["type": .string("text"), "text": .string("now: 15:20")])]))
+            .object(["type": .string("text"), "text": .string("Be brief."), "cache_control": .object(["type": .string("ephemeral")])])]))
         XCTAssertEqual(body["output_config"]["effort"].string, "low")
         XCTAssertEqual(body["thinking"]["type"].string, "adaptive")
-        // A follow-up a minute later carries another time in its instructions; Claude would refuse its own thinking.
+        // The next turn sends this one without its facts and pictures; Claude would refuse its own thinking.
         XCTAssertEqual(body["thinking"]["block_binding"]["prefix_mismatch_behavior"].string, "drop_block")
         XCTAssertTrue(ClaudeAPI.betas.contains("thinking-binding-controls-2026-08-01"), "The field is refused without its beta")
         XCTAssertEqual(body["fallbacks"].string, "default")
@@ -133,7 +132,15 @@ final class ClaudeWireTests: XCTestCase {
         XCTAssertEqual(body["tools"].array[0]["input_schema"], HarnessCommandTool.definition["parameters"])
         XCTAssertEqual(body["tools"].array[1]["type"].string, "web_search_20250305")
 
-        let messages = body["messages"].array
+        // One turn, its words added while a tool ran included: its facts follow each user message.
+        let facts = body["messages"].array.filter { $0["role"].string == "system" }
+        XCTAssertEqual(body["messages"].array.map { $0["role"].string },
+                       ["user", "system", "assistant", "user", "system", "assistant", "user", "system"])
+        XCTAssertEqual(Set(facts.compactMap { $0["content"].string }), ["now: 15:20"])
+        XCTAssertEqual(facts.map { $0["clear_at"].string }, Array(repeating: "next_user_message", count: 3))
+        XCTAssertTrue(ClaudeAPI.betas.contains("mid-conversation-system-clear-at-2026-08-21"), "The field is refused without its beta")
+
+        let messages = body["messages"].array.filter { $0["role"].string != "system" }
         XCTAssertEqual(messages.map { $0["role"].string }, ["user", "assistant", "user", "assistant", "user"])
         XCTAssertEqual(messages[0]["content"].array.map { $0["type"].string }, ["text", "image"])
         XCTAssertEqual(messages[0]["content"].array[1]["source"], .object(["type": .string("base64"),
@@ -148,6 +155,46 @@ final class ClaudeWireTests: XCTestCase {
         var haiku = request
         if case .object(var fields) = haiku { fields["model"] = .string("claude-haiku-5-5"); haiku = .object(fields) }
         XCTAssertEqual(ClaudeRequest.messages(fromResponses: haiku)["fallbacks"], .null)
+    }
+
+    /// What Claude keys its cache on is everything but the facts, so that has to stay the same,
+    /// and in the same place, when the clock moves and the chat grows.
+    func testAMovedClockAndANewTurnLeaveTheEarlierRequestInPlace() {
+        func request(_ time: String, _ items: [JSONValue]) -> JSONValue {
+            ClaudeRequest.messages(fromResponses: .object([
+                "model": .string("claude-haiku-5-5"), "instructions": .string("now: \(time)"),
+                "tools": .array([HarnessCommandTool.definition]),
+                "input": .array([Self.message("developer", "Be brief.")] + items)]))
+        }
+        let call = JSONValue.object(["type": .string("function_call"), "call_id": .string("toolu_1"),
+                                     "name": .string("exec_command"), "arguments": .string(#"{"cmd":"df"}"#)])
+        let output = JSONValue.object(["type": .string("function_call_output"), "call_id": .string("toolu_1"), "output": .string("159Gi")])
+        let first = [Self.message("user", "How much space?"), call, output, Self.message("assistant", "159 gigabytes.")]
+        let earlier = request("15:20", Array(first.dropLast()))
+        let later = request("15:21", first + [Self.message("user", "And on the other disk?")])
+
+        XCTAssertEqual(later["system"], earlier["system"])
+        XCTAssertEqual(later["tools"], earlier["tools"])
+        func cached(_ body: JSONValue) -> [JSONValue] { body["messages"].array.filter { $0["role"].string != "system" } }
+        XCTAssertEqual(Array(cached(later).prefix(3)), cached(earlier))
+        // Only the newest turn has facts, and they are its own.
+        XCTAssertEqual(later["messages"].array.map { $0["role"].string }, ["user", "assistant", "user", "assistant", "user", "system"])
+        XCTAssertEqual(later["messages"].array.last?["content"].string, "now: 15:21")
+    }
+
+    /// A request of its own, with no shared rules ahead of it, has its whole prompt in `instructions`.
+    func testInstructionsWithoutADeveloperMessageStayTheSystemPrompt() {
+        let body = ClaudeRequest.messages(fromResponses: .object([
+            "model": .string("claude-haiku-5-5"), "instructions": .string("You check one command."),
+            "input": .array([Self.message("user", "rm x")])]))
+        XCTAssertEqual(body["system"].array.map { $0["text"].string }, ["You check one command."])
+        XCTAssertEqual(body["messages"].array.map { $0["role"].string }, ["user"])
+    }
+
+    /// Only Claude's wire moves the facts. OpenAI gets the harness's own bytes.
+    func testTheResponsesWireSendsTheRequestUnchanged() throws {
+        let body = Data(#"{"input":[{"role":"developer","content":"Be brief."}],"instructions":"now: 15:20"}"#.utf8)
+        XCTAssertEqual(try ModelWire.responses.requestBody(body), body)
     }
 
     func testReopenedHistoryKeepsTaggedReasoningWithItsProvider() {

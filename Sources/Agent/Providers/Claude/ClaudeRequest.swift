@@ -4,7 +4,9 @@ import Foundation
 ///
 /// Request fields:
 ///   model, reasoning.effort        -> model, output_config.effort, adaptive thinking
-///   developer message, instructions -> system: [developer (cache breakpoint), instructions]
+///   developer message               -> system (cache breakpoint)
+///   instructions (this turn's facts) -> a system message after each user message of this turn;
+///                                       with no developer message they are the prompt: system
 ///   function tools                  -> tools: name, description, input_schema
 ///   hosted web_search               -> web_search server tool
 ///
@@ -16,8 +18,9 @@ import Foundation
 ///   another provider's answer        -> assistant: text and tool_use blocks; its reasoning and
 ///                                       hosted web searches have no Claude form and are dropped
 ///
-///   [developer, user A, rs_claude{blocks}, msg, fc, output, user B]
-///     -> system [developer], messages [user A, assistant {blocks}, user [tool_result, text B]]
+///   [developer, user A, rs_claude{blocks}, msg, user B, rs_claude{blocks}, fc, output] + facts
+///     -> system [developer], messages [user A, assistant {blocks},
+///                                      user B, facts, assistant {blocks}, user [tool_result], facts]
 enum ClaudeRequest {
     /// Output budget for one response, thinking included. Voice answers use a small part of it.
     static let maxTokens = 32_000
@@ -26,9 +29,9 @@ enum ClaudeRequest {
     static let webSearch: JSONValue = .object(["type": .string("web_search_20250305"), "name": .string("web_search"),
                                                "max_uses": .integer(5)])
     /// Claude signs its thinking together with everything sent before it, and refuses the request
-    /// (HTTP 400) when that thinking comes back after a change. Oko's requests do change: the
-    /// instructions carry the time, and earlier screenshots become notes. Such thinking is left
-    /// out instead; within one turn nothing before it changes, so it stays.
+    /// (HTTP 400) when that thinking comes back after a change. Oko's requests do change between
+    /// turns: a finished turn loses its facts, and its screenshots become notes. Such thinking is
+    /// left out instead; within one turn nothing before it changes, so it stays.
     static let thinking: JSONValue = .object([
         "type": .string("adaptive"),
         "block_binding": .object(["prefix_mismatch_behavior": .string("drop_block")]),
@@ -52,17 +55,19 @@ enum ClaudeRequest {
         for item in request["input"].array { building.add(item) }
         let conversation = building.finished
         var system = conversation.system
+        var messages = conversation.messages
         if let instructions = request["instructions"].string, !instructions.isEmpty {
-            system.append(textBlock(instructions))
+            if system.isEmpty { system = [textBlock(instructions)] }
+            else { messages = placing(facts: instructions, in: messages) }
         }
         var body: [String: JSONValue] = [
             "model": .string(model),
             "max_tokens": .integer(maxTokens),
             "stream": .bool(true),
-            "messages": .array(conversation.messages),
+            "messages": .array(messages),
             "thinking": thinking,
-            // Caches the whole prefix up to the latest block; the system breakpoint below keeps
-            // the shared prefix cached when the per-turn instructions change.
+            // Caches the whole prefix up to the newest user message, which the next turn reads
+            // back. The system breakpoint below keeps the shared rules cached for other chats.
             "cache_control": ephemeral,
             "tool_choice": .object(["type": .string("auto"), "disable_parallel_tool_use": .bool(true)]),
         ]
@@ -77,6 +82,31 @@ enum ClaudeRequest {
         }
         if fallbackModels.contains(model) { body["fallbacks"] = .string("default") }
         return .object(body)
+    }
+
+    /// Puts this turn's facts (folder, allowed actions, clock) where a change of the clock leaves
+    /// everything before them cached. In `system` they came first, and each new minute made Claude
+    /// read the whole chat again.
+    ///
+    ///   earlier turn        [user A, assistant]                        no facts
+    ///   this turn           [user B, FACTS, assistant {tool_use}, user [tool_result], FACTS]
+    ///
+    /// Claude forgets a `clear_at` message once a newer user message follows, tool results included,
+    /// and never makes it part of a cache key. So every user message of this turn needs its own copy,
+    /// and an earlier turn can go without. A copy that vanished within the turn would cost the turn
+    /// its thinking (see `thinking`), so the forgotten ones stay in place too.
+    ///
+    /// This turn starts at the last user message that answers no tool call: words added while a
+    /// tool runs share a message with its result, and belong to the turn already under way.
+    static func placing(facts: String, in messages: [JSONValue]) -> [JSONValue] {
+        let start = messages.lastIndex { message in
+            message["role"].string == "user" && !message["content"].array.contains { $0["type"].string == "tool_result" }
+        } ?? 0
+        let note = JSONValue.object(["role": .string("system"), "clear_at": .string("next_user_message"),
+                                     "content": .string(facts)])
+        return messages.enumerated().flatMap { index, message in
+            index >= start && message["role"].string == "user" ? [message, note] : [message]
+        }
     }
 
     private static let ephemeral: JSONValue = .object(["type": .string("ephemeral")])
