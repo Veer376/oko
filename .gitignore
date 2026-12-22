@@ -36,3 +36,4 @@ __pycache__/
 
 # Build and test logs written beside an eval run; the results and sheet are what is kept.
 evals/**/runs/**/*.log
+/dist/
