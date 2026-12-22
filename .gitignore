@@ -22,11 +22,10 @@ __pycache__/
 /.claude/worktrees/
 /Configuration/Local.xcconfig
 /Resources/*
-!/Resources/HarnessSandboxLicenses/
+!/Resources/Licenses/
 !/Resources/prompts/
 !/Resources/Skills/
 !/Resources/VoiceModels.json
-!/Resources/VoiceLicenses/
 
 # Generated native panel screenshots
 /.test-artifacts/

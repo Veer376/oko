@@ -12,7 +12,7 @@ Oko is under the [GPL, version 3 only](LICENSE). What you contribute comes in un
 scripts/test-integration.sh all
 ```
 
-This runs 1,083 Swift tests and 57 Python tests in about 3 minutes on an M5, plus the first build. It needs no account and no permission, and it leaves the Oko you built and its chats alone. Tests that need a microphone, a model or another app skip themselves, 43 of them today. Each run leaves about 160 tiny settings files in `~/Library/Preferences`, which nothing uses.
+This runs 1,083 Swift tests and 59 Python tests in about 3 minutes on an M5, plus the first build. It needs no account and no permission, and it leaves the Oko you built and its chats alone. Tests that need a microphone, a model or another app skip themselves, 43 of them today. Each run leaves about 160 tiny settings files in `~/Library/Preferences`, which nothing uses.
 
 To run one group, name it:
 
@@ -48,7 +48,7 @@ SpeechCoordinatorTests          testActualShortcutTapStartsListeningAndSecondPre
                                 testHarnessVoiceUsesStreamedSpeechAndStopAllowsTheNextAnswer
 ```
 
-One more fails now and then: `testSteerAfterLastRequestCompletedBeforeTurnEndsMakesOneMoreRequest` in `OkoAgentRuntimeTests`. Any other failure is new. To find out whether the test or the code is wrong in one of these is a good first change.
+Two more fail now and then: `testSteerAfterLastRequestCompletedBeforeTurnEndsMakesOneMoreRequest` in `OkoAgentRuntimeTests` and `testProgressLightStartsAtTenPercentWithOneBottomStroke` in `VoiceModelInstallerTests`. Any other failure is new. To find out whether the test or the code is wrong in one of these is a good first change.
 
 ## Propose a change
 

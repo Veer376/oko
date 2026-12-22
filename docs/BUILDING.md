@@ -43,7 +43,7 @@ Xcode compiles Oko and adds to Oko.app/Contents
 
 - `Oko.xcodeproj` is generated. Change `project.yml` and run `SWIFT_DETERMINISTIC_HASHING=1 xcodegen generate --spec project.yml`, or your change is lost the next time somebody does. The variable keeps XcodeGen from writing two groups of files in a random order.
 - The build refuses a driver whose source commit, uncommitted changes or hash differ from the record. After a change to `ComputerUse/sources.lock.json`, run `scripts/setup.sh` again.
-- Every version is fixed: the Swift packages in `Package.resolved`, the libraries of the drawing page by hash in `Design/present/canvas/bundle.mjs`.
+- Every version is fixed: the Swift packages in `Package.resolved`, the libraries of the drawing page by hash in `Design/present/canvas/bundle.mjs`. After you change one, bring the [licence notices](../THIRD_PARTY_NOTICES.md#when-a-version-changes) up to date.
 
 ## What it takes
 

@@ -11,7 +11,7 @@ Tests follow the feature they exercise. The name of a suite stays the same when 
 | `Presentation/`, `App/` | The notch, the first start, the text field, shortcuts, and sleep and wake |
 | `Context/`, `Permissions/`, `Markdown/`, `Diagnostics/` | What Oko sees, what it may read, how text is drawn, and the log |
 | `ComputerControl/` | The Swift side of the driver, and the scripts that use it |
-| `Setup/` | `scripts/setup.sh`, with stand-ins for every program it calls |
+| `Setup/` | `scripts/setup.sh`, with stand-ins for every program it calls, and whether the licence notices name the versions Oko uses |
 | `Acceptance/` | Checks with real hardware, permissions or a model. They run only when you switch them on |
 | `Evals/`, `Benchmarks/` | Runners for [evals](../evals/README.md), and [benchmarks](Benchmarks/README.md) |
 | `Support/`, `Fixtures/`, `CommandProbe/`, `CanvasWorkWindow/` | Shared stand-ins, recorded data, and two small helper programs |
