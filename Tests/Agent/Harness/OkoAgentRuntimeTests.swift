@@ -170,7 +170,8 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let root = workspace.appendingPathComponent("oko-launch-test-" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let settings = AgentRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: root.appendingPathComponent("Scratch"))
-        let runtime = OkoAgentRuntime.makeDefault(settings: settings, memory: nil)
+        // No store: the default one is the person's own history in ~/.oko.
+        let runtime = OkoAgentRuntime.makeDefault(settings: settings, historyStore: nil, memory: nil)
         do { _ = try await run(runtime, "Test"); XCTFail("Missing authorization should fail locally") }
         catch { XCTAssertEqual((error as? AgentError)?.userMessage, "The selected model's account is not set up. Check Account settings.") }
         let fixture = try HarnessTestModel.recording("text")

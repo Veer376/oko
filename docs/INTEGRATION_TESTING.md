@@ -19,7 +19,7 @@ The notch and single resizable panel have a [current contract and flow checklist
 
 ## Running
 
-From the project root, with Xcode and XcodeGen installed. On the CUA branch, prepare the [pinned driver build](#slice-1-bundled-computer-use-driver) before invoking Xcode.
+From the project root, after `scripts/setup.sh`. `automated` and `all` run every part even when one fails, and name the failed parts at the end.
 
 ```sh
 ./scripts/test-integration.sh automated  # cross-component tests; hosted UI stays off screen
