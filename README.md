@@ -7,17 +7,19 @@ Oko is a voice assistant that lives in your Mac's notch: hold two keys and talk,
 
 Three things to ask it:
 
-1. Look at a chart or an error, hold ⌘⌥ (Command and Option) and ask **"What does this mean?"** Oko sees the window in front of you.
+1. Look at a chart or an error, hold ⌘⌥ (Command and Option) and ask **"What does this mean?"** Oko sees your screen.
 2. Click into a mail, hold ⌘⌥ and say **"Write that I'll be ten minutes late."** Oko writes it where your cursor is.
 3. Press ⌘⌥ once, let go, and say **"Show me how a heat pump works."** Oko draws while it explains. Talk over it whenever you like: its voice fades and it listens to you.
 
 | Keys | What they do |
 | --- | --- |
-| Hold ⌘⌥, talk, let go | Ask, with a picture of the window in front |
+| Hold ⌘⌥, talk, let go | Ask one question |
 | Press ⌘⌥ once, let go, talk | [Live mode](docs/voice/LIVE_MODE.md), a hands-free conversation. Oko notices when you have finished, answers, and listens again |
 | Press ⌘⌥ again in live mode | While Oko listens: send now. While it answers, or before you have said anything: leave. A minute of silence ends it too |
 | Stop, in the notch or in the menu | End what Oko is doing. Outside live mode, the keys only silence its voice |
 | ⌃Space | Open the conversation, to read or to type |
+
+With everything you ask by voice, Oko sends the model a picture of your whole screen. [What leaves your Mac](#what-leaves-your-mac-and-what-stays)
 
 ## What you need
 
@@ -54,7 +56,9 @@ The first build takes about 5 more minutes.
 **This goes to ChatGPT or Claude, whichever you chose:**
 
 - Your words as text, the chat so far, and the list of things Oko remembers about you.
-- When you hold ⌘⌥: a picture of the window in front, the text of the field you are in, and the text you selected. No setting turns this off. Hands-free requests send only your words.
+- **With everything you ask by voice: a picture of your whole screen**, with every window you can see on it. No setting turns this off. In live mode Oko takes it each time you pause, and sends the newest one. A question you type takes no picture.
+- With that picture: the title of the window in front, the file or web address it shows, the text of the field you are in, and the text you selected.
+- When Oko guides you through steps: a new picture after each step.
 - Whatever Oko looks at while it works: the output of its commands, and the files and pictures it opens.
 
 **This stays on your Mac:**
@@ -97,7 +101,7 @@ The way of one question:
 ```text
                                                               ┌─► speech, made on this Mac
 hold ⌘⌥ ─┬─► microphone ─► text, made on this Mac ─┬─► model ─┼─► marks and drawings
-         └─► picture and text of the front window ─┘          └─► actions and tools
+         └─► picture of the screen, selected text ─┘          └─► actions and tools
 ```
 
 The model is ChatGPT or Claude. Oko speaks, draws and acts while the answer is still arriving, and what a tool returns goes back to the model.
