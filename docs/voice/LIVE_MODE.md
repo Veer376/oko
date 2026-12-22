@@ -1,21 +1,21 @@
 # Live mode: a hands-free conversation
 
-**Double-tap ⌘⌥** and talk. Oko sends when you have finished, answers, and listens again, so the conversation goes on without the keys. The microphone stays on while Oko answers: say something and its voice begins to fade at once; if you said words, it stops and listens to them, and if it was only a noise, its voice comes back and goes on.
+**Press ⌘⌥ once** and talk. Oko sends when you have finished, answers, and listens again, so the conversation goes on without the keys. The microphone stays on while Oko answers: say something and its voice begins to fade at once; if you said words, it stops and listens to them, and if it was only a noise, its voice comes back and goes on.
 
 | To | Do |
 | --- | --- |
-| send now | tap or hold ⌘⌥ while it listens |
+| send now | press ⌘⌥ while it listens |
 | cut in | talk, or say "stop" |
-| leave | tap ⌘⌥ while Oko answers, tap before saying anything, press Esc, or say nothing for a minute |
+| leave | press ⌘⌥ while Oko answers or before saying anything, use Stop, or say nothing for a minute |
 
-A failed answer or an ordinary recording also ends the conversation. Holding ⌘⌥ still works as push-to-talk.
+A failed answer or an ordinary recording also ends the conversation. Holding ⌘⌥ asks one question, as push-to-talk. The press that starts a conversation never stops work Oko is doing; what is said next joins it. Extra taps within 1.5 s of a press that counted do nothing. Oko's clicks play at half their volume inside a conversation, because they come with every turn. How a press is read: [voice shortcuts](COMMAND_OPTION_SHORTCUT.md).
 
 Hands-free turns send no screenshot: its upload was the largest wait before the answer (about 0.6 s of it with Claude, measured 18 December). Ask with a hold of ⌘⌥ when the screen matters.
 
 ```text
-double tap ─► listening ─► the turn ends ─► answering ─► the answer and its speech finish ─► listening again
-                  ▲                             │ a voice ─► Oko fades ─► the words
-                  └──────── a person's ◄────────┴── nobody's ─► Oko goes on
+one press ─► listening ─► the turn ends ─► answering ─► the answer and its speech finish ─► listening again
+                 ▲                             │ a voice ─► Oko fades ─► the words
+                 └──────── a person's ◄────────┴── nobody's ─► Oko goes on
 ```
 
 `AppCoordinator.liveConversation` holds the state (`listening`, `answering`). `scheduleLiveContinuation()` starts the next listening once the agent is idle, speech is done and nothing is being recorded or sent. Drawing that stays on screen does not hold the conversation.
@@ -119,7 +119,7 @@ The trace records `liveListeningStarted`, `liveTurnEnded` (its frame count is th
 
 | Others are quieter by | quiet room | 18 dB | 12 dB | 8 dB | 4 dB |
 | --- | --- | --- | --- | --- | --- |
-| Sent after | 0.6–0.9 | 0.9–1.5 | 1.4–3.4 | 2.1–5.9 | mostly not by itself: tap ⌘⌥ |
+| Sent after | 0.6–0.9 | 0.9–1.5 | 1.4–3.4 | 2.1–5.9 | mostly not by itself: press ⌘⌥ |
 | They interrupt an answer | – | no | no | yes | yes |
 
 Requests of 45 s in the same rooms, 8 to 18 dB louder than the others, were never cut short (50 of them) and were sent 0.7–8 s after the last word.
