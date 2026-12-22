@@ -34,9 +34,10 @@ jobs:
         run: bash < scripts/install.sh | tee again.txt && grep -q "it is the newest" again.txt
       - name: Replace an Oko somebody built
         run: |
-          pkill -x Oko && sleep 2
+          pgrep -lx Oko   # Still open from the first step, so the script has to close it.
           codesign --force --sign - /Applications/Oko.app
-          bash < scripts/install.sh | tee other.txt && grep -q "took the place\|in the Trash" other.txt
+          bash < scripts/install.sh | tee other.txt
+          grep -q "Closed the Oko" other.txt && grep -q "in the Trash" other.txt
           sleep 10
           pgrep -lx Oko
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
