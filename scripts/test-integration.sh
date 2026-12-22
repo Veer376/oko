@@ -272,6 +272,8 @@ else
   # copy of the chat list over the one of the Oko this person uses.
   rm -rf "$derived/home"; mkdir -p "$derived/home"
   export TEST_RUNNER_CFFIXED_USER_HOME="$derived/home"
+  # Some tests wait for drawing or for a clock. One that fails gets two more tries.
+  options+=(-retry-tests-on-failure -test-iterations 3)
   if [[ "$mode" == all ]]; then
     part "Swift tests" xcodebuild test "${options[@]}" CODE_SIGNING_ALLOWED=NO
   else

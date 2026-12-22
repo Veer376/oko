@@ -159,7 +159,7 @@ final class IslandIntegrationTests: XCTestCase {
         let zeroToolStreaming = IslandConversationProjection.conversation([user, streamingAnswer], turns: [turn])
         XCTAssertEqual(zeroToolStreaming.map(\.id), ["u1", "a1"])
     }
-    func testOnlyMicrophonePreparationShowsCaptureLoader() {
+    func testOnlyMicrophonePreparationShowsCaptureLoaderAndSendingShowsWork() {
         var state = IslandViewState(displayKind: .physicalNotch)
         state.snapshot = activityFixture(voice: .init(phase: .preparing), agent: .init())
         XCTAssertEqual(state.liveActivity?.kind, .preparingMicrophone)
@@ -168,7 +168,7 @@ final class IslandIntegrationTests: XCTestCase {
         state.snapshot = IslandActivityProjection.snapshot(id: "capture", revision: 3,
             voice: .init(phase: .ready), voiceRelevant: true, agent: .init(),
             speechPlaying: false, speechBusy: false, preparingSubmission: true, preview: "")
-        XCTAssertNil(state.liveActivity)
+        XCTAssertEqual(state.liveActivity?.kind, .working)
     }
 
     func testLiveDictationIsNotARequestAndFinalizationHasNoOldForm() {
@@ -184,7 +184,7 @@ final class IslandIntegrationTests: XCTestCase {
             XCTAssertNil(snapshot.response); XCTAssertNil(snapshot.requestPrompt)
             var view = IslandViewState(displayKind: .physicalNotch); view.snapshot = snapshot
             XCTAssertNil(view.headerCue)
-            XCTAssertEqual(view.liveActivity?.title, phase == .listening ? "Listening" : nil)
+            XCTAssertEqual(view.liveActivity?.title, phase == .listening ? "Listening" : "Working")
             if phase == .finalizing { XCTAssertTrue(snapshot.title.isEmpty); XCTAssertTrue(VoiceDisplay(phase: phase).title.isEmpty) }
         }
     }
@@ -400,7 +400,7 @@ final class IslandIntegrationTests: XCTestCase {
         let cases: [(HostActionOutcome, String, IslandCueIndicator, IslandNotificationSeverity)] = [
             (.init(kind: .insertHere, state: .done, message: "Inserted in Editor", application: .init(target)), "Inserted",
              .application(bundleID: target.bundleID, processID: target.processID, launchedAt: target.processLaunchedAt), .completion),
-            (.init(kind: .insertHere, state: .done, message: "Inserted"), "Inserted", .symbol("arrow.down"), .completion),
+            (.init(kind: .insertHere, state: .done, message: "Inserted"), "Inserted", .symbol("arrow.down.to.line"), .completion),
             (.init(kind: .insertHere, state: .unconfirmed, message: "Inserted in Editor, please check"), "Check insertion",
              .symbol("exclamationmark.triangle"), .completion),
             (.couldNotInsert, "Couldn’t insert", .symbol("exclamationmark.circle"), .failure),

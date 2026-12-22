@@ -23,7 +23,7 @@ final class AgentNarrationAccumulatorTests: XCTestCase {
         XCTAssertTrue(state.hasFinalMessage)
     }
     func testCompletedTextIsComparedAndDeliveredWithoutItsBlocks() {
-        let whole = "Here's a draft.\n\n```oko insert_here\nHi Priya,\n```\nLet me know."
+        let whole = "Here's a draft.\n\n```oko\ninsert_here(text: \"Hi Priya,\")\n```\nLet me know."
         // Streamed: the client's deltas already carry no block, and completion adds only the visible rest.
         var streamed = AgentNarrationAccumulator()
         _ = streamed.receive(item("f", ""))
@@ -34,7 +34,7 @@ final class AgentNarrationAccumulatorTests: XCTestCase {
         XCTAssertEqual(arrived.receive(item("f", whole, done: true)).map(\.delta), ["Here's a draft.\n\nLet me know."])
         // A message that is only a block completes with nothing to say.
         var silent = AgentNarrationAccumulator()
-        let only = silent.receive(item("f", "```oko insert_here\nHi Priya,\n```", done: true))
+        let only = silent.receive(item("f", "```oko\ninsert_here(text: \"Hi Priya,\")\n```", done: true))
         XCTAssertEqual(only.map(\.delta), [""]); XCTAssertEqual(only.map(\.completed), [true])
     }
     func testLateClassificationReleasesBufferedDeltasOnce() {

@@ -10,7 +10,7 @@ final class SpeechCoordinatorTests: XCTestCase {
             #"{"type":"response.output_item.done","item":{"type":"reasoning","id":"r","summary":[{"type":"summary_text","text":"Private to the speech path."}]}}"#,
             #"{"type":"response.output_item.done","item":{"type":"message","role":"assistant","phase":"commentary","id":"p","content":[{"type":"output_text","text":"Checking."}]}}"#,
             #"{"type":"response.output_item.added","item":{"type":"message","role":"assistant","phase":"final_answer","id":"a"}}"#,
-            #"{"type":"response.output_text.delta","item_id":"a","delta":"The answer is beginning.\n\n```oko insert_here\nnever insert or speak this\n```\n"}"#)
+            #"{"type":"response.output_text.delta","item_id":"a","delta":"The answer is beginning.\n\n```oko\ninsert_here(text: \"never insert or speak this\")\n```\n"}"#)
         let runtime = try HarnessTestModel.runtime([.init(body: first, keepOpen: true), .init(body: HarnessTestModel.recording("text"))])
         let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, harness: runtime, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent,

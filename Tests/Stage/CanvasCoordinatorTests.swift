@@ -401,41 +401,24 @@ final class CanvasCoordinatorTests: XCTestCase {
                 """, [:])
             return (found as? [String]) ?? []
         }
-        /// How an element inside an html part is painted: "clear" for a paint that cannot be seen.
-        struct Paint: Equatable {
-            var outline: String
-            var background: String
-            var breathes: Bool
+        /// The outlines above the canvas that are not fading out, and whether each breathes. The overlay draws
+        /// them (`lit-overlay.js`), so the element itself keeps its own paint.
+        struct Outlines: Equatable {
+            var drawn: Int
+            var breathing: Int
         }
-        func paint(of id: String) async throws -> Paint {
+        func outlines() async throws -> Outlines {
             let value = try await web.call("""
-                for (const host of document.querySelectorAll('.oko-canvas *')) {
-                  const e = host.shadowRoot?.getElementById(id);
-                  if (!e) continue;
-                  // The web view is not on screen here, so its transitions do not run on their own:
-                  // jump each to its end and read where the element comes to rest.
-                  const running = e.getAnimations();
-                  for (const a of running) if (a instanceof CSSTransition) a.finish();
-                  // A fully transparent colour is spelled differently after a fade: rgba(…, 0), oklab(… / 0).
-                  const seen = (c) => (/(,|\\/) 0\\)$/.test(c) ? 'clear' : c);
-                  const style = getComputedStyle(e);
-                  return {
-                    outline: style.outlineStyle === 'none' ? 'clear' : seen(style.outlineColor),
-                    background: seen(style.backgroundColor),
-                    breathes: running.some((a) => a.animationName === 'oko-breathe'),
-                  };
-                }
-                return null;
-                """, ["id": id])
-            let found = try XCTUnwrap(value as? [String: Any], "No element \(id)")
-            return Paint(
-                outline: found["outline"] as? String ?? "",
-                background: found["background"] as? String ?? "",
-                breathes: found["breathes"] as? Bool ?? false
-            )
+                const boxes = [...document.querySelectorAll('.oko-lit-box:not(.is-unlit)')];
+                return {
+                  drawn: boxes.length,
+                  breathing: boxes.filter((b) => getComputedStyle(b).animationName !== 'none').length,
+                };
+                """, [:])
+            let found = try XCTUnwrap(value as? [String: Any])
+            return Outlines(drawn: found["drawn"] as? Int ?? -1, breathing: found["breathing"] as? Int ?? -1)
         }
         func pause(_ ms: Int = 250) async throws { try await Task.sleep(for: .milliseconds(ms)) }
-        let clear = "clear"
 
         // Sentence 0 brings a line of text and a chart; sentence 1 a second line.
         let first = [
@@ -450,17 +433,15 @@ final class CanvasCoordinatorTests: XCTestCase {
         try await pause()
         let unspoken = try await lit()
         XCTAssertEqual(unspoken, [], "Nothing is lit until a sentence is spoken")
-        let resting = try await paint(of: "a")
-        XCTAssertEqual(resting, Paint(outline: clear, background: clear, breathes: false))
+        let resting = try await outlines()
+        XCTAssertEqual(resting, Outlines(drawn: 0, breathing: 0))
 
         try await web.setSpokenBeat(0)
         try await pause(500)
         let onFirst = try await lit()
         XCTAssertEqual(onFirst, ["a", "part"], "The sentence lights its text and its whole chart")
-        let litPaint = try await paint(of: "a")
-        XCTAssertNotEqual(litPaint.outline, clear, "A lit element is outlined in the app's web view")
-        XCTAssertEqual(litPaint.background, clear, "Nothing is washed behind it")
-        XCTAssertTrue(litPaint.breathes, "The outline breathes while the sentence is spoken")
+        let whileSpoken = try await outlines()
+        XCTAssertEqual(whileSpoken, Outlines(drawn: 2, breathing: 2), "Each lit thing has an outline that breathes while the sentence is spoken")
 
         try await web.setSpokenBeat(1)
         _ = try await web.apply("add(to: \"bill.why\", text: \"\"\"<p id=\"b\">It will ease by October.</p>\"\"\")", index: 3, beat: 1)
@@ -478,8 +459,8 @@ final class CanvasCoordinatorTests: XCTestCase {
         try await pause(1000)
         let afterSpeech = try await lit()
         XCTAssertEqual(afterSpeech, [], "Nothing is lit once speech ends")
-        let faded = try await paint(of: "b")
-        XCTAssertEqual(faded, Paint(outline: clear, background: clear, breathes: false), "The light has faded out and is still")
+        let faded = try await outlines()
+        XCTAssertEqual(faded, Outlines(drawn: 0, breathing: 0), "The light has gone out")
 
         // The next answer counts its sentences from 0 again and must not light the first answer's.
         try await web.setSpokenBeat(0)

@@ -66,8 +66,8 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertTrue(developer["content"].array.first?["text"].string?.hasPrefix(try AgentPrompts.shared) == true)
         XCTAssertFalse(posted[0]["instructions"].string?.contains(try AgentPrompts.shared) == true)
         XCTAssertTrue(posted.allSatisfy { $0["input"].array.filter { $0["role"].string == "developer" }.count == 1 })
-        let actions = "\"host_actions\":[\"click\",\"type_text\",\"press_key\",\"say\",\"ring\",\"frame\",\"arrow\",\"point_cursor\","
-        XCTAssertTrue(posted[0]["instructions"].string?.contains(actions) == true,
+        let offered = AgentPrompts.hostActions.filter { $0 != "insert_here" }.map { "\"\($0)\"" }.joined(separator: ",")
+        XCTAssertTrue(posted[0]["instructions"].string?.contains("\"host_actions\":[\(offered)]") == true,
                       "Insertion is unavailable without a captured field")
         let rows = try await runtime.readHistory(threadID: first.threadID)
         XCTAssertEqual(rows.map(\.text), ["Count.", "157", "Again?", "Sky."])
@@ -957,27 +957,35 @@ final class OkoAgentRuntimeTests: XCTestCase {
             #"{"type":"response.output_item.done","item":{"id":"m2","type":"message","role":"assistant","phase":"final_answer","content":[{"type":"output_text","text":"Follow-up answer."}]}}"#,
             #"{"type":"response.completed","response":{"id":"resp_done_2","usage":{"input_tokens":140,"output_tokens":8}}}"#
         )
-        let runtime = HarnessTestModel.runtime([reply(firstCompleteSSE), reply(secondCompleteSSE)])
-        var turnID: String?
-        var steerTask: Task<Void, Error>?
-        runtime.observeContent { event in
-            switch event {
-            case .turnStarted(let id): turnID = id
-            case .item(_, let value, let completed):
-                // Fire the steer right as the first request's final message completes;
-                // it finishes preparing after response.completed and before the turn closes.
-                if completed, value["id"].string == "m1", steerTask == nil, let activeID = turnID {
-                    steerTask = Task {
-                        try await runtime.steer(expectedTurnID: activeID, inputID: UUID(), prompt: "One more thing",
-                                                scene: nil, additionalScenes: [], attachments: [], skills: [],
-                                                workspace: self.workspace, onDispatched: {})
+        // The words have to be ready after the last request completed and before the turn closes. When they
+        // are later, the turn refuses them and AgentCoordinator keeps them, so try until they are in time.
+        func attempt() async throws -> (text: String, threadID: String)? {
+            requests.values.withLock { $0.removeAll() }
+            let runtime = HarnessTestModel.runtime([reply(firstCompleteSSE), reply(secondCompleteSSE)])
+            var turnID: String?
+            var steerTask: Task<Void, Error>?
+            runtime.observeContent { event in
+                switch event {
+                case .turnStarted(let id): turnID = id
+                case .item(_, let value, let completed):
+                    // Fire the steer right as the first request's final message completes;
+                    // it finishes preparing after response.completed and before the turn closes.
+                    if completed, value["id"].string == "m1", steerTask == nil, let activeID = turnID {
+                        steerTask = Task {
+                            try await runtime.steer(expectedTurnID: activeID, inputID: UUID(), prompt: "One more thing",
+                                                    scene: nil, additionalScenes: [], attachments: [], skills: [],
+                                                    workspace: self.workspace, onDispatched: {})
+                        }
                     }
+                default: break
                 }
-            default: break
             }
+            let result = try await run(runtime, "Initial prompt")
+            do { try await XCTUnwrap(steerTask).value; return result } catch is AgentError { return nil }
         }
-        let result = try await run(runtime, "Initial prompt")
-        try await XCTUnwrap(steerTask).value
+        var inTime: (text: String, threadID: String)?
+        for _ in 0..<40 where inTime == nil { inTime = try await attempt() }
+        let result = try XCTUnwrap(inTime, "The words never reached the turn before it closed")
         XCTAssertEqual(result.text, "Follow-up answer.")
         let posted = requests.values.withLock { $0 }
         XCTAssertEqual(posted.count, 2)
