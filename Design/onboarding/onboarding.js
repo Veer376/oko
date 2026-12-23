@@ -15,7 +15,7 @@ const STEPS = ['wake', 'think', 'speak', 'hear', 'see', 'touch', 'keys', 'rest']
 const LABEL = { wake: 'Wake', think: 'Think', speak: 'Speak', hear: 'Hear', see: 'See', touch: 'Touch', keys: 'Keys', rest: 'Awake' };
 const SENSES = ['think', 'speak', 'hear', 'see', 'touch'];
 const WORD = { closed: 'not yet', now: 'now', open: 'awake', skipped: 'skipped' };
-const CASES = [['refused', 'Key is refused'], ['plan', 'Plan can’t run Oko'], ['stall', 'Download stops at 41%'], ['granted', 'Permissions already allowed'], ['nonotch', 'Mac without a notch'], ['intel', 'Intel Mac']];
+const CASES = [['refused', 'Key is refused'], ['plan', 'Plan can’t run Oko'], ['stall', 'Download stops at 41%'], ['granted', 'Permissions already allowed'], ['nonotch', 'Mac without a notch'], ['byhand', 'macOS 27.3'], ['intel', 'Intel Mac']];
 const fresh = (done = false) => ({ got: +done, p: done * 100, v: 0, is: done ? 'done' : 'idle', stalled: false, quiet: false });
 const S = { step: 'wake', sense: {}, cases: new Set(), dl: fresh() };
 
@@ -152,7 +152,7 @@ function system(node, note = 'Stand-in for macOS') {
   sys.replaceChildren(node, el('p', 'sys__note', note));
   sys.hidden = false; sys.style.animation = 'none'; void sys.offsetWidth; sys.style.animation = '';
 }
-const closeSystem = () => { sys.hidden = true; sys.replaceChildren(); };
+const closeSystem = () => { sys.hidden = true; sys.replaceChildren(); delete sys.dataset.by; $('steps273')?.remove(); };
 
 /// The one-time permission alert.
 function ask(title, text, allow, deny) {
@@ -177,6 +177,49 @@ function pane(name, text, done) {
   row.append(el('span', '', 'Oko'), toggle);
   body.append(el('p', '', text), row); box.append(body);
   system(box);
+}
+/// From macOS 27.3 on, asking no longer puts Oko on the list: the person adds it, through a file
+/// picker, a choice, five warnings and Touch ID. The card folds as in every other wait, and the
+/// steps stand in a small panel at the side until macOS reports the access on.
+///
+///   Settings page ── + ── picker ── Add ──┬─ Touch: Override ── warnings ── Touch ID ── on
+///                                         └─ See: Quit & Reopen ── on
+const BY_HAND = {
+  see: { title: 'Add Oko to the top list', note: 'Is Oko in the list already? Just turn it on.',
+    steps: ['Press + under the top list. macOS may ask for your password.', 'Choose Oko, then press Add.', 'Choose Quit & Reopen.', 'Keep System Settings open until Oko is back, about 3 seconds.'] },
+  touch: { title: 'Add Oko to the list', note: 'Choose Apps instead limits Oko to the apps you pick.',
+    steps: ['Press + under the list.', 'Choose Oko, then press Add.', 'Choose Override System Protections.', 'Read each warning and press OK, then Allow at the bottom.', 'Confirm with Touch ID or your password.'] },
+};
+function stepsBeside(id) {
+  const { title, steps, note } = BY_HAND[id], box = el('aside', 'steps273'), list = el('ol');
+  box.id = 'steps273'; box.setAttribute('aria-label', 'Steps in System Settings');
+  for (const step of steps) list.append(el('li', '', step));
+  const close = button('', 'steps273__x', () => box.remove());
+  close.setAttribute('aria-label', 'Hide the steps'); close.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7m0-7l-7 7"/></svg>';
+  box.append(close, el('h4', '', title), list, el('p', '', note)); screen.append(box);
+}
+function addByHand(id, name, text, done) {
+  const page = (title, body, ...buttons) => {
+    const box = el('div', 'pane'), inside = el('div', 'pane__body'), row = el('div', 'pane__go');
+    box.append(el('div', 'pane__bar')); box.firstChild.innerHTML = `<i></i><i></i><i></i><span>${title}</span>`;
+    row.append(...buttons); inside.append(...body, row); box.append(inside); system(box); sys.dataset.by = 'hand';
+  };
+  const row = (label, ...rest) => { const r = el('div', 'pane__row'); r.append(el('span', '', label), ...rest); return r; };
+  const list = () => page(`<em>Privacy &amp; Security ›</em> ${name}`, [el('p', '', text), row('Another app')], button('+', 'plus', picker));
+  const picker = () => page('Applications', [row('Mail'), row('Oko'), row('Preview')], button('Cancel', '', list), button('Add', 'dark', id === 'touch' ? choose : added));
+  const choose = () => page('Choose Apps', [el('p', '', 'Choose which apps “Oko” can control.')], button('Override System Protections', '', warnings), button('Choose Apps…', 'dark', touchID));
+  const warnings = () => {
+    const allow = button('Allow System & App Protection Override', '', touchID); allow.disabled = true;
+    const rows = ['Read, Change, Delete, and Export All Your Data', 'View Hidden and Recently Deleted Photos', 'View History and Browse As You on Websites', 'Control Your Mac, Apps, and Settings', 'Read and Monitor Everything'].map((line) => {
+      const ok = button('OK', '', () => { ok.disabled = true; allow.disabled = rows.some((r) => !r.querySelector('button').disabled); });
+      return row(line, ok);
+    });
+    page('Your Mac will not be able to protect your data from “Oko”.', rows, allow, button('Cancel', '', list));
+  };
+  const touchID = () => page('System Settings', [el('p', '', 'Touch ID or enter your password to allow this.')], button('Modify Settings', 'dark', done));
+  const added = () => page(`<em>Privacy &amp; Security ›</em> ${name}`, [row('Another app'), row('Oko'), el('p', '', '“Oko” may not be able to record the contents of your screen until it is quit.')], button('Later', '', list), button('Quit & Reopen', 'dark', done));
+  list(); stepsBeside(id);
+  later(2600, () => { shape('peek'); eyes.setSignal('attention'); });
 }
 function browser(finish, close) {
   const box = el('div', 'pane');
@@ -418,6 +461,11 @@ function heardYou() {
 
 function screenPane() {
   eyes.look(0, 0.9, false);
+  if (S.cases.has('byhand')) {
+    say('Add Oko to Screen Recording.', { sub: 'The steps stay at the side of the screen.', tone: 'warn' });
+    addByHand('see', 'Screen & System Audio Recording', 'Allow the apps below to record the contents of your screen and audio.', seeAgain);
+    return;
+  }
   say('Turn on Oko in the list.', { sub: 'System Settings is open below. Oko is watching for the switch.' });
   pane('Screen & System Audio Recording', 'Allow the apps below to record the contents of your screen and audio.', (body) => {
     eyes.poke();
@@ -440,19 +488,25 @@ function seeAgain() {
   });
 }
 
-/// Drawn as on macOS 26. Newer versions name this page differently, and from 27.3 on the person
-/// adds Oko to it with + (docs/ui/NOTCH_ONBOARDING.md, “The pages in System Settings”).
+/// Drawn as on macOS 26, and with **What if → macOS 27.3** as on 27.3, where the page has another
+/// name and the person adds Oko to it (docs/ui/NOTCH_ONBOARDING.md, “The pages in System Settings”).
 function touchPane() {
   eyes.look(0, 0.9, false);
-  say('Turn on Oko in the list.', { sub: 'Oko is watching for the switch.' });
-  pane('Accessibility', 'Allow the apps below to control your computer.', () => later(600, () => {
+  const allowed = () => later(600, () => {
     closeSystem(); got('touch');
     say('Select any text in the window below.', { sub: 'This shows Oko reading a selection. It works in any app.', actions: [{ label: 'Skip the test', kind: 'quiet', run: () => enter('keys') }] });
     reading = (text) => {
       reading = null; eyes.setTool('read'); eyes.setState('working'); later(1500, () => eyes.setState('idle'));
       say(`I read: “${text.length > 70 ? `${text.slice(0, 67)}…` : text}”`, { sub: 'That is how Oko knows what “this” means when you say “explain this”.', actions: [next('keys')] });
     };
-  }));
+  });
+  if (S.cases.has('byhand')) {
+    say('Add Oko to System & App Protection Override.', { sub: 'The steps stay at the side of the screen. Setup carries on here when it is on.', tone: 'warn' });
+    addByHand('touch', 'System & App Protection Override', 'Apps that override system and app protections can fully control your Mac and apps.', allowed);
+    return;
+  }
+  say('Turn on Oko in the list.', { sub: 'Oko is watching for the switch.' });
+  pane('Accessibility', 'Allow the apps below to control your computer.', allowed);
 }
 
 function enter(step) {

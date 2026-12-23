@@ -119,6 +119,36 @@ final class NotchOnboardingTests: XCTestCase {
         }
     }
 
+    /// Where the person adds Oko by hand the steps stay for the whole wait. Where one switch is
+    /// all there is, and before the person went to System Settings, there are none.
+    func testStepsStayUntilMacOSAllowsTheAccess() async throws {
+        for (step, privacy, stays) in [
+            (SetupStep.see, PrivacySettings.macOS(26, 5), false), (.touch, .macOS(26, 5), false),
+            (.see, .macOS(27, 2), false), (.touch, .macOS(27, 2), false),
+            (.hear, .macOS(27, 3), false), (.see, .macOS(27, 3), true), (.touch, .macOS(27, 3), true)
+        ] {
+            let defaults = UserDefaults(suiteName: "SetupSteps." + UUID().uuidString)!
+            defaults.set(try JSONEncoder().encode(SetupCheckpoint(step: step)), forKey: NotchOnboarding.key)
+            var current = SetupPrerequisites.readyFixture
+            current.microphone = step != .hear; current.screen = step != .see; current.accessibility = step != .touch
+            let setup = NotchOnboarding(defaults, settingsCheckInterval: .milliseconds(10), privacy: privacy, readPrerequisites: { current })
+            setup.show()
+            XCTAssertNil(setup.settingsSteps, "Nobody is in System Settings yet")
+            setup.awaitSettings()
+            try await Task.sleep(for: .milliseconds(60))
+            XCTAssertEqual(setup.settingsSteps != nil, stays, "\(step) \(privacy.controlPage)")
+            XCTAssertEqual(setup.wait(awaitingLogin: false)?.kind, .waitingForUser, "The card folds on every macOS")
+            setup.putStepsAway()
+            XCTAssertNil(setup.settingsSteps, "The cross puts them away")
+            setup.awaitSettings()
+            XCTAssertEqual(setup.settingsSteps != nil, stays, "Going there again brings them back")
+            current.microphone = true; current.screen = true; current.accessibility = true
+            for _ in 0..<100 where setup.settingsStep != nil { try await Task.sleep(for: .milliseconds(10)) }
+            XCTAssertNil(setup.settingsSteps, "Allowed: nothing left to do there")
+            setup.hide()
+        }
+    }
+
     func testGrantIsNoticedWhileTheCardIsFoldedAndReopensItClean() async throws {
         let defaults = UserDefaults(suiteName: "SetupGrant." + UUID().uuidString)!
         defaults.set(try JSONEncoder().encode(SetupCheckpoint(step: .touch)), forKey: NotchOnboarding.key)
@@ -168,6 +198,7 @@ final class NotchOnboardingTests: XCTestCase {
     /// before, while and after the person is in System Settings.
     func testPermissionCardsFitWithTheWordsOfEveryMacOS() throws {
         let account = AccountStore(read: { throw CancellationError() }, login: { throw CancellationError() }, logout: {})
+        let longest = "Add Oko to System & App Protection Override. The steps show beside System Settings, and setup carries on here when it is on."
         for privacy in [PrivacySettings.macOS(26, 5), .macOS(27, 2), .macOS(27, 3)] {
             for step in [SetupStep.speak, .see, .touch] {
                 for allowed in [false, true] {
@@ -179,7 +210,7 @@ final class NotchOnboardingTests: XCTestCase {
                     let setup = NotchOnboarding(defaults, privacy: privacy, readPrerequisites: { current })
                     let card = NotchSetupCard(setup: setup, account: account, primary: {}, observe: {}, switchAccount: {})
                     XCTAssertEqual(NSHostingView(rootView: card).fittingSize.height, 280)
-                    setup.note = privacy.controlSteps(for: "Oko") + " Setup carries on here when it is on."
+                    setup.note = longest
                     XCTAssertEqual(NSHostingView(rootView: card).fittingSize.height, 280)
                 }
             }

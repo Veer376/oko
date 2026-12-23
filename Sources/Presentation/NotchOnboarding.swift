@@ -109,6 +109,8 @@ final class NotchOnboarding: ObservableObject {
     /// The permission step Oko opened System Settings for, until macOS allows it.
     @Published private(set) var settingsStep: SetupStep?
     private var settingsWatch: Task<Void, Never>?
+    /// The person put the steps for System Settings away. Going there again brings them back.
+    private var stepsPutAway = false
     private let settingsCheckInterval: Duration
     /// The names and steps of the macOS the person is on.
     let privacy: PrivacySettings
@@ -198,6 +200,20 @@ final class NotchOnboarding: ObservableObject {
             return nil
         }
     }
+    /// What stays on screen beside System Settings during that wait, where one switch is not all
+    /// the person has to do there. Nil once macOS allows the access.
+    var settingsSteps: PrivacySettings.Steps? {
+        guard shown, !stepsPutAway, settingsStep == step, !prerequisites.allows(step) else { return nil }
+        switch step {
+        case .see: return privacy.screenRecordingSteps(for: AppBrand.displayName)
+        case .touch: return privacy.controlSteps(for: AppBrand.displayName)
+        default: return nil
+        }
+    }
+    func putStepsAway() {
+        stepsPutAway = true
+        onSurfaceChange?()
+    }
     /// The person is somewhere else doing what the card asked: Oko waits for them.
     private func handOff(_ title: String) -> IslandLiveActivity {
         .init(id: "setup:" + step.rawValue, title: title, symbol: "wait.cursor", kind: .waitingForUser)
@@ -208,7 +224,7 @@ final class NotchOnboarding: ObservableObject {
     func awaitSettings() {
         refreshPrerequisites() // the live check that sent the person there, not a stale copy
         guard shown, [.hear, .see, .touch].contains(step), !prerequisites.allows(step) else { return }
-        settingsStep = step
+        settingsStep = step; stepsPutAway = false
         settingsWatch?.cancel()
         let interval = settingsCheckInterval
         settingsWatch = Task { [weak self] in

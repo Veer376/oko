@@ -17,12 +17,18 @@ final class PrivacySettingsTests: XCTestCase {
 
     /// Where the request no longer lists Oko, "turn it on" would send the person to a list without it.
     func testTheStepsSayHowOkoGetsOntoTheList() {
-        XCTAssertEqual(PrivacySettings.macOS(26, 5).controlSteps(for: "Oko"), "Turn on Oko in Accessibility.")
-        XCTAssertNil(PrivacySettings.macOS(27, 2).missingFromScreenRecording("Oko"))
-        let steps = PrivacySettings.macOS(27, 3).controlSteps(for: "Oko")
-        XCTAssertTrue(steps.hasPrefix("Press + in System & App Protection Override and choose Oko."))
-        XCTAssertTrue(steps.contains("Override System Protections") && steps.contains("Choose Apps"))
-        XCTAssertNotNil(PrivacySettings.macOS(27, 3).missingFromScreenRecording("Oko"))
+        for privacy in [PrivacySettings.macOS(26, 5), .macOS(27, 2)] {
+            XCTAssertNil(privacy.controlSteps(for: "Oko"), "One switch is all there is to do")
+            XCTAssertNil(privacy.screenRecordingSteps(for: "Oko"))
+            XCTAssertNil(privacy.missingFromScreenRecording("Oko"))
+        }
+        let privacy = PrivacySettings.macOS(27, 3)
+        for steps in [privacy.controlSteps(for: "Oko"), privacy.screenRecordingSteps(for: "Oko")] {
+            XCTAssertTrue(steps?.steps.first?.hasPrefix("Press + under") == true)
+            XCTAssertEqual(steps?.steps.dropFirst().first, "Choose Oko, then press Add.")
+        }
+        XCTAssertTrue(privacy.screenRecordingSteps(for: "Oko")?.steps.last?.hasPrefix("Keep System Settings open") == true)
+        XCTAssertNotNil(privacy.missingFromScreenRecording("Oko"))
     }
 
     /// Asks System Settings itself, so a macOS that renames the page again fails here first.

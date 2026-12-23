@@ -50,9 +50,9 @@ Apple has not checked this app: that takes a paid membership, and this project h
 | --- | --- | --- |
 | 15 and 26 | Accessibility | Turn Oko on |
 | 27.0 to 27.2 | Device Control and Data Access | Turn Oko on |
-| 27.3 and newer | System & App Protection Override | Press **+** and choose Oko, then **Override System Protections** for every app, or **Choose Apps** for some |
+| 27.3 and newer | System & App Protection Override | Press **+** and choose Oko, then **Override System Protections**. **Choose Apps** instead limits Oko to the apps you pick |
 
-On macOS 27.3 and newer, Oko may be missing from the Screen Recording list too. Press the top **+** there and choose it. We follow Apple's description and what other apps report for 27.3; we have not run Oko on it yet.
+On macOS 27.3 and newer, Oko may be missing from the Screen Recording list too. Press the top **+** there and choose it. Oko keeps the steps for both beside System Settings until you are done. We follow Apple's description and what other apps report for 27.3; we have not run Oko on it yet.
 
 ## Build it
 
