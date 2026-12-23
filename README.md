@@ -1,6 +1,6 @@
 # Oko
 
-Oko is a voice assistant that lives in your Mac's notch: hold two keys and talk, and it answers aloud, draws on your screen, or does the thing for you.
+Oko is a voice assistant that lives in your Mac's notch. Press two keys once and talk, hands-free: it answers aloud, draws while it explains, and stops to listen when you cut in. It can also do the thing for you.
 
 ![Oko draws how a rocket reaches orbit: the rocket lifts off, turns, and circles the Earth](docs/media/oko-draws.gif)
 
@@ -8,15 +8,15 @@ Oko is a voice assistant that lives in your Mac's notch: hold two keys and talk,
 
 Three things to ask it:
 
-1. Look at a chart or an error, hold ⌘⌥ (Command and Option) and ask **"What does this mean?"** Oko sees your screen.
-2. Click into a mail, hold ⌘⌥ and say **"Write that I'll be ten minutes late."** Oko writes it where your cursor is.
-3. Press ⌘⌥ once, let go, and say **"Show me how a heat pump works."** Oko draws while it explains. Talk over it whenever you like: its voice fades and it listens to you.
+1. Press ⌘⌥ (Command and Option) once, let go, and say **"Show me how a heat pump works."** Oko draws while it explains. Talk over it whenever you like: its voice fades and it listens to you.
+2. Look at a chart or an error and ask **"What does this mean?"** Oko sees your screen.
+3. Click into a mail and say **"Write that I'll be ten minutes late."** Oko writes it where your cursor is.
 
 | Keys | What they do |
 | --- | --- |
-| Hold ⌘⌥, talk, let go | Ask one question |
 | Press ⌘⌥ once, let go, talk | [Live mode](docs/voice/LIVE_MODE.md), a hands-free conversation. Oko notices when you have finished, answers, and listens again |
 | Press ⌘⌥ again in live mode | While Oko listens: send now. While it answers, or before you have said anything: leave. A minute of silence ends it too |
+| Hold ⌘⌥, talk, let go | Ask just one question |
 | Stop, in the notch or in the menu | End what Oko is doing. Outside live mode, the keys only silence its voice |
 | ⌃Space | Open the conversation, to read or to type |
 
@@ -102,9 +102,9 @@ Oko collects no usage statistics. It gets the voice models from huggingface.co, 
 
 This version has been used on one Mac, an M5 with macOS 27. There it does this:
 
-- Answers about what is on your screen. You can also type a question in the notch
 - Hands-free conversation that you can interrupt
 - Drawings while it speaks: marks on your screen, and pages with charts, diagrams and equations
+- Answers about what is on your screen. You can also type a question in the notch
 - Step-by-step help: it marks the next button and waits until you have clicked it
 - Writing into the field you are in, opening apps and websites, web search, and commands that keep running in the background
 - Memory across chats, and your own skills in `~/.oko/skills`
@@ -128,7 +128,7 @@ The way of one question:
 
 ```text
                                                               ┌─► speech, made on this Mac
-hold ⌘⌥ ─┬─► microphone ─► text, made on this Mac ─┬─► model ─┼─► marks and drawings
+you ask ─┬─► microphone ─► text, made on this Mac ─┬─► model ─┼─► marks and drawings
          └─► picture of the screen, selected text ─┘          └─► actions and tools
 ```
 
